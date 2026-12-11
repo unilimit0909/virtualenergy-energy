@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Virtual Energy | 가전에서 전력망까지, 에너지 자원 운영 기술</title>
+<meta name="description" content="버추얼에너지는 개별 기기의 에너지 상태를 이해하는 MRC-EMS와, 에너지·물리·사이버 데이터를 함께 해석하는 Secure EMS를 연구·개발합니다.">
+<meta name="theme-color" content="#E7EBE8">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+/*
+  Design notes — v4
+  Motif: the single-line diagram (SLD) and the switchgear panel.
+  Palette: panel grey (RAL 7035 family), graphite ink, and IEC conductor colours
+  used as meaning, not decoration: brown = power path, blue = control/data path,
+  green-yellow = protection/security. Pilot-lamp green/amber/red only for state.
+*/
+:root{
+  --panel:#E7EBE8;      /* switchgear grey, page ground */
+  --sheet:#F7F8F6;      /* raised panel surface */
+  --ink:#1E2226;        /* graphite */
+  --ink-2:#4A5157;
+  --ink-3:#7B848A;
+  --rule:#C9CFCB;
+  --power:#8A4B2A;      /* L1 brown: energy flow */
+  --control:#1F56C4;    /* neutral blue: control & data */
+  --protect:#B9C21B;    /* earth green-yellow: protection */
+  --ok:#1E9B57; --warn:#D99A12; --alarm:#CF3A2C;
+  --sans:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;
+  --wide:"Archivo","Pretendard Variable",sans-serif;
+  --r:10px;
+  --gut:clamp(20px,4vw,56px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);font-size:17px;line-height:1.7;color:var(--ink);background:var(--panel);-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:break-word}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--control);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 var(--gut)}
+.measure{max-width:38em}
+svg{display:block}
+
+/* top bar */
+.bar{position:sticky;top:0;z-index:30;background:rgba(231,235,232,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--rule)}
+.bar .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:20px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--wide);font-variation-settings:"wdth" 118;font-weight:800;font-size:15px;letter-spacing:.01em}
+.brand svg{width:26px;height:26px}
+.menu{display:flex;gap:28px;font-size:14px;font-weight:500;color:var(--ink-2)}
+.menu a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:999px;font-size:14px;font-weight:600;white-space:nowrap;transition:background .15s,color .15s}
+.btn.solid{background:var(--ink);color:#fff}
+.btn.solid:hover{background:#000}
+.btn.ghost{border:1.5px solid var(--ink)}
+.btn.ghost:hover{background:var(--ink);color:#fff}
+@media (max-width:900px){.menu{display:none}}
+
+/* hero */
+.hero{padding:clamp(48px,7vw,96px) 0 0}
+.hero + section{border-top:1px solid var(--rule)}
+.hero h1{font-size:clamp(36px,5.6vw,72px);line-height:1.14;letter-spacing:-.04em;font-weight:760}
+.hero h1 span{display:block}
+.hero-sub{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:48px;align-items:end;margin-top:28px}
+.hero-sub p{color:var(--ink-2);font-size:clamp(16px,1.5vw,18px)}
+.hero-sub .acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+@media (max-width:860px){.hero-sub{grid-template-columns:1fr;gap:20px}.hero-sub .acts{justify-content:flex-start}}
+
+.sld{margin-top:clamp(40px,5vw,64px);margin-bottom:clamp(56px,7vw,96px);background:var(--sheet);border:1px solid var(--rule);border-radius:var(--r);padding:clamp(16px,2.4vw,28px) clamp(12px,2vw,24px) clamp(12px,2vw,20px);position:relative}
+.sld-head{display:flex;justify-content:space-between;gap:16px;font-size:13px;color:var(--ink-3);padding:0 6px 10px;border-bottom:1px solid var(--rule)}
+.sld-head b{color:var(--ink);font-weight:600}
+.legend{display:flex;gap:18px;flex-wrap:wrap}
+.legend i{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.sld svg text{font-family:var(--sans)}
+.sld .h{display:block}
+.sld .v{display:none}
+@media (max-width:720px){.sld .h{display:none}.sld .v{display:block}.legend{gap:10px}}
+.flow{stroke-dasharray:2 14;stroke-linecap:round;animation:flow 1.6s linear infinite}
+.flow.slow{animation-duration:2.6s}
+@keyframes flow{to{stroke-dashoffset:-32}}
+.ctl{stroke-dasharray:6 6}
+@media (prefers-reduced-motion:reduce){.flow{animation:none;stroke-dasharray:none;opacity:.0}}
+
+/* sections */
+section{padding:clamp(80px,10vw,128px) 0}
+.sheet{background:var(--sheet)}
+.ink{background:var(--ink);color:#EDEFEC}
+.sec-label{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;color:var(--ink-2)}
+.sec-label::before{content:"";width:22px;height:0;border-top:3px solid var(--power)}
+.ink .sec-label{color:#A9B1B5}
+.ink .sec-label::before{border-color:var(--protect)}
+h2{font-size:clamp(30px,3.8vw,48px);line-height:1.22;letter-spacing:-.035em;font-weight:720;margin-top:16px}
+@media (max-width:600px){br.d{display:none}}
+.lead{margin-top:20px;color:var(--ink-2);font-size:clamp(16px,1.4vw,18px)}
+.ink .lead{color:#B9C0C3}
+
+/* levels: a stair */
+.stair{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:56px;align-items:end}
+.step{border-left:1px solid var(--rule);padding:0 18px 0 18px;position:relative}
+.step:first-child{border-left:0;padding-left:0}
+.step .ico{width:44px;height:44px;color:var(--ink);margin-bottom:16px}
+.step .lvl{font-family:var(--wide);font-variation-settings:"wdth" 125;font-weight:800;font-size:13px;color:var(--power)}
+.step h3{font-size:19px;letter-spacing:-.02em;margin:4px 0 8px;font-weight:680}
+.step p{font-size:14px;color:var(--ink-2);line-height:1.65}
+.step .riser{margin-top:22px;height:0;border-top:3px solid var(--power);position:relative}
+.step:nth-child(1){padding-bottom:0}
+.step:nth-child(2){padding-bottom:28px}
+.step:nth-child(3){padding-bottom:56px}
+.step:nth-child(4){padding-bottom:84px}
+.step:nth-child(5){padding-bottom:112px}
+.stair-base{height:0;border-top:1px solid var(--ink);margin-top:0}
+@media (max-width:900px){.stair{grid-template-columns:1fr;gap:0}.step,.step:first-child{border-left:0;border-top:1px solid var(--rule);padding:22px 0 22px 64px!important}.step .ico{position:absolute;left:0;top:24px;width:40px;height:40px}.step .riser{display:none}.stair-base{display:none}}
+
+/* engine */
+.engine{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;margin-top:56px}
+@media (max-width:960px){.engine{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--rule);border-radius:var(--r);padding:clamp(22px,3vw,34px)}
+.card h3{font-size:22px;letter-spacing:-.025em;font-weight:680}
+.card > p{color:var(--ink-2);font-size:15px;margin-top:6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:22px 0 18px;padding:4px;background:var(--panel);border-radius:999px;width:fit-content;max-width:100%}
+.seg button{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;font-size:14px;font-weight:600;color:var(--ink-2)}
+.seg button svg{width:18px;height:18px}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.gauge-row{display:grid;grid-template-columns:200px 1fr;gap:24px;align-items:center}
+@media (max-width:520px){.gauge-row{grid-template-columns:1fr}}
+.gauge svg{width:100%;max-width:240px;height:auto;margin:0 auto}
+@media (max-width:520px){.seg{border-radius:14px}.seg button{padding:7px 10px;font-size:13px}.seg button svg{width:16px;height:16px}}
+.gauge .needle{transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+@media (prefers-reduced-motion:reduce){.gauge .needle{transition:none}}
+.readout{display:grid;gap:0}
+.readout div{display:flex;justify-content:space-between;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--rule);font-size:14px;color:var(--ink-2)}
+.readout strong{font-family:var(--wide);font-variation-settings:"wdth" 110;font-size:22px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.readout .flex strong{color:var(--control)}
+.slider{margin-top:20px}
+.slider label{display:flex;justify-content:space-between;font-size:14px;font-weight:600}
+.slider output{font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;margin-top:10px;accent-color:var(--ink)}
+.fine{font-size:13px;color:var(--ink-3);margin-top:14px}
+.fine.strong{color:var(--ink-2)}
+
+.card.dark{background:var(--ink);color:#EDEFEC;border-color:var(--ink)}
+.card.dark > p{color:#B9C0C3}
+.pipeline{list-style:none;margin-top:22px;display:grid;gap:0;counter-reset:p}
+.pipeline li{display:grid;grid-template-columns:30px 1fr;gap:12px;padding:12px 0;border-top:1px solid #3A4046;font-size:15px}
+.pipeline li::before{counter-increment:p;content:counter(p);font-family:var(--wide);font-variation-settings:"wdth" 125;font-weight:800;font-size:13px;color:var(--protect);padding-top:2px}
+.pipeline small{display:block;color:#9AA3A8;font-size:13px}
+.principle{margin-top:20px;padding:18px 20px;border-radius:8px;background:#2A2F34;border-left:3px solid var(--protect);font-size:14px;color:#D4D9DB;line-height:1.7}
+.principle b{color:#fff}
+
+/* secure */
+.secure{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;margin-top:56px}
+@media (max-width:960px){.secure{grid-template-columns:1fr}}
+.card.on-ink{background:#272C31;border-color:#3A4046;color:#EDEFEC}
+.card.on-ink > p{color:#B9C0C3}
+.seg.on-ink{background:#1E2226}
+.seg.on-ink button{color:#B9C0C3}
+.seg.on-ink button[aria-pressed=true]{background:#EDEFEC;color:var(--ink)}
+.lamps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:6px}
+.lamp{background:#1E2226;border:1px solid #3A4046;border-radius:8px;padding:16px 14px;display:grid;gap:8px}
+.lamp .bulb{width:16px;height:16px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px rgba(30,155,87,.18),0 0 14px rgba(30,155,87,.6);transition:background .2s,box-shadow .2s}
+.lamp[data-s=warn] .bulb{background:var(--warn);box-shadow:0 0 0 4px rgba(217,154,18,.18),0 0 14px rgba(217,154,18,.6)}
+.lamp[data-s=alarm] .bulb{background:var(--alarm);box-shadow:0 0 0 4px rgba(207,58,44,.2),0 0 14px rgba(207,58,44,.7)}
+.lamp small{font-size:13px;color:#9AA3A8}
+.lamp strong{font-family:var(--wide);font-variation-settings:"wdth" 110;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.verdict{margin-top:14px;padding:18px 20px;border-radius:8px;background:#1E2226;border-left:3px solid var(--ok)}
+.verdict[data-s=warn]{border-color:var(--warn)}
+.verdict[data-s=alarm]{border-color:var(--alarm)}
+.verdict b{font-size:17px}
+.verdict p{font-size:14px;color:#B9C0C3;margin-top:6px}
+.twoway{display:grid;gap:0;margin-top:18px}
+.twoway div{padding:16px 0;border-top:1px solid #3A4046}
+.twoway h4{font-size:16px;font-weight:650;display:flex;align-items:center;gap:10px}
+.twoway h4 svg{width:52px;height:14px;flex:none}
+.twoway p{font-size:14px;color:#B9C0C3;margin-top:4px}
+.ink .fine{color:#8A9398}
+
+/* products */
+.prod{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:56px}
+@media (max-width:900px){.prod{grid-template-columns:1fr}}
+.prod article{border-top:3px solid var(--ink);padding-top:22px}
+.prod article:nth-child(2){border-color:var(--protect)}
+.prod article:nth-child(3){border-color:var(--control)}
+.prod .ico{width:48px;height:48px;margin-bottom:16px}
+.prod h3{font-family:var(--wide);font-variation-settings:"wdth" 112;font-size:24px;font-weight:780;letter-spacing:-.01em}
+.prod p{font-size:15px;color:var(--ink-2);margin-top:10px}
+.prod .role{display:inline-block;margin-top:16px;font-size:13px;font-weight:600;color:var(--ink);background:var(--panel);padding:4px 10px;border-radius:999px}
+
+.why{margin-top:72px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:40px;align-items:center;background:#fff;border:1px solid var(--rule);border-radius:var(--r);padding:clamp(24px,4vw,48px)}
+.why h3{font-size:clamp(24px,2.6vw,32px);letter-spacing:-.03em;line-height:1.3;font-weight:700}
+.why p{color:var(--ink-2);margin-top:14px;font-size:16px}
+.why svg{width:100%;height:auto}
+@media (max-width:860px){.why{grid-template-columns:1fr}}
+
+/* roadmap */
+.road{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);margin-top:56px;position:relative}
+.road::before{content:"";position:absolute;left:0;right:0;top:11px;border-top:3px solid var(--power)}
+.road li{position:relative;padding:40px 24px 0 0}
+.road li::before{content:"";position:absolute;left:0;top:2px;width:18px;height:18px;border-radius:50%;background:var(--sheet);border:3px solid var(--power)}
+.road li:last-child::before{background:var(--power)}
+.road .n{font-family:var(--wide);font-variation-settings:"wdth" 125;font-weight:800;font-size:13px;color:var(--power)}
+.road h3{font-size:19px;font-weight:680;letter-spacing:-.02em;margin:2px 0 6px}
+.road p{font-size:14px;color:var(--ink-2)}
+@media (max-width:860px){.road{grid-template-columns:1fr}.road::before{left:9px;right:auto;top:0;bottom:0;border-top:0;border-left:3px solid var(--power)}.road li{padding:0 0 28px 44px}.road li::before{top:4px}}
+.disclaim{margin-top:48px;padding-top:18px;border-top:1px solid var(--rule);font-size:13px;color:var(--ink-3)}
+
+footer{background:var(--ink);color:#B9C0C3;padding:56px 0 40px;font-size:14px}
+.ft{display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:end}
+.ft .brand{color:#fff;margin-bottom:12px}
+.ft p{max-width:36em}
+.ft .contact{justify-self:end;text-align:right}
+.ft .contact a{color:#fff;font-weight:600;border-bottom:1px solid #5A6268}
+.ft small{display:block;margin-top:36px;padding-top:18px;border-top:1px solid #3A4046;color:#7B848A;font-size:12px;grid-column:1/-1}
+@media (max-width:760px){.ft{grid-template-columns:1fr}.ft .contact{justify-self:start;text-align:left}}
+
+/* page-load: one orchestrated moment on the diagram only */
+.sld .feeder{opacity:0;animation:energise .5s ease-out forwards}
+.sld .feeder:nth-of-type(1){animation-delay:.15s}.sld .feeder:nth-of-type(2){animation-delay:.3s}.sld .feeder:nth-of-type(3){animation-delay:.45s}.sld .feeder:nth-of-type(4){animation-delay:.6s}.sld .feeder:nth-of-type(5){animation-delay:.75s}
+@keyframes energise{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.sld .feeder{opacity:1;animation:none}}
+</style>
+</head>
+<body>
+
+<!-- line icon sprite: drawn for this page, 1.6px strokes on a 32 grid -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-appliance" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="4" y="7" width="24" height="12" rx="2"/><path d="M8 15h16M10 23c0 1.5 1 2.5 1 4M16 23c0 1.5 1 2.5 1 4M22 23c0 1.5 1 2.5 1 4"/><circle cx="23.5" cy="11" r="1" fill="currentColor"/></g></symbol>
+    <symbol id="i-home" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M5 15 16 6l11 9M8 13v13h16V13"/><path d="M13 26v-7h6v7"/><path d="M18 3.5l3 2.4M22 2.8l1.2 3.2" stroke-linecap="round"/></g></symbol>
+    <symbol id="i-ev" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 20v-4l3-6h14l5 6h2v4z"/><circle cx="9.5" cy="21" r="2.6"/><circle cx="22.5" cy="21" r="2.6"/><path d="M14 11l-2 4h3l-2 4" stroke-linecap="round"/></g></symbol>
+    <symbol id="i-charger" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="6" y="4" width="13" height="24" rx="2"/><rect x="9" y="8" width="7" height="5" rx="1"/><path d="M19 12h3a2 2 0 0 1 2 2v7a2 2 0 0 0 4 0v-9l-2-3"/><path d="M13 16l-2 4h3l-2 4" stroke-linecap="round"/></g></symbol>
+    <symbol id="i-building" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M6 28V6h12v22M18 12h8v16M3 28h26"/><path d="M10 10h4M10 14h4M10 18h4M10 22h4M21 16h2M21 20h2M21 24h2"/></g></symbol>
+    <symbol id="i-grid" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M16 3 9 29M16 3l7 26M11 21h10M12.5 14h7M8 8h16M10 8v3M22 8v3"/></g></symbol>
+    <symbol id="i-core" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="8" y="8" width="16" height="16" rx="2"/><path d="M12 4v4M16 4v4M20 4v4M12 24v4M16 24v4M20 24v4M4 12h4M4 16h4M4 20h4M24 12h4M24 16h4M24 20h4"/><path d="M12.5 16h2l1.5-3 2 6 1.5-3h2"/></g></symbol>
+    <symbol id="i-shield" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M16 3 6 7v8c0 6.5 4.3 11.3 10 14 5.7-2.7 10-7.5 10-14V7z"/><path d="M11.5 16l3 3 6-6.5" stroke-linecap="round"/></g></symbol>
+    <symbol id="i-twin" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 11 16 5l12 6-12 6z"/><path d="M4 11v10l12 6 12-6V11M16 17v10"/><path d="M9 14.5v4M23 14.5v4" stroke-dasharray="1.5 2"/></g></symbol>
+    <symbol id="i-mark" viewBox="0 0 26 26"><g fill="none" stroke-width="2.2"><path d="M3 21h20" stroke="currentColor"/><path d="M6 21V9M13 21V5M20 21V12" stroke="#8A4B2A"/><circle cx="6" cy="9" r="2.2" fill="none" stroke="currentColor"/><circle cx="13" cy="5" r="2.2" fill="currentColor" stroke="currentColor"/><circle cx="20" cy="12" r="2.2" fill="none" stroke="currentColor"/></g></symbol>
+  </defs>
+</svg>
+
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Virtual Energy 처음으로"><svg><use href="#i-mark"/></svg>VIRTUAL ENERGY</a>
+    <nav class="menu" aria-label="주요 메뉴">
+      <a href="#bottom-up">출발점</a>
+      <a href="#engine">MRC-EMS</a>
+      <a href="#secure">Secure EMS</a>
+      <a href="#products">기술 구성</a>
+      <a href="#roadmap">개발 단계</a>
+    </nav>
+    <a class="btn solid" href="#engine">데모 해 보기</a>
+  </div>
+</header>
+
+<main id="top">
+<!-- HERO -->
+<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap">
+    <h1 id="hero-title"><span>가전에서 전기차까지,</span><span>모든 에너지 자원을</span><span>하나의 지능으로 운영합니다.</span></h1>
+    <div class="hero-sub">
+      <p class="measure">버추얼에너지는 기기 하나의 에너지 상태를 이해하는 기술에서 출발합니다. 가정·건물·충전소·산업시설로 넓혀 가는 <b>MRC-EMS</b>, 그리고 에너지·물리·사이버 데이터를 함께 읽는 <b>Secure EMS</b>를 연구·개발합니다.</p>
+      <div class="acts">
+        <a class="btn solid" href="#engine">자원별 데모 해 보기</a>
+        <a class="btn ghost" href="#bottom-up">기술 살펴보기</a>
+      </div>
+    </div>
+
+    <figure class="sld" aria-label="기기에서 전력망까지 이어지는 단선결선도">
+      <figcaption class="sld-head">
+        <span><b>단선결선도</b> 기기에서 전력망까지</span>
+        <span class="legend"><span><i style="border-color:var(--power)"></i>에너지 흐름</span><span><i style="border-color:var(--control);border-top-style:dashed"></i>제어·데이터</span><span><i style="border-color:var(--protect)"></i>보호·보안</span></span>
+      </figcaption>
+
+      <!-- desktop: horizontal -->
+      <svg class="h" viewBox="0 0 1120 360" role="img" aria-label="가전, 가정, 전기차, 충전소, 건물이 공통 모선에 연결되고, 위의 MRC-EMS가 제어하며, Secure EMS 보호 지점을 거쳐 변압기와 전력망, VPP로 이어집니다.">
+        <!-- control layer -->
+        <g stroke="#1F56C4" stroke-width="1.6" fill="none" class="ctl">
+          <path d="M470 92V150M120 150H820"/>
+          <path d="M120 150V188M260 150V188M400 150V188M540 150V188M680 150V188"/>
+          <path d="M820 150V200"/>
+        </g>
+        <rect x="360" y="36" width="220" height="56" rx="8" fill="#1E2226"/>
+        <use href="#i-core" x="376" y="48" width="32" height="32" style="color:#fff"/>
+        <text x="418" y="62" fill="#fff" font-size="16" font-weight="700">MRC-EMS</text>
+        <text x="418" y="80" fill="#B9C0C3" font-size="12">자원 · 상황 · 관계 · 제어</text>
+
+        <!-- main bus -->
+        <path d="M80 232H900" stroke="#8A4B2A" stroke-width="5" stroke-linecap="round"/>
+        <path d="M80 232H900" stroke="#F3D9C9" stroke-width="2" class="flow slow"/>
+        <text x="80" y="256" fill="#7B848A" font-size="12">공통 모선</text>
+
+        <!-- feeders -->
+        <g class="feeder"><path d="M120 232V300" stroke="#8A4B2A" stroke-width="2.4"/><path d="M120 300V232" stroke="#fff" stroke-width="2" class="flow"/><rect x="113" y="188" width="14" height="14" fill="#F7F8F6" stroke="#1E2226" stroke-width="1.6"/><use href="#i-appliance" x="104" y="302" width="32" height="32" style="color:#1E2226"/><text x="120" y="352" text-anchor="middle" font-size="14" font-weight="600" fill="#1E2226">가전 · 설비</text></g>
+        <g class="feeder"><path d="M260 232V300" stroke="#8A4B2A" stroke-width="2.4"/><path d="M260 300V232" stroke="#fff" stroke-width="2" class="flow"/><rect x="253" y="188" width="14" height="14" fill="#F7F8F6" stroke="#1E2226" stroke-width="1.6"/><use href="#i-home" x="244" y="302" width="32" height="32" style="color:#1E2226"/><text x="260" y="352" text-anchor="middle" font-size="14" font-weight="600" fill="#1E2226">가정</text></g>
+        <g class="feeder"><path d="M400 232V300" stroke="#8A4B2A" stroke-width="2.4"/><path d="M400 300V232" stroke="#fff" stroke-width="2" class="flow"/><rect x="393" y="188" width="14" height="14" fill="#F7F8F6" stroke="#1E2226" stroke-width="1.6"/><use href="#i-ev" x="384" y="302" width="32" height="32" style="color:#1E2226"/><text x="400" y="352" text-anchor="middle" font-size="14" font-weight="600" fill="#1E2226">전기차</text></g>
+        <g class="feeder"><path d="M540 232V300" stroke="#8A4B2A" stroke-width="2.4"/><path d="M540 300V232" stroke="#fff" stroke-width="2" class="flow"/><rect x="533" y="188" width="14" height="14" fill="#F7F8F6" stroke="#1E2226" stroke-width="1.6"/><use href="#i-charger" x="524" y="302" width="32" height="32" style="color:#1E2226"/><text x="540" y="352" text-anchor="middle" font-size="14" font-weight="600" fill="#1E2226">충전소</text></g>
+        <g class="feeder"><path d="M680 232V300" stroke="#8A4B2A" stroke-width="2.4"/><path d="M680 300V232" stroke="#fff" stroke-width="2" class="flow"/><rect x="673" y="188" width="14" height="14" fill="#F7F8F6" stroke="#1E2226" stroke-width="1.6"/><use href="#i-building" x="664" y="302" width="32" height="32" style="color:#1E2226"/><text x="680" y="352" text-anchor="middle" font-size="14" font-weight="600" fill="#1E2226">건물</text></g>
+
+        <!-- secure EMS protection point -->
+        <circle cx="820" cy="232" r="20" fill="#F7F8F6" stroke="#B9C21B" stroke-width="3"/>
+        <use href="#i-shield" x="808" y="220" width="24" height="24" style="color:#1E2226"/>
+        <text x="820" y="280" text-anchor="middle" font-size="14" font-weight="600" fill="#1E2226">Secure EMS</text>
+        <text x="820" y="298" text-anchor="middle" font-size="12" fill="#7B848A">계측·명령·접근 대조</text>
+
+        <!-- transformer + grid -->
+        <path d="M900 232H940" stroke="#8A4B2A" stroke-width="5"/>
+        <circle cx="958" cy="232" r="18" fill="none" stroke="#1E2226" stroke-width="2"/>
+        <circle cx="982" cy="232" r="18" fill="none" stroke="#1E2226" stroke-width="2"/>
+        <path d="M1000 232H1040" stroke="#8A4B2A" stroke-width="3" stroke-dasharray="8 6"/>
+        <use href="#i-grid" x="1042" y="200" width="56" height="56" style="color:#1E2226"/>
+        <text x="1070" y="280" text-anchor="middle" font-size="14" font-weight="600" fill="#1E2226">전력망 · VPP</text>
+        <text x="1070" y="298" text-anchor="middle" font-size="12" fill="#7B848A">필요할 때 상위 연계</text>
+      </svg>
+
+      <!-- mobile: vertical -->
+      <svg class="v" viewBox="0 0 340 560" role="img" aria-label="가전, 가정, 전기차, 충전소, 건물이 공통 모선에 연결되고 MRC-EMS가 제어하며, Secure EMS를 거쳐 전력망과 VPP로 이어집니다.">
+        <rect x="150" y="16" width="176" height="52" rx="8" fill="#1E2226"/>
+        <use href="#i-core" x="162" y="26" width="30" height="30" style="color:#fff"/>
+        <text x="200" y="40" fill="#fff" font-size="15" font-weight="700">MRC-EMS</text>
+        <text x="200" y="57" fill="#B9C0C3" font-size="11">자원·상황·관계·제어</text>
+        <path d="M238 68V420M212 104H238M212 184H238M212 264H238M212 344H238M212 424H238" stroke="#1F56C4" stroke-width="1.5" fill="none" class="ctl"/>
+        <path d="M120 80V440" stroke="#8A4B2A" stroke-width="5" stroke-linecap="round"/>
+        <path d="M120 80V440" stroke="#F3D9C9" stroke-width="2" class="flow slow"/>
+        <g font-size="13" font-weight="600" fill="#1E2226">
+          <g class="feeder"><path d="M56 104H120" stroke="#8A4B2A" stroke-width="2.4"/><use href="#i-appliance" x="14" y="88" width="32" height="32" style="color:#1E2226"/><text x="132" y="98">가전 · 설비</text></g>
+          <g class="feeder"><path d="M56 184H120" stroke="#8A4B2A" stroke-width="2.4"/><use href="#i-home" x="14" y="168" width="32" height="32" style="color:#1E2226"/><text x="132" y="178">가정</text></g>
+          <g class="feeder"><path d="M56 264H120" stroke="#8A4B2A" stroke-width="2.4"/><use href="#i-ev" x="14" y="248" width="32" height="32" style="color:#1E2226"/><text x="132" y="258">전기차</text></g>
+          <g class="feeder"><path d="M56 344H120" stroke="#8A4B2A" stroke-width="2.4"/><use href="#i-charger" x="14" y="328" width="32" height="32" style="color:#1E2226"/><text x="132" y="338">충전소</text></g>
+          <g class="feeder"><path d="M56 424H120" stroke="#8A4B2A" stroke-width="2.4"/><use href="#i-building" x="14" y="408" width="32" height="32" style="color:#1E2226"/><text x="132" y="418">건물</text></g>
+        </g>
+        <path d="M120 440V470" stroke="#8A4B2A" stroke-width="5"/>
+        <circle cx="120" cy="488" r="18" fill="#F7F8F6" stroke="#B9C21B" stroke-width="3"/>
+        <use href="#i-shield" x="109" y="477" width="22" height="22" style="color:#1E2226"/>
+        <text x="150" y="486" font-size="13" font-weight="600" fill="#1E2226">Secure EMS</text>
+        <text x="150" y="503" font-size="11" fill="#7B848A">계측·명령·접근 대조</text>
+        <path d="M120 506V524" stroke="#8A4B2A" stroke-width="3" stroke-dasharray="6 5"/>
+        <use href="#i-grid" x="104" y="522" width="32" height="32" style="color:#1E2226"/>
+        <text x="150" y="544" font-size="13" font-weight="600" fill="#1E2226">전력망 · VPP</text>
+      </svg>
+    </figure>
+  </div>
+</section>
+
+<!-- BOTTOM-UP -->
+<section class="sheet" id="bottom-up" aria-labelledby="bu-title">
+  <div class="wrap">
+    <p class="sec-label">출발점</p>
+    <h2 id="bu-title">에너지 관리는 발전소가 아니라 <br class="d">기기 하나에서 시작합니다</h2>
+    <p class="lead measure">자원을 모아 시장에 내놓기 전에, 자원 하나하나의 특성과 상황, 제약부터 이해해야 합니다. 그렇게 만든 EMS가 가전에서 가정, 전기차, 건물과 충전소를 거쳐 전력망까지 한 단계씩 넓어집니다.</p>
+    <div class="stair">
+      <div class="step"><svg class="ico"><use href="#i-appliance"/></svg><span class="lvl">Level 1</span><h3>가전 · 기기</h3><p>소비 패턴, 운전 상태, 이상 징후, 제어할 수 있는 범위</p><div class="riser"></div></div>
+      <div class="step"><svg class="ico"><use href="#i-home"/></svg><span class="lvl">Level 2</span><h3>가정 · 소규모 공간</h3><p>가전·태양광·ESS·실내 환경의 관계와 협조 운전</p><div class="riser"></div></div>
+      <div class="step"><svg class="ico"><use href="#i-ev"/></svg><span class="lvl">Level 3</span><h3>전기차 · 충전기</h3><p>충전 세션, 배터리 잔량, 요구 충전량, 출력 제어</p><div class="riser"></div></div>
+      <div class="step"><svg class="ico"><use href="#i-building"/></svg><span class="lvl">Level 4</span><h3>건물 · 충전소</h3><p>설비·공간·수전 용량·운영비, 물리·사이버 보안</p><div class="riser"></div></div>
+      <div class="step"><svg class="ico"><use href="#i-grid"/></svg><span class="lvl">Level 5</span><h3>마이크로그리드 · VPP</h3><p>현장 EMS에서 검증한 유연성을 상위 계통으로 연계</p><div class="riser"></div></div>
+    </div>
+    <div class="stair-base"></div>
+  </div>
+</section>
+
+<!-- ENGINE -->
+<section id="engine" aria-labelledby="en-title">
+  <div class="wrap">
+    <p class="sec-label">MRC-EMS</p>
+    <h2 id="en-title">대상은 달라도, <br class="d">EMS의 핵심 엔진은 하나입니다</h2>
+    <p class="lead measure">다차원 자원 특성(D1~D10), 상황·관계 모델, 데이터 출처와 불확실성, 물리 제약 검증을 하나의 공통 엔진으로 설계합니다. 아래 데모는 자원마다 관리 변수가 어떻게 달라지는지 보여 주는 가상 계산입니다.</p>
+
+    <div class="engine">
+      <div class="card">
+        <h3>자원별 EMS 시뮬레이터</h3>
+        <p>대상 자원을 바꾸고 운전 강도를 조절해 보세요.</p>
+        <div class="seg" role="group" aria-label="대상 자원">
+          <button aria-pressed="true" data-device="home"><svg><use href="#i-home"/></svg>가정</button>
+          <button aria-pressed="false" data-device="appliance"><svg><use href="#i-appliance"/></svg>가전</button>
+          <button aria-pressed="false" data-device="ev"><svg><use href="#i-ev"/></svg>전기차</button>
+          <button aria-pressed="false" data-device="charger"><svg><use href="#i-charger"/></svg>충전소</button>
+        </div>
+        <div class="gauge-row">
+          <div class="gauge">
+            <svg viewBox="0 0 200 120" role="img" aria-label="현재 부하 게이지">
+              <path d="M20 104a80 80 0 0 1 160 0" fill="none" stroke="#E7EBE8" stroke-width="14"/>
+              <path id="gArc" d="M20 104a80 80 0 0 1 160 0" fill="none" stroke="#8A4B2A" stroke-width="14" pathLength="100" stroke-dasharray="60 100"/>
+              <path id="gFlex" d="M20 104a80 80 0 0 1 160 0" fill="none" stroke="#1F56C4" stroke-width="14" pathLength="100" stroke-dasharray="0 100" stroke-dashoffset="0" opacity=".85"/>
+              <g class="needle" id="needle" style="transform-origin:100px 104px"><path d="M100 104 100 34" stroke="#1E2226" stroke-width="3" stroke-linecap="round"/></g>
+              <circle cx="100" cy="104" r="7" fill="#1E2226"/>
+              <text x="20" y="119" font-size="10" fill="#7B848A" text-anchor="middle">0</text>
+              <text x="180" y="119" font-size="10" fill="#7B848A" text-anchor="middle" id="gMax">4.0</text>
+            </svg>
+          </div>
+          <div class="readout" aria-live="polite">
+            <div><span>기준 부하</span><strong id="baseKw">4.0 kW</strong></div>
+            <div><span>현재 추정</span><strong id="nowKw">2.4 kW</strong></div>
+            <div class="flex"><span>조정 가능</span><strong id="flexKw">0.6 kW</strong></div>
+          </div>
+        </div>
+        <div class="slider">
+          <label for="demand">수요 · 운전 강도 <output id="demandText" for="demand">60%</output></label>
+          <input type="range" id="demand" min="10" max="100" step="5" value="60">
+        </div>
+        <p class="fine strong" id="devNote">가정의 가전·냉난방·분산자원을 반영한 예시 부하 모델</p>
+        <p class="fine">가상 입력으로 계산한 값이며 실측 결과가 아닙니다.</p>
+      </div>
+
+      <div class="card dark">
+        <h3>자원 × 상황 × 관계</h3>
+        <p>장치의 속성만이 아니라, 그 장치가 놓인 공간과 사용자, 전력망, 통신 체계와의 관계를 함께 해석합니다.</p>
+        <ol class="pipeline">
+          <li><span>다차원 자원 모델<small>정격, 효율, 운전 한계 등 D1~D10 특성</small></span></li>
+          <li><span>관계 · 상황 모델<small>공간, 사용자, 요금, 계통 상태</small></span></li>
+          <li><span>데이터 신뢰도 평가<small>출처, 결측, 불확실성</small></span></li>
+          <li><span>물리 제약 검증<small>정격 · 배터리 잔량 · 전류 · 운전 한계</small></span></li>
+          <li><span>의사결정 · 최적화<small>스케줄과 제어량 계산</small></span></li>
+          <li><span>실행 · 피드백<small>현장 제어 후 결과를 다시 학습</small></span></li>
+        </ol>
+        <div class="principle"><b>설계 원칙.</b> LLM은 모델 구성과 설명을 돕고, 정격·배터리 잔량·전류·운전 한계 검증은 결정적 계산 엔진이 맡습니다. 신뢰할 수 없는 데이터로는 자동 제어하지 않습니다.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECURE -->
+<section class="ink" id="secure" aria-labelledby="se-title">
+  <div class="wrap">
+    <p class="sec-label">Secure EMS</p>
+    <h2 id="se-title">에너지 데이터는 운영 데이터이자, <br class="d">보안을 위한 물리적 관측값입니다</h2>
+    <p class="lead measure">전력 계측값, 제어 명령, 출입·설비 이벤트를 서로 대조해 이상을 진단하고, 그 보안 판단을 다시 EMS 운전에 반영합니다.</p>
+
+    <div class="secure">
+      <div class="card on-ink">
+        <h3>융합 이상탐지 데모</h3>
+        <p>가상의 충전기 상황을 골라, 세 가지 데이터가 서로 맞는지 확인해 보세요.</p>
+        <div class="seg on-ink" role="group" aria-label="충전기 상황">
+          <button aria-pressed="true" data-scenario="normal">정상 충전</button>
+          <button aria-pressed="false" data-scenario="physical">무단 접근 의심</button>
+          <button aria-pressed="false" data-scenario="cyber">제어 불일치</button>
+        </div>
+        <div class="lamps">
+          <div class="lamp" id="lMeasured" data-s="ok"><span class="bulb"></span><small>계측 전력</small><strong id="measured">48 kW</strong></div>
+          <div class="lamp" id="lCommanded" data-s="ok"><span class="bulb"></span><small>명령 출력</small><strong id="commanded">50 kW</strong></div>
+          <div class="lamp" id="lAccess" data-s="ok"><span class="bulb"></span><small>접근 이벤트</small><strong id="access">정상</strong></div>
+        </div>
+        <div class="verdict" id="verdict" data-s="ok" aria-live="polite"><b id="riskTitle">정상 운영</b><p id="riskDesc">계측 전력과 지시 출력, 이용자 인증 정보가 허용 오차 안에서 일치합니다.</p></div>
+        <p class="fine">이상 신호만으로 침입이나 해킹을 확정하지 않습니다. 보안 이벤트 검증과 운영자 판단이 함께 필요합니다.</p>
+      </div>
+
+      <div class="card on-ink">
+        <h3>양방향 Secure EMS</h3>
+        <p>에너지가 보안을 돕고, 보안이 에너지 운영을 지킵니다.</p>
+        <div class="twoway">
+          <div>
+            <h4><svg viewBox="0 0 52 14" aria-hidden="true"><path d="M2 7h40" stroke="#8A4B2A" stroke-width="3"/><path d="M40 2l8 5-8 5" fill="none" stroke="#B9C21B" stroke-width="2"/></svg>에너지로 보안 진단</h4>
+            <p>실제 전력 흐름과 명령·인증·설비 상태 사이의 불일치를 찾아냅니다.</p>
+          </div>
+          <div>
+            <h4><svg viewBox="0 0 52 14" aria-hidden="true"><path d="M2 7h40" stroke="#B9C21B" stroke-width="3"/><path d="M40 2l8 5-8 5" fill="none" stroke="#1F56C4" stroke-width="2"/></svg>보안으로 운영 보강</h4>
+            <p>데이터가 의심되면 그 입력의 신뢰도를 낮추고 재검증, 운영자 승인, 안전 모드 전환을 검토합니다.</p>
+          </div>
+          <div>
+            <h4><svg viewBox="0 0 52 14" aria-hidden="true"><path d="M2 7h40" stroke="#EDEFEC" stroke-width="3" stroke-dasharray="4 4"/><path d="M40 2l8 5-8 5" fill="none" stroke="#B9C21B" stroke-width="2"/></svg>물리보안 연계</h4>
+            <p>출입 센서, 설비 개폐, 공간 이벤트를 결합해 판단 근거를 늘립니다.</p>
+          </div>
+        </div>
+        <p class="fine">연구·개발 방향이며, 상용 보안관제를 구현했다는 뜻은 아닙니다.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCTS -->
+<section class="sheet" id="products" aria-labelledby="pr-title">
+  <div class="wrap">
+    <p class="sec-label">기술 구성</p>
+    <h2 id="pr-title">기술이 먼저이고, <br class="d">서비스는 현장에 따라 넓어집니다</h2>
+    <p class="lead measure">EV 충전소는 첫 번째 실증 공간일 뿐입니다. EMS 기술의 범위를 EV 충전이나 VPP 사업에 가두지 않습니다.</p>
+    <div class="prod">
+      <article><svg class="ico"><use href="#i-core"/></svg><h3>MRC-EMS Core</h3><p>자원 모델링, 상황 인지, 예측, 물리 검증, 최적 제어. 가정·가전·전기차·건물에 공통으로 쓰는 지능형 EMS 엔진입니다.</p><span class="role">핵심 연구·개발 기술</span></article>
+      <article><svg class="ico"><use href="#i-shield"/></svg><h3>Secure EMS</h3><p>에너지·물리·사이버 데이터의 관계 분석, 신뢰도 평가, 이상탐지, 그리고 보안을 고려한 운영 전략입니다.</p><span class="role">융합 차별화 기술</span></article>
+      <article><svg class="ico"><use href="#i-twin"/></svg><h3>Site &amp; Digital Twin</h3><p>SnapBIM 같은 공간·설비 모델링 기술과 연계해, 설계 정보를 운영용 자산 모델로 이어 줍니다.</p><span class="role">설계·시각화 지원</span></article>
+    </div>
+
+    <div class="why">
+      <div>
+        <h3>왜 EV 충전소부터 시작하나요?</h3>
+        <p>충전기, 차량, 전력, 제어 명령, 사용자 인증이 한곳에 모여 있어 에너지 최적화와 물리·사이버 이상탐지를 함께 실험하기 좋습니다. 여기서 검증한 뒤 가정, 건물, 산업 설비로 넓혀 갑니다.</p>
+      </div>
+      <svg viewBox="0 0 460 220" role="img" aria-label="충전소 한 곳에 차량, 충전기, 전력 계측, 제어 명령, 사용자 인증이 모이는 그림">
+        <rect x="170" y="70" width="120" height="80" rx="10" fill="#1E2226"/>
+        <use href="#i-charger" x="188" y="86" width="32" height="32" style="color:#fff"/>
+        <text x="228" y="100" fill="#fff" font-size="14" font-weight="700">충전소</text>
+        <text x="228" y="118" fill="#B9C0C3" font-size="11">첫 실증 현장</text>
+        <g font-size="13" font-weight="600" fill="#1E2226">
+          <path d="M100 40 170 86" stroke="#8A4B2A" stroke-width="2.4"/><use href="#i-ev" x="62" y="20" width="32" height="32" style="color:#1E2226"/><text x="56" y="70">차량</text>
+          <path d="M100 180 170 134" stroke="#8A4B2A" stroke-width="2.4"/><circle cx="82" cy="186" r="14" fill="none" stroke="#1E2226" stroke-width="1.6"/><path d="M76 190l6-8 6 8" fill="none" stroke="#1E2226" stroke-width="1.6"/><text x="44" y="216">전력 계측</text>
+          <path d="M360 40 290 86" stroke="#1F56C4" stroke-width="1.8" stroke-dasharray="6 6"/><rect x="364" y="22" width="28" height="22" rx="3" fill="none" stroke="#1E2226" stroke-width="1.6"/><path d="M370 30h16M370 36h10" stroke="#1E2226" stroke-width="1.6"/><text x="356" y="66">제어 명령</text>
+          <path d="M360 180 290 134" stroke="#B9C21B" stroke-width="2.4"/><use href="#i-shield" x="362" y="168" width="30" height="30" style="color:#1E2226"/><text x="350" y="216">사용자 인증</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ROADMAP -->
+<section id="roadmap" aria-labelledby="rm-title">
+  <div class="wrap">
+    <p class="sec-label">개발 단계</p>
+    <h2 id="rm-title">현장에서 검증한 EMS를 <br class="d">더 큰 시스템으로 넓혀 갑니다</h2>
+    <ol class="road">
+      <li><span class="n">Step 1</span><h3>자원 모델</h3><p>가전·전기차·ESS 등 기기별 상태와 제약, 관계를 정의합니다.</p></li>
+      <li><span class="n">Step 2</span><h3>Secure EMS 실증</h3><p>계측·제어·물리보안 데이터를 융합해 진단합니다.</p></li>
+      <li><span class="n">Step 3</span><h3>현장 확장</h3><p>가정·건물·충전소·마이크로그리드에서 검증합니다.</p></li>
+      <li><span class="n">Step 4</span><h3>상위 연계</h3><p>필요할 때 DR·VPP·계통 자원 통합으로 연결합니다.</p></li>
+    </ol>
+    <p class="disclaim">MRC-EMS, 융합 보안, 상위 계통 연계는 연구·개발 방향입니다. SnapBIM의 시제품 수준과 현장 실증·상용 구현 수준은 구분해 제시합니다. 이 페이지의 수치와 시나리오는 예시이며, 실제 납품 실적이나 검증된 제어 성능을 뜻하지 않습니다.</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap ft">
+    <div>
+      <span class="brand"><svg><use href="#i-mark"/></svg>VIRTUAL ENERGY</span>
+      <p>가전에서 전력망까지, 에너지 자원을 이해하고 지키며 운영하는 기술을 만듭니다. MRC-EMS와 Secure EMS를 연구·개발합니다.</p>
+    </div>
+    <div class="contact">
+      <p>기술 협력과 실증 문의</p>
+      <p><a href="mailto:hi-ems@virtualenergy.kr">hi-ems@virtualenergy.kr</a></p>
+    </div>
+    <small>버추얼에너지 주식회사 · 기술 개념 시안 v4. 예시 수치는 실제 장비·계통 연동 전 값입니다.</small>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var q=function(id){return document.getElementById(id)};
+  var profiles={
+    home:{base:4,flex:.25,note:'가정의 가전·냉난방·분산자원을 반영한 예시 부하 모델'},
+    appliance:{base:1.5,flex:.18,note:'가전의 작동 모드와 기기 제약을 반영한 예시'},
+    ev:{base:11,flex:.32,note:'요구 충전량, 배터리 잔량, 출차 시간을 더해야 하는 예시'},
+    charger:{base:100,flex:.4,note:'충전 세션과 수전·계약전력 제약을 반영한 예시'}
+  };
+  var device='home';
+  function fmt(v){return (v>=100?v.toFixed(0):v.toFixed(1))+' kW'}
+  function update(){
+    var k=+q('demand').value, p=profiles[device], now=p.base*k/100, flex=now*p.flex;
+    q('demandText').textContent=k+'%';
+    q('baseKw').textContent=fmt(p.base);
+    q('nowKw').textContent=fmt(now);
+    q('flexKw').textContent=fmt(flex);
+    q('devNote').textContent=p.note;
+    q('gMax').textContent=p.base>=100?p.base.toFixed(0):p.base.toFixed(1);
+    var nowPct=k, flexPct=k*p.flex;
+    q('gArc').setAttribute('stroke-dasharray',(nowPct-flexPct)+' 100');
+    q('gFlex').setAttribute('stroke-dasharray','0 '+(nowPct-flexPct)+' '+flexPct+' 100');
+    q('needle').style.transform='rotate('+(-90+180*k/100)+'deg)';
+  }
+  document.querySelectorAll('[data-device]').forEach(function(b){
+    b.addEventListener('click',function(){
+      document.querySelectorAll('[data-device]').forEach(function(x){x.setAttribute('aria-pressed','false')});
+      b.setAttribute('aria-pressed','true'); device=b.dataset.device; update();
+    });
+  });
+  q('demand').addEventListener('input',update); update();
+
+  var scenarios={
+    normal:{v:['48 kW','50 kW','정상'],s:['ok','ok','ok'],verdict:'ok',t:'정상 운영',d:'계측 전력과 지시 출력, 이용자 인증 정보가 허용 오차 안에서 일치합니다.'},
+    physical:{v:['24 kW','25 kW','외함 개방'],s:['ok','ok','alarm'],verdict:'warn',t:'현장 접근 확인 필요',d:'충전기 외함이 열렸습니다. 유지보수 일정, 출입 권한, 현장 센서를 함께 확인합니다.'},
+    cyber:{v:['78 kW','30 kW','정상'],s:['alarm','warn','ok'],verdict:'alarm',t:'계측과 명령 불일치',d:'계측값과 명령값이 크게 다릅니다. 장비 오류, 현장 수동 제어, 통신 장애, 비인가 제어 가능성을 나눠서 확인해야 합니다.'}
+  };
+  var lamps=['lMeasured','lCommanded','lAccess'], vals=['measured','commanded','access'];
+  document.querySelectorAll('[data-scenario]').forEach(function(b){
+    b.addEventListener('click',function(){
+      document.querySelectorAll('[data-scenario]').forEach(function(x){x.setAttribute('aria-pressed','false')});
+      b.setAttribute('aria-pressed','true');
+      var s=scenarios[b.dataset.scenario];
+      vals.forEach(function(id,i){q(id).textContent=s.v[i];q(lamps[i]).dataset.s=s.s[i]});
+      q('verdict').dataset.s=s.verdict; q('riskTitle').textContent=s.t; q('riskDesc').textContent=s.d;
+    });
+  });
+})();
+</script>
+</body>
+</html>
