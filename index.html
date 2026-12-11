@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Virtual Energy — Connect. Predict. Trade.</title>
-<meta name="description" content="버추얼에너지는 흩어진 태양광·ESS·EV·수요자원을 AI 기반 VPP 플랫폼으로 묶어 하나의 발전소처럼 운영합니다. 같은 엔진으로 공간·연구·파트너·콘텐츠까지 확장합니다.">
+<title>Virtual Energy — xEMS · VPP · ADS</title>
+<meta name="description" content="버추얼에너지는 시설별 xEMS로 에너지를 관리하고, ADS로 설비와 데이터의 이상을 탐지하며, 흩어진 자원을 VPP로 묶어 전력시장에 연결합니다.">
 <meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -278,6 +278,87 @@ footer{background:var(--dark);color:#a6abb6;padding:56px 0 40px;font-size:13px;b
 .copy{margin-top:40px;padding-top:20px;border-top:1px solid #1f2229;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;color:#5b606c}
 @media (max-width:860px){.ft{grid-template-columns:1fr}}
 
+
+/* v2 additions */
+.pill3{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--ink)}
+.pill3 a{padding:14px 12px 0 0}
+.pill3 .n{font-family:var(--mono);font-size:11px;color:var(--mute);display:block}
+.pill3 b{display:block;font-family:var(--display);font-weight:800;font-size:28px;letter-spacing:-.03em}
+.pill3 small{font-size:13px;color:var(--ink2)}
+.pill3 a:hover b{color:var(--blue)}
+.sol-grid.three{grid-template-columns:repeat(3,1fr)}
+.sol-grid.three .sol{min-height:300px}
+.sol-grid.three h3{font-size:24px}
+@media (max-width:960px){.sol-grid.three{grid-template-columns:1fr}}
+h3.sub{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);font-weight:500;margin:64px 0 18px;padding-top:14px;border-top:1px solid var(--ink)}
+h3.sub.dk{color:#7d8390;border-color:#3a3e48;margin-top:40px}
+.xgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.x{border:1px solid var(--line);border-radius:6px;padding:20px 18px;display:flex;flex-direction:column;gap:8px;min-height:210px}
+.x .code{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--blue)}
+.x h4{font-size:19px;letter-spacing:-.02em}
+.x p{font-size:14px;color:var(--ink2)}
+.x .where{margin-top:auto;font-size:12px;color:var(--mute);border-top:1px solid var(--line);padding-top:8px}
+@media (max-width:1000px){.xgrid{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.xgrid{grid-template-columns:1fr}.x{min-height:0}}
+.funcs{display:grid;grid-template-columns:repeat(4,1fr);border-left:1px solid var(--line);border-top:1px solid var(--line)}
+.funcs div{padding:18px 16px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.funcs b{display:block;font-size:16px}
+.funcs span{font-size:13px;color:var(--mute)}
+@media (max-width:860px){.funcs{grid-template-columns:1fr 1fr}}
+.hier{background:var(--soft);border-radius:6px;padding:24px}
+.hier svg{width:100%;height:auto;display:block}
+.vgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:48px}
+.v{border:1px solid #2a2d35;border-radius:6px;padding:22px 20px;min-height:180px}
+.v .no{font-family:var(--mono);font-size:11px;color:#7d8390}
+.v h3{font-size:19px;letter-spacing:-.02em;margin:8px 0}
+.v p{font-size:14px;color:#a6abb6}
+@media (max-width:960px){.vgrid{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.vgrid{grid-template-columns:1fr}}
+.layers.dk{border-color:#fff}
+.layers.dk .layer{grid-template-columns:70px 220px 1fr;border-color:#2a2d35}
+.layers.dk .layer p{color:#a6abb6}
+@media (max-width:960px){.layers.dk .layer{grid-template-columns:50px 1fr}}
+.std.dk{color:#a6abb6}
+.ads{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:48px}
+.a{border-top:2px solid var(--ink);padding-top:16px}
+.a .code{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--blue)}
+.a h4{font-size:19px;letter-spacing:-.02em;margin:6px 0 8px}
+.a p{font-size:14px;color:var(--ink2)}
+@media (max-width:960px){.ads{grid-template-columns:1fr 1fr;row-gap:28px}}
+@media (max-width:560px){.ads{grid-template-columns:1fr}}
+.adsflow{display:grid;grid-template-columns:repeat(5,1fr);margin-top:48px;background:var(--ink);color:#fff;border-radius:6px;overflow:hidden}
+.adsflow div{padding:20px 18px;border-right:1px solid #2a2d35;font-size:13px;color:#a6abb6}
+.adsflow div:last-child{border-right:0;background:var(--blue);color:#e3eaff}
+.adsflow span{display:block;font-family:var(--mono);font-size:11px;color:#7d8390}
+.adsflow div:last-child span{color:#cfdcff}
+.adsflow b{display:block;color:#fff;font-size:17px;margin:4px 0}
+@media (max-width:860px){.adsflow{grid-template-columns:1fr}.adsflow div{border-right:0;border-bottom:1px solid #2a2d35}}
+.uc{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--ink);margin-top:48px}
+.ucnum{padding:18px 16px 0 0}
+.ucnum span{font-size:13px;color:var(--ink2)}
+.ucnum strong{display:block;white-space:nowrap;font-family:var(--display);font-weight:800;font-size:clamp(24px,2.9vw,36px);letter-spacing:-.035em;line-height:1.15;margin:6px 0}
+.ucnum strong em{font-style:normal;font-family:"IBM Plex Sans KR";font-size:14px;font-weight:500;color:var(--mute);margin-left:4px;letter-spacing:0}
+.ucnum small{font-size:12px;color:var(--mute)}
+@media (max-width:860px){.uc{grid-template-columns:1fr 1fr;row-gap:20px}}
+.ucdetail{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:40px;background:var(--soft);border-radius:6px;padding:28px}
+.ucdetail h4{font-size:16px;margin-bottom:6px}
+.ucdetail p{font-size:14px;color:var(--ink2)}
+@media (max-width:860px){.ucdetail{grid-template-columns:1fr}}
+.rec{display:grid;grid-template-columns:1fr 1fr;gap:56px}
+.rl,.ip{list-style:none}
+.rl li{padding:14px 0;border-bottom:1px solid #2a2d35}
+.rl b{display:block;font-weight:500;font-size:15px;color:#f3f4f6;line-height:1.5}
+.rl span{font-size:12px;color:#7d8390;font-family:var(--mono)}
+.ip li{display:grid;grid-template-columns:44px 1fr;column-gap:10px;padding:14px 0;border-bottom:1px solid #2a2d35;font-size:15px;color:#f3f4f6}
+.ip .t{font-family:var(--mono);font-size:11px;color:var(--blue);padding-top:3px}
+.ip em{grid-column:2;font-style:normal;font-family:var(--mono);font-size:12px;color:#7d8390}
+@media (max-width:860px){.rec{grid-template-columns:1fr;gap:0}}
+.demo-grid.lt .demo{border-color:var(--line)}
+.demo-grid.lt .demo .no{color:var(--mute)}
+.demo-grid.lt .demo p{color:var(--ink2)}
+.demo-grid.lt .demo .go{color:var(--blue)}
+.demo-grid.lt .demo:hover{border-color:var(--blue)}
+
 .reveal{opacity:0;transform:translateY(16px);transition:opacity .7s ease,transform .7s ease}
 .reveal.in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.marquee div,.live::before{animation:none}}
@@ -289,13 +370,13 @@ footer{background:var(--dark);color:#a6abb6;padding:56px 0 40px;font-size:13px;b
   <div class="wrap hd">
     <a class="logo" href="#top">VIRTUAL ENERGY</a>
     <nav class="main" aria-label="주요 메뉴">
-      <a href="#solutions">솔루션</a>
-      <a href="#platform">플랫폼</a>
-      <a href="#family">버추얼 패밀리</a>
-      <a href="#journey">고객 여정</a>
+      <a href="#xems">xEMS</a>
+      <a href="#vpp">VPP</a>
+      <a href="#ads">ADS</a>
+      <a href="#usecase">적용 사례</a>
+      <a href="#record">실적</a>
       <a href="#demos">데모</a>
       <a href="#customers">고객</a>
-      <a href="#simulator">ROI</a>
       <a href="#faq">FAQ</a>
     </nav>
     <div class="cta">
@@ -305,7 +386,7 @@ footer{background:var(--dark);color:#a6abb6;padding:56px 0 40px;font-size:13px;b
     </div>
   </div>
   <div class="drawer" id="drawer">
-    <a href="#solutions">솔루션</a><a href="#platform">플랫폼</a><a href="#family">버추얼 패밀리</a><a href="#journey">고객 여정</a>
+    <a href="#xems">xEMS</a><a href="#vpp">VPP</a><a href="#ads">ADS</a><a href="#usecase">적용 사례</a><a href="#record">실적</a>
     <a href="#demos">데모</a><a href="#customers">고객</a><a href="#simulator">ROI 시뮬레이터</a><a href="#faq">FAQ</a><a href="#contact">문의</a>
   </div>
 </header>
@@ -335,98 +416,154 @@ footer{background:var(--dark);color:#a6abb6;padding:56px 0 40px;font-size:13px;b
         </svg>
         <div class="agg"><span>AGGREGATED OUTPUT</span><strong id="aggMW">79.4</strong><em>MW</em></div>
       </div>
-      <div class="cap" style="margin-top:8px"><span><b>VIRTUAL ENERGY</b> · AI VIRTUAL POWER PLANT</span><span></span></div>
+      <div class="cap" style="margin-top:8px"><span><b>VIRTUAL ENERGY</b> · xEMS · VPP · ADS</span><span></span></div>
     </div>
     <div class="word r">Trade.</div>
 
     <div class="hero-copy">
       <div>
-        <p class="tag"><b>●</b> Virtual Energy · AI 기반 VPP 플랫폼</p>
-        <h1>분산된 에너지를 연결하고, 예측하고, 거래합니다.</h1>
-        <p>태양광·ESS·EV·수요자원을 하나의 발전소처럼 묶어 운영합니다. 같은 운영 엔진으로 공간·연구·파트너·콘텐츠까지, 흩어진 자원을 하나처럼 움직입니다.</p>
+        <p class="tag"><b>●</b> Virtual Energy · 에너지 운영 플랫폼</p>
+        <h1>현장마다 관리하고, 이상은 미리 잡고,<br>모아서 시장에서 거래합니다.</h1>
+        <p>건물·공장·가정·EV 충전소마다 맞춘 xEMS로 에너지를 관리하고, ADS로 설비와 데이터의 이상을 탐지하며, 흩어진 자원을 VPP로 묶어 전력시장에 연결합니다.</p>
         <div class="actions">
           <a class="btn blue lg" href="#contact" data-type="demo">플랫폼 데모 요청</a>
-          <a class="btn line lg" href="#family">버추얼 패밀리 보기 →</a>
+          <a class="btn line lg" href="#pillars">세 가지 축 보기 →</a>
         </div>
       </div>
-      <div class="steps6" aria-label="운영 6단계">
-        <div><div class="n">01</div><div class="en">Collect</div><div class="ko">수집</div></div>
-        <div><div class="n">02</div><div class="en">Predict</div><div class="ko">예측</div></div>
-        <div><div class="n">03</div><div class="en">Optimize</div><div class="ko">최적화</div></div>
-        <div><div class="n">04</div><div class="en">Control</div><div class="ko">제어</div></div>
-        <div><div class="n">05</div><div class="en">Trade</div><div class="ko">시장연계</div></div>
-        <div><div class="n">06</div><div class="en">Settle</div><div class="ko">정산</div></div>
+      <div class="pill3" aria-label="세 가지 사업 축">
+        <a href="#xems"><span class="n">01</span><b>xEMS</b><small>분야별 에너지 관리</small></a>
+        <a href="#vpp"><span class="n">02</span><b>VPP</b><small>집합 · 거래 · 정산</small></a>
+        <a href="#ads"><span class="n">03</span><b>ADS</b><small>이상탐지 · 진단</small></a>
       </div>
     </div>
   </div>
 </section>
 
-<!-- SOLUTIONS -->
-<section id="solutions">
+<!-- PILLARS -->
+<section id="pillars">
   <div class="wrap">
-    <p class="tag"><b>01</b> · Selected Solutions</p>
-    <h2 class="big reveal">대표 솔루션</h2>
-    <p class="lead reveal">작은 자원 하나하나를 묶어 시장에서 움직이는 하나의 발전소로 만드는 여섯 가지 모듈입니다. 필요한 모듈부터 시작하고, 운영하면서 넓혀 갈 수 있습니다.</p>
-    <div class="sol-grid">
-      <article class="sol reveal"><span class="no">01</span><span class="kw">VPP · 집합자원 · 실시간 관제</span><h3>가상발전소 통합운영</h3><p>태양광·ESS·EV·수요자원을 하나의 발전소처럼 묶어 실시간으로 관제하고 출력을 제어합니다.</p><div class="chip"><span>통합 관제</span><span>출력 제어</span></div></article>
-      <article class="sol reveal"><span class="no">02</span><span class="kw">DR · 자동 응동</span><h3>수요반응(DR) 자동화</h3><p>DR 이벤트가 오면 감축량을 자원별로 나눠 자동으로 응동하고, 결과를 정산까지 이어 줍니다.</p><div class="chip"><span>이벤트 배분</span><span>감축 정산</span></div></article>
-      <article class="sol reveal"><span class="no">03</span><span class="kw">Forecast · 신뢰구간</span><h3>AI 발전·부하 예측</h3><p>자원별 발전량과 부하를 단기 예측하고 신뢰구간과 오차를 추적해 입찰과 계획에 씁니다.</p><div class="chip"><span>단기 예측</span><span>오차 모니터링</span></div></article>
-      <article class="sol reveal"><span class="no">04</span><span class="kw">ESS · State of Charge</span><h3>ESS 최적 충방전</h3><p>요금제·시장가격·피크를 함께 고려해 충방전 스케줄을 자동으로 계산합니다.</p><div class="chip"><span>피크 감축</span><span>차익 운영</span></div></article>
-      <article class="sol reveal"><span class="no">05</span><span class="kw">EV · Smart Charging · V2G</span><h3>EV 충전 · V1G/V2G</h3><p>충전 부하를 시간대별로 조정하고, 양방향 충전(V2G) 차량을 유연 자원으로 활용합니다.</p><div class="chip"><span>충전 스케줄</span><span>양방향 충전</span></div></article>
-      <article class="sol reveal"><span class="no">06</span><span class="kw">Bid Ladder · Clearing Price</span><h3>전력거래 · 정산</h3><p>입찰부터 낙찰·정산, 고객별 리포트와 규제 보고까지 한 흐름으로 처리합니다.</p><div class="chip"><span>입찰 대행</span><span>정산 · 보고</span></div></article>
+    <p class="tag"><b>01</b> · Three Pillars</p>
+    <h2 class="big reveal">관리하고, 지키고,<br>거래합니다</h2>
+    <p class="lead reveal">버추얼에너지의 에너지 사업은 세 축으로 움직입니다. 현장 단위의 xEMS가 데이터를 만들고, ADS가 그 데이터와 설비를 지키며, VPP가 자원을 모아 시장에서 가치로 바꿉니다.</p>
+    <div class="sol-grid three">
+      <a class="sol reveal" href="#xems"><span class="no">01</span><span class="kw">xEMS · Edge to Cloud</span><h3>xEMS<br>분야별 에너지 관리</h3><p>EV 충전 스테이션, 건물, 공장, 가정, 공조(HVAC)까지 시설 특성에 맞춘 EMS로 예측하고 최적화합니다.</p><div class="chip"><span>EVCS</span><span>BEMS</span><span>FEMS</span><span>HEMS</span><span>HVAC</span></div></a>
+      <a class="sol reveal" href="#vpp"><span class="no">02</span><span class="kw">VPP · Aggregate & Trade</span><h3>VPP<br>가상발전소 운영</h3><p>xEMS 현장의 태양광·ESS·EV·수요자원을 하나의 발전소처럼 묶어 DR과 전력시장에 참여하고 정산합니다.</p><div class="chip"><span>통합 관제</span><span>DR</span><span>입찰 · 정산</span></div></a>
+      <a class="sol reveal" href="#ads"><span class="no">03</span><span class="kw">ADS · Anomaly Detection</span><h3>ADS<br>이상탐지 · 진단</h3><p>재생에너지 설비, AMI 네트워크, 전력 자산의 이상을 탐지하고 진단해 운영 신뢰도와 보안을 지킵니다.</p><div class="chip"><span>설비 이상</span><span>AMI · 계량</span><span>CPS · 보안</span></div></a>
     </div>
   </div>
 </section>
 
-<!-- ABOUT -->
-<section id="about">
+<!-- xEMS -->
+<section id="xems">
   <div class="wrap">
-    <p class="tag"><b>02</b> · About</p>
-    <h2 class="big reveal">흩어진 자원을 모아,<br>하나처럼 운영합니다</h2>
-    <div class="about">
-      <div class="reveal">
-        <p class="lead" style="margin-top:0">흩어진 태양광, ESS, 전기차 충전기, 건물 부하는 하나씩 보면 작은 자원입니다. 버추얼에너지는 이 자원들을 하나의 발전소처럼 묶어 예측하고 제어하며, 수요반응과 전력시장으로 연결해 새로운 수익을 만듭니다.</p>
-        <p class="lead">이 원리는 에너지에만 머물지 않습니다. 흩어진 공간, 연구 행정, 전문가, 콘텐츠도 같은 방식으로 묶으면 하나의 운영 단위가 됩니다. 에너지는 그 출발점이자 중심입니다.</p>
-        <div class="stats">
-          <div><strong>06</strong><span>솔루션 모듈</span></div>
-          <div><strong>06</strong><span>운영 단계</span></div>
-          <div><strong>05</strong><span>버추얼 사업</span></div>
-        </div>
-      </div>
-      <dl class="facts reveal">
-        <dt>회사명</dt><dd>버추얼에너지 주식회사 · Virtual Energy Inc.</dd>
-        <dt>대표이사</dt><dd>오현정</dd>
-        <dt>설립</dt><dd>2018년 3월</dd>
-        <dt>사업 분야</dt><dd>소프트웨어 개발·공급, 연구개발, 컨설팅</dd>
-        <dt>본사</dt><dd>경기도 화성시 동탄구 동탄감배산로 143, 202동 1206호</dd>
-        <dt>대표 메일</dt><dd><a href="mailto:hi-ems@virtualenergy.kr">hi-ems@virtualenergy.kr</a></dd>
-      </dl>
+    <p class="tag"><b>02</b> · xEMS</p>
+    <h2 class="big reveal">시설마다 다른 에너지,<br>시설에 맞춘 EMS</h2>
+    <p class="lead reveal">에너지 관리 알고리즘은 산업과 시설의 특성을 이해해야 나옵니다. 버추얼에너지는 적용 분야별로 xEMS를 나누고, 공통 핵심 기능은 모듈로 함께 씁니다.</p>
+
+    <h3 class="sub reveal">적용 분야</h3>
+    <div class="xgrid">
+      <article class="x reveal"><span class="code">EVCS-EMS</span><h4>EV 충전 스테이션</h4><p>충전소 단위로 충전 부하와 ESS·태양광을 함께 운영하고 충·방전을 스케줄링합니다.</p><span class="where">충전소 · 주차장</span></article>
+      <article class="x reveal"><span class="code">EV-EMS</span><h4>전기차 · V1G/V2G</h4><p>차량별 충전 계획과 양방향 충전(V2G)으로 전기차를 유연 자원으로 활용합니다.</p><span class="where">업무용 차량 · 공동주택</span></article>
+      <article class="x reveal"><span class="code">BEMS</span><h4>건물</h4><p>조명·공조·EV 충전기 같은 건물 부하를 묶어 피크와 요금을 관리하고 DR에 참여합니다.</p><span class="where">고층건물 · 대형마트 · 물류창고</span></article>
+      <article class="x reveal"><span class="code">FEMS</span><h4>공장</h4><p>공정 부하와 설비 가동 계획을 반영해 전력 사용과 피크를 최적화합니다.</p><span class="where">제조시설</span></article>
+      <article class="x reveal"><span class="code">HEMS</span><h4>가정</h4><p>가전·태양광·ESS·EV를 묶는 단위 에이전트로, 주거용 국민DR까지 연결합니다.</p><span class="where">아파트 · 단독주택</span></article>
+      <article class="x reveal"><span class="code">HVAC EMS</span><h4>공조</h4><p>쾌적성을 해치지 않는 범위에서 냉난방 운전을 조정해 수요를 줄이고 유연 부하로 씁니다.</p><span class="where">업무시설 · 상업시설</span></article>
+      <article class="x reveal"><span class="code">CEMS · MG EMS</span><h4>단지 · 마이크로그리드</h4><p>여러 건물과 분산전원을 묶어 단지나 마이크로그리드 단위로 운영합니다.</p><span class="where">산업단지 · 스마트항만</span></article>
+      <article class="x reveal"><span class="code">Cloud EMS</span><h4>클라우드 통합</h4><p>현장 EMS를 클라우드에서 통합 관제하고, VPP와 배전망으로 연결하는 허브 역할을 합니다.</p><span class="where">다수 사이트 운영사</span></article>
+    </div>
+
+    <h3 class="sub reveal">공통 핵심 기능</h3>
+    <div class="funcs reveal">
+      <div><b>발전량 예측</b><span>태양광 등 재생에너지 출력</span></div>
+      <div><b>부하 예측</b><span>전력소비량 · 고객기준부하(CBL)</span></div>
+      <div><b>시장가격 예측</b><span>입찰 · 운영 계획</span></div>
+      <div><b>ESS 스케줄링</b><span>요금 · 가격 · 피크 기반 충방전</span></div>
+      <div><b>EV 충·방전 스케줄링</b><span>대기시간 · 부하 분산</span></div>
+      <div><b>전기요금 분석</b><span>요금제 비교 · 절감 효과</span></div>
+      <div><b>진단 · 설계</b><span>입지 분석 · 마이크로그리드 설계</span></div>
+      <div><b>이상탐지</b><span>ADS 모듈 연동</span></div>
+    </div>
+
+    <h3 class="sub reveal">Edge에서 시장까지</h3>
+    <div class="hier reveal">
+      <svg viewBox="0 0 1000 300" role="img" aria-label="현장 단위 EMS에서 Cloud EMS와 CEMS를 거쳐 VPP 사업자, 배전사업자와 도매시장으로 이어지는 상향식 구조">
+        <g font-family="IBM Plex Sans KR,sans-serif" font-size="14" text-anchor="middle">
+          <g stroke="#0a0a0a" fill="none">
+            <path d="M100 232V200H900V232M300 200V232M500 200V232M700 200V232M500 200V172M500 128V100M380 100H620M380 100V78M620 100V78"/>
+            <path d="M720 150H800V200" stroke-dasharray="3 4"/>
+          </g>
+          <g fill="#fff" stroke="#0a0a0a">
+            <rect x="30" y="232" width="140" height="44" rx="4"/><rect x="230" y="232" width="140" height="44" rx="4"/><rect x="430" y="232" width="140" height="44" rx="4"/><rect x="630" y="232" width="140" height="44" rx="4"/><rect x="830" y="232" width="140" height="44" rx="4"/>
+            <rect x="420" y="128" width="160" height="44" rx="4"/><rect x="640" y="128" width="160" height="44" rx="4" stroke-dasharray="3 4"/>
+          </g>
+          <rect x="300" y="34" width="160" height="44" rx="4" fill="#145bff"/>
+          <rect x="540" y="34" width="160" height="44" rx="4" fill="#0a0a0a"/>
+          <g fill="#0a0a0a" font-weight="600">
+            <text x="100" y="259">EVCS EMS</text><text x="300" y="259">HEMS</text><text x="500" y="259">BEMS · HVAC</text><text x="700" y="259">FEMS</text><text x="900" y="259">MG EMS</text>
+            <text x="500" y="155">Cloud EMS</text><text x="720" y="155">CEMS</text>
+          </g>
+          <text x="380" y="61" fill="#fff" font-weight="700">VPP 사업자</text>
+          <text x="620" y="61" fill="#fff" font-weight="700">DSO · 전력시장</text>
+          <g font-family="IBM Plex Mono,monospace" font-size="11" fill="#8a8a8a" text-anchor="start">
+            <text x="30" y="226">EDGE · 단위 EMS</text><text x="420" y="122">CLOUD · 통합</text><text x="300" y="28">MARKET · 집합 · 거래</text>
+          </g>
+        </g>
+      </svg>
+      <p class="note">가정·충전소 단위 에이전트에서 출발해 Cloud EMS, 단지 EMS(CEMS)를 거쳐 VPP와 배전·도매시장으로 확장하는 상향식 구조입니다.</p>
     </div>
   </div>
 </section>
 
-<!-- PLATFORM -->
-<section id="platform">
+<!-- VPP -->
+<section class="dark" id="vpp">
   <div class="wrap">
-    <p class="tag"><b>03</b> · Platform</p>
-    <h2 class="big reveal">수집부터 정산까지,<br>하나의 엔진이 맡습니다</h2>
-    <p class="lead reveal">기존 EMS나 충전 관제시스템을 바꾸지 않고 그 위에 얹습니다. 여섯 단계 엔진은 에너지에서 시작해, 버추얼 패밀리의 다른 사업에도 같은 방식으로 쓰입니다.</p>
-    <div class="layers">
-      <div class="layer reveal"><span class="n">01</span><h3><small>ACQUISITION</small>데이터 수집</h3><p>PV 인버터, ESS PCS/BMS, EV 충전기, 계량기, 기상·가격 데이터를 표준 프로토콜로 모읍니다.</p><span class="also"><b>Space</b> 건물·공간 데이터도 같은 파이프라인으로</span></div>
-      <div class="layer reveal"><span class="n">02</span><h3><small>FORECASTING</small>AI 예측</h3><p>자원별 발전량과 부하, 시장가격을 시간 단위로 예측하고 오차를 추적합니다.</p><span class="also"><b>Culture</b> 콘텐츠 수요 예측에 같은 모델 구조 적용</span></div>
-      <div class="layer reveal"><span class="n">03</span><h3><small>OPTIMIZATION</small>자원 최적화</h3><p>요금·가격·계통 제약을 반영해 충방전과 충전 스케줄을 계산합니다.</p><span class="also"><b>Connect</b> 파트너·인력 배치 최적화로 확장</span></div>
-      <div class="layer reveal"><span class="n">04</span><h3><small>CONTROL</small>제어 · 응동</h3><p>EMS·충전 관제시스템과 연동해 스케줄을 실행하고 DR 이벤트에 자동 응동합니다.</p><span class="also"><b>Energy</b> 고유 영역</span></div>
-      <div class="layer reveal"><span class="n">05</span><h3><small>MARKET</small>시장 연계</h3><p>물리 검증을 거친 자원을 모선 단위 등가 발전기로 재조합해 입찰하고, 운영 중 변화를 가용 용량에 반영합니다.</p><span class="also"><b>Culture</b> 플랫폼·광고 시장 연계</span></div>
-      <div class="layer reveal"><span class="n">06</span><h3><small>SETTLEMENT</small>정산 · 보고</h3><p>감축·거래 실적을 정산하고 고객별 리포트와 규제 보고서를 만듭니다.</p><span class="also"><b>Lab · Culture</b> 연구비·저작권료 정산에 같은 정산 엔진</span></div>
+    <p class="tag"><b>03</b> · VPP</p>
+    <h2 class="big reveal">xEMS 현장을 모으면,<br>하나의 발전소가 됩니다</h2>
+    <p class="lead reveal">현장마다 작은 자원도 묶으면 시장에서 움직이는 발전소가 됩니다. 자체 자원이 없는 VPP 사업자에게는 예측·진단·설계 솔루션을 제공하고, 자원 보유 고객은 운영 시장에 직접 참여할 수 있게 합니다.</p>
+    <div class="vgrid">
+      <article class="v reveal"><span class="no">01</span><h3>가상발전소 통합운영</h3><p>태양광·ESS·EV·수요자원을 하나의 발전소처럼 실시간 관제하고 출력을 제어합니다.</p></article>
+      <article class="v reveal"><span class="no">02</span><h3>수요반응(DR) 자동 응동</h3><p>DR 이벤트 감축량을 자원별로 나눠 자동으로 응동하고 결과를 정산합니다.</p></article>
+      <article class="v reveal"><span class="no">03</span><h3>등가 발전기 재조합</h3><p>물리 검증을 거친 자원을 모선 단위 등가 발전기로 다시 묶어 입찰 단위를 만듭니다.</p></article>
+      <article class="v reveal"><span class="no">04</span><h3>전력거래 · 정산</h3><p>입찰부터 낙찰·정산, 고객별 리포트와 규제 보고까지 한 흐름으로 처리합니다.</p></article>
     </div>
-    <p class="std">연동 표준 · Modbus · OCPP 1.6/2.0.1 · IEC 61850 · OpenADR · REST API</p>
+    <div class="layers dk">
+      <div class="layer reveal"><span class="n">01</span><h3><small>ACQUISITION</small>데이터 수집</h3><p>PV 인버터, ESS PCS/BMS, EV 충전기, 계량기, 기상·가격 데이터를 표준 프로토콜로 모읍니다.</p></div>
+      <div class="layer reveal"><span class="n">02</span><h3><small>FORECASTING</small>AI 예측</h3><p>자원별 발전량과 부하, 시장가격을 시간 단위로 예측하고 오차를 추적합니다.</p></div>
+      <div class="layer reveal"><span class="n">03</span><h3><small>OPTIMIZATION</small>자원 최적화</h3><p>요금·가격·계통 제약을 반영해 충방전과 충전 스케줄을 계산합니다.</p></div>
+      <div class="layer reveal"><span class="n">04</span><h3><small>CONTROL</small>제어 · 응동</h3><p>xEMS·충전 관제시스템과 연동해 스케줄을 실행하고 DR 이벤트에 자동 응동합니다.</p></div>
+      <div class="layer reveal"><span class="n">05</span><h3><small>MARKET</small>시장 연계</h3><p>검증된 자원을 등가 발전기로 재조합해 입찰하고, 운영 중 변화를 가용 용량에 반영합니다.</p></div>
+      <div class="layer reveal"><span class="n">06</span><h3><small>SETTLEMENT</small>정산 · 보고</h3><p>감축·거래 실적을 정산하고 고객별 리포트와 규제 보고서를 만듭니다.</p></div>
+    </div>
+    <p class="std dk">연동 표준 · Modbus · OCPP 1.6/2.0.1 · IEC 61850 · OpenADR · REST API</p>
   </div>
 </section>
 
-<!-- ONE PLATFORM / PEAK SIM -->
+<!-- ADS -->
+<section id="ads">
+  <div class="wrap">
+    <p class="tag"><b>04</b> · ADS</p>
+    <h2 class="big reveal">데이터가 믿을 만해야,<br>운영도 거래도 믿을 수 있습니다</h2>
+    <p class="lead reveal">ADS(Anomaly Detection System)는 설비 고장, 계량 데이터 오류, 네트워크 이상을 찾아냅니다. 예측과 정산의 정확도는 결국 데이터 품질에서 나오기 때문에, ADS는 xEMS와 VPP 모두의 기반입니다.</p>
+    <div class="ads">
+      <article class="a reveal"><span class="code">RENEWABLE</span><h4>재생에너지 설비 이상탐지</h4><p>CPS 패널 데이터와 운영 컨텍스트를 함께 분석해 태양광 등 설비의 성능 저하와 고장 징후를 찾습니다.</p></article>
+      <article class="a reveal"><span class="code">AMI</span><h4>AMI · 계량 데이터 이상탐지</h4><p>AMI 기반 에너지 네트워크의 이상을 탐지하고, 부하 패턴 유사도로 스마트미터 결측치를 보정합니다.</p></article>
+      <article class="a reveal"><span class="code">ASSET</span><h4>전력 자산 진단</h4><p>변압기·배전 설비 등 전력 자산의 상태를 진단하고 이상 이력을 관리합니다.</p></article>
+      <article class="a reveal"><span class="code">SECURITY</span><h4>CPS · 네트워크 보안 탐지</h4><p>IP 스캔과 CPS 기반으로 에너지 시스템에 연결된 장치와 통신의 비정상 접근을 탐지합니다.</p></article>
+    </div>
+    <div class="adsflow reveal" aria-label="ADS 처리 흐름">
+      <div><span>01</span><b>수집</b>계량 · 설비 · 네트워크 데이터</div>
+      <div><span>02</span><b>정제</b>결측치 대체 · 기준부하 산정</div>
+      <div><span>03</span><b>탐지</b>패턴 · 컨텍스트 기반 이상 판정</div>
+      <div><span>04</span><b>진단</b>원인 분류 · 경보</div>
+      <div><span>05</span><b>반영</b>xEMS 제어 · VPP 가용 용량</div>
+    </div>
+  </div>
+</section>
+
+<!-- PEAK SIM -->
 <section id="one-platform">
   <div class="wrap">
-    <p class="tag"><b>04</b> · One Platform</p>
+    <p class="tag"><b>05</b> · One Platform</p>
     <h2 class="big reveal">흩어진 자원을 하나로 모으면,<br>피크가 내려갑니다</h2>
     <p class="lead reveal">상업용 건물의 하루 부하로 만든 시뮬레이션입니다. ESS 충방전과 EV 충전 스케줄을 켜고 끄며 최적화 전후를 비교해 보세요.</p>
     <div class="sim">
@@ -451,120 +588,90 @@ footer{background:var(--dark);color:#a6abb6;padding:56px 0 40px;font-size:13px;b
     </div>
   </div>
 </section>
-<div class="marquee" aria-hidden="true"><div>Virtual Power Plant ✦ Demand Response ✦ Forecast ✦ Storage ✦ V2G ✦ Trading ✦ Settlement ✦ Virtual Power Plant ✦ Demand Response ✦ Forecast ✦ Storage ✦ V2G ✦ Trading ✦ Settlement ✦&nbsp;</div></div>
+<div class="marquee" aria-hidden="true"><div>xEMS ✦ BEMS ✦ FEMS ✦ HEMS ✦ EVCS ✦ HVAC ✦ Virtual Power Plant ✦ Demand Response ✦ Anomaly Detection ✦ xEMS ✦ BEMS ✦ FEMS ✦ HEMS ✦ EVCS ✦ HVAC ✦ Virtual Power Plant ✦ Demand Response ✦ Anomaly Detection ✦&nbsp;</div></div>
 
-<!-- VIRTUAL FAMILY -->
-<section class="dark" id="family">
+<!-- JOURNEY (energy) -->
+<section id="journey">
   <div class="wrap">
-    <div class="family-top">
-      <div>
-        <p class="tag"><b>05</b> · Virtual Family</p>
-        <h2 class="big reveal">같은 엔진,<br>다섯 개의 가상 운영</h2>
-        <p class="lead reveal">VPP는 흩어진 발전·저장·부하 자원을 하나의 가상 발전소로 묶습니다. 버추얼에너지는 이 원리를 공간, 연구, 파트너, 콘텐츠로 넓힙니다. 사업은 다섯 개지만 엔진은 하나입니다.</p>
-      </div>
-      <div class="formula reveal">
-        <b>흩어진 자원</b> → 수집 · 예측 · 최적화<br>
-        → 제어 · 시장연계 · 정산 → <b>하나의 가상 운영 단위</b><br><br>
-        Aggregate · Optimize · Settle
-      </div>
-    </div>
-
-    <div class="fam">
-      <article class="fcard core reveal">
-        <div class="top"><span class="no">01 · CORE</span><span class="st">운영 중 · 이 페이지</span></div>
-        <h3>Energy<small>버추얼 에너지</small></h3>
-        <p class="agg-line">분산 에너지 자원 → <b>가상 발전소</b></p>
-        <ul><li>VPP 통합운영 · DR · AI 예측</li><li>ESS · EV(V1G/V2G) · 전력거래</li><li>EMS(BEMS·FEMS·EV스테이션)</li><li>관제 위탁 · EMS/CSMS SI</li></ul>
-        <span class="link">모든 사업이 공유하는 6단계 엔진의 원형</span>
-      </article>
-      <article class="fcard reveal">
-        <div class="top"><span class="no">02 · SPACE</span><span class="st">구축 중</span></div>
-        <h3>Space<small>버추얼 스페이스</small></h3>
-        <p class="agg-line">분산 건물·공간 → <b>가상 자산 포트폴리오</b></p>
-        <ul><li>임대 자산관리</li><li>에너지 인프라 설계</li><li>공간 분석 리포트</li><li>사진 기반 BIM (준비 중)</li></ul>
-        <span class="link">Energy 연결: 에너지 수요처를 여는 채널</span>
-      </article>
-      <article class="fcard reveal">
-        <div class="top"><span class="no">03 · LAB</span><span class="st">구축 중</span></div>
-        <h3>Lab<small>버추얼 랩</small></h3>
-        <p class="agg-line">흩어진 연구 행정 → <b>가상 연구지원실</b></p>
-        <ul><li>위탁 정산 서비스</li><li>성과물 · 보고서 지원</li><li>연구소 행정 지원</li><li>연구비 정산 자동화 (준비 중)</li></ul>
-        <span class="link">Energy 연결: 정부과제와 R&D로 신뢰 확보</span>
-      </article>
-      <article class="fcard reveal">
-        <div class="top"><span class="no">04 · CONNECT</span><span class="st">구축 중</span></div>
-        <h3>Connect<small>버추얼 컴퍼니</small></h3>
-        <p class="agg-line">흩어진 전문가·기업 → <b>가상 회사</b></p>
-        <ul><li>전문가 자문 매칭</li><li>전문기업 · 벤더 매칭</li><li>PoC · 프로젝트 파트너링</li><li>전문가 · 기업 풀 (준비 중)</li></ul>
-        <span class="link">Energy 연결: SI 실행 파트너이자 영업 채널</span>
-      </article>
-      <article class="fcard reveal">
-        <div class="top"><span class="no">05 · CULTURE</span><span class="st">구축 중</span></div>
-        <h3>Culture<small>버추얼 컬처</small></h3>
-        <p class="agg-line">창작자·IP·채널 → <b>가상 스튜디오</b></p>
-        <ul><li>가상 아이돌</li><li>종이로 걷는 도시</li><li>AI 광고 제작 · 영상·음악 채널</li><li>저작권 · 수익 정산</li></ul>
-        <span class="link">Energy 연결: 성과를 콘텐츠로 확산</span>
-      </article>
-    </div>
-
-    <div class="roles reveal" aria-label="사업별 역할">
-      <div><b>Energy</b>코어 플랫폼</div>
-      <div><b>Space</b>수요 채널</div>
-      <div><b>Lab</b>신뢰 · 자금 확보</div>
-      <div><b>Connect</b>공급 · 파트너 채널</div>
-      <div><b>Culture</b>확산 · IP 수익화</div>
+    <p class="tag"><b>06</b> · How We Work</p>
+    <h2 class="big reveal">진단에서 거래까지,<br>한 흐름으로 이어집니다</h2>
+    <p class="lead reveal">따로 떨어진 솔루션이 아니라 하나의 여정입니다. 어느 단계에서 시작해도 다음 단계가 이어집니다.</p>
+    <div class="journey">
+      <div class="jstep reveal"><div class="dot">01</div><p class="biz">Diagnose</p><h3>진단 · 설계</h3><p>부하·요금·설비 여건을 분석하고 태양광·ESS·충전기 입지와 용량을 설계합니다.</p></div>
+      <div class="jstep core reveal"><div class="dot">02</div><p class="biz">xEMS</p><h3>EMS 도입</h3><p>시설에 맞는 xEMS를 연결하고 계량·설비 데이터를 모읍니다.</p></div>
+      <div class="jstep reveal"><div class="dot">03</div><p class="biz">Optimize</p><h3>예측 · 최적화</h3><p>발전·부하를 예측하고 ESS·EV 스케줄로 피크와 요금을 낮춥니다.</p></div>
+      <div class="jstep reveal"><div class="dot">04</div><p class="biz">ADS</p><h3>상시 이상탐지</h3><p>설비와 데이터의 이상을 잡아 운영과 정산의 신뢰도를 지킵니다.</p></div>
+      <div class="jstep reveal"><div class="dot">05</div><p class="biz">VPP</p><h3>시장 참여 · 정산</h3><p>자원을 VPP로 묶어 DR과 전력시장에 참여하고 실적을 정산합니다.</p></div>
     </div>
   </div>
 </section>
 
-<!-- JOURNEY -->
-<section id="journey">
+<!-- USE CASE -->
+<section id="usecase">
   <div class="wrap">
-    <p class="tag"><b>06</b> · Customer Journey</p>
-    <h2 class="big reveal">한 고객이 다섯 사업을<br>자연스럽게 지나갑니다</h2>
-    <p class="lead reveal">따로 떨어진 서비스가 아니라 하나의 여정입니다. 어느 단계에서 시작해도 다음 단계가 이어집니다.</p>
-    <div class="journey">
-      <div class="jstep reveal"><div class="dot">01</div><p class="biz">Space</p><h3>공간 진단</h3><p>건물과 공간의 에너지 사용, 설비 여건을 분석합니다.</p></div>
-      <div class="jstep core reveal"><div class="dot">02</div><p class="biz">Energy</p><h3>에너지 도입</h3><p>EMS·ESS·EV 충전을 연결하고 VPP 자원으로 등록합니다.</p></div>
-      <div class="jstep reveal"><div class="dot">03</div><p class="biz">Lab</p><h3>과제화</h3><p>실증 결과를 정부과제·R&D로 이어 가고 정산을 지원합니다.</p></div>
-      <div class="jstep reveal"><div class="dot">04</div><p class="biz">Connect</p><h3>실행 파트너</h3><p>시공·SI·전문가를 매칭해 확장 프로젝트를 실행합니다.</p></div>
-      <div class="jstep reveal"><div class="dot">05</div><p class="biz">Culture</p><h3>콘텐츠화 · 확산</h3><p>성과와 공간 이야기를 콘텐츠로 만들어 알리고 수익화합니다.</p></div>
+    <p class="tag"><b>07</b> · Use Case</p>
+    <h2 class="big reveal">업무용 건물 한 동에서<br>찾은 편익</h2>
+    <p class="lead reveal">세종 소재 IT센터 설계 자료를 바탕으로 태양광, EV 충전기, 스마트조명을 유연 자원으로 분석한 사례입니다. 실측이 아닌 설계 단계 추정치입니다.</p>
+    <div class="uc">
+      <div class="ucnum reveal"><span>태양광 설비용량</span><strong>161–193<em>kW</em></strong><small>유효 지붕면적 기준 산정</small></div>
+      <div class="ucnum reveal"><span>연간 태양광 발전량</span><strong>210–252<em>MWh</em></strong><small>모듈 효율 21.3% · 지역 일사량 기준</small></div>
+      <div class="ucnum reveal"><span>태양광 전기요금 절감 (연간)</span><strong>3,199–4,663<em>만 원</em></strong><small>요금제 옵션별 범위</small></div>
+      <div class="ucnum reveal"><span>DR 참여 편익 (연간)</span><strong>약 2,000<em>만 원</em></strong><small>비상발전기 1,000kW 가정 · VPP 시 1.5–2배</small></div>
     </div>
+    <div class="ucdetail reveal">
+      <div><h4>EV 충전 부하</h4><p>계획 주차 203면 중 충전구역 12면(5.9%). 7kW 완속 12기 동시 운전 시 월별·시간대별 최대 83.84kW.</p></div>
+      <div><h4>스마트조명</h4><p>50W 면조명 1,000개 가정 시 50kW. 디밍 제어로 재실자 불편 없이 최대 30% 절감, 유연 부하로 활용.</p></div>
+      <div><h4>종합</h4><p>태양광·DR·유연 부하를 합치면 연간 전기요금 대비 10–15% 수준의 절감 또는 편익을 추정했습니다.</p></div>
+    </div>
+  </div>
+</section>
 
-    <div class="loop reveal">
-      <div>
-        <p class="tag"><b>●</b> Data Loop</p>
-        <h3>데이터가 쌓일수록<br>모든 사업이 정확해집니다</h3>
-        <p>전력, 공간, 연구 성과, 파트너 실적 데이터가 하나의 저장소에 모입니다. 쌓인 데이터는 예측 정확도와 정산 신뢰도를 높이고, 그 결과가 다시 각 사업의 경쟁력이 됩니다.</p>
+<!-- TRACK RECORD -->
+<section class="dark" id="record">
+  <div class="wrap">
+    <p class="tag"><b>08</b> · Track Record</p>
+    <h2 class="big reveal">연구로 쌓고,<br>지식재산으로 지킵니다</h2>
+    <div class="rec">
+      <div class="reveal">
+        <h3 class="sub dk">주요 R&D · 연구용역</h3>
+        <ul class="rl">
+          <li><b>재생에너지·분산전원(ESS/EV)·BTM 모니터링과 AI 기반 마이크로그리드 에너지 예측·예보 기술개발</b><span>정보통신기획평가원 · 2020–2024 · 참여</span></li>
+          <li><b>CPS 패널 데이터 컨텍스트 분석 기반 신재생에너지 설비 이상탐지시스템 개발</b><span>한국남부발전 · 2019–2020</span></li>
+          <li><b>전기자동차 보급실적·충전패턴 분석 및 전망</b><span>한국전력거래소 · 2019–2020</span></li>
+          <li><b>TOU 요금제에 따른 주택용 소비자 전기사용 패턴 분석</b><span>에너지기술평가원 · 2018–2021 · 참여</span></li>
+          <li><b>커뮤니티 에너지 비즈니스 모델과 제도 지원 방안</b><span>한국전기연구원 · 2019–2020</span></li>
+          <li><b>에너지거래 플랫폼 융합인력양성</b><span>에너지기술평가원 · 2020–2024 · 참여</span></li>
+          <li><b>스마트미터링 표준 개발 · FACTS 경제성 평가 · 마이크로그리드 설계 툴</b><span>스마트그리드사업단 · 한국전기연구원 · 2018</span></li>
+        </ul>
       </div>
-      <svg viewBox="0 0 420 300" role="img" aria-label="다섯 사업의 데이터가 공통 데이터 저장소로 모였다가 다시 각 사업으로 돌아가는 순환 그림">
-        <circle cx="210" cy="150" r="104" fill="none" stroke="#0a0a0a" stroke-dasharray="3 6"/>
-        <circle cx="210" cy="150" r="46" fill="#0a0a0a"/>
-        <text x="210" y="146" text-anchor="middle" fill="#fff" font-family="IBM Plex Mono,monospace" font-size="11">DATA</text>
-        <text x="210" y="161" text-anchor="middle" fill="#8a90a0" font-family="IBM Plex Mono,monospace" font-size="9">COMMON LAYER</text>
-        <g font-family="Inter Tight,sans-serif" font-weight="800" font-size="13" text-anchor="middle">
-          <circle cx="210" cy="46" r="30" fill="#145bff"/><text x="210" y="51" fill="#fff">Energy</text>
-          <circle cx="309" cy="118" r="30" fill="#fff" stroke="#0a0a0a"/><text x="309" y="123">Space</text>
-          <circle cx="271" cy="234" r="30" fill="#fff" stroke="#0a0a0a"/><text x="271" y="239">Lab</text>
-          <circle cx="149" cy="234" r="30" fill="#fff" stroke="#0a0a0a"/><text x="149" y="239">Connect</text>
-          <circle cx="111" cy="118" r="30" fill="#fff" stroke="#0a0a0a"/><text x="111" y="123">Culture</text>
-        </g>
-      </svg>
+      <div class="reveal">
+        <h3 class="sub dk">특허 · 소프트웨어 저작권</h3>
+        <ul class="ip">
+          <li><span class="t">특허</span>AMI 기반 에너지 네트워크의 이상 탐지 시스템<em>10-2572994</em></li>
+          <li><span class="t">특허</span>신재생 에너지 운영 시스템의 이상 탐지 시스템 및 방법<em>10-2629390</em></li>
+          <li><span class="t">특허</span>난방·냉방도일 시계열 분석 기반 AMI 고객기준부하 산정 방법<em>10-2591223</em></li>
+          <li><span class="t">특허</span>부하패턴 유사도·시간 근접성 기반 스마트미터 결측치 대체 알고리즘<em>10-2429525</em></li>
+          <li><span class="t">SW</span>EV 충전 대기시간 산정 프로그램<em>C-2024-004308</em></li>
+          <li><span class="t">SW</span>전력자산진단 및 이상탐지시스템<em>C-2022-054200</em></li>
+          <li><span class="t">SW</span>IP 스캔 기반 ADS 프로그램<em>C-2021-012902</em></li>
+          <li><span class="t">SW</span>CPS 기반 ADS 프로그램<em>C-2021-012903</em></li>
+        </ul>
+      </div>
     </div>
   </div>
 </section>
 
 <!-- DEMOS -->
-<section class="dark" id="demos">
+<section id="demos">
   <div class="wrap">
-    <p class="tag"><b>07</b> · Interactive Demos</p>
+    <p class="tag"><b>09</b> · Interactive Demos</p>
     <h2 class="big reveal">플랫폼의 하루를<br>직접 조작해 보세요</h2>
-    <p class="lead reveal">실제 운영 화면을 바탕으로 만든 네 가지 데모입니다. 데모 계정이 필요하면 요청해 주세요.</p>
-    <div class="demo-grid">
-      <a class="demo reveal" href="#contact" data-type="demo"><span class="no">DEMO 01 · CONSOLE</span><h3>VPP 운영 콘솔</h3><p>하루 운영을 관제 화면으로 따라갑니다. 예측, ESS·EV 스케줄, DR 응동과 정산까지 확인합니다.</p><span class="go">데모 요청 →</span></a>
-      <a class="demo reveal" href="#contact" data-type="demo"><span class="no">DEMO 02 · RESHUFFLER</span><h3>재조합 엔진</h3><p>물리 검증을 거친 자원을 모선 단위 등가 발전기로 다시 묶는 과정을 보여 줍니다.</p><span class="go">데모 요청 →</span></a>
-      <a class="demo reveal" href="#one-platform"><span class="no">DEMO 03 · PEAK</span><h3>피크 감축 시뮬레이터</h3><p>상업용 건물 부하에서 ESS·EV 스케줄을 켜고 끄며 피크 변화를 비교합니다.</p><span class="go">이 페이지에서 보기 →</span></a>
-      <a class="demo reveal" href="#simulator"><span class="no">DEMO 04 · ROI</span><h3>ROI 시뮬레이터</h3><p>보유 설비 용량을 넣으면 연간 기대 효과를 추정합니다.</p><span class="go">이 페이지에서 보기 →</span></a>
+    <p class="lead reveal">실제 운영 화면을 바탕으로 만든 데모입니다. 데모 계정이 필요하면 요청해 주세요.</p>
+    <div class="demo-grid lt">
+      <a class="demo reveal" href="#contact" data-type="demo"><span class="no">DEMO 01 · CONSOLE</span><h3>VPP 운영 콘솔</h3><p>예측, ESS·EV 스케줄, DR 응동과 정산까지 하루 운영을 따라갑니다.</p><span class="go">데모 요청 →</span></a>
+      <a class="demo reveal" href="#contact" data-type="demo"><span class="no">DEMO 02 · RESHUFFLER</span><h3>재조합 엔진</h3><p>검증된 자원을 모선 단위 등가 발전기로 다시 묶는 과정을 보여 줍니다.</p><span class="go">데모 요청 →</span></a>
+      <a class="demo reveal" href="#one-platform"><span class="no">DEMO 03 · PEAK</span><h3>피크 감축 시뮬레이터</h3><p>ESS·EV 스케줄을 켜고 끄며 건물 피크 변화를 비교합니다.</p><span class="go">이 페이지에서 보기 →</span></a>
+      <a class="demo reveal" href="#simulator"><span class="no">DEMO 04 · ROI</span><h3>ROI 시뮬레이터</h3><p>보유 설비 용량으로 연간 기대 효과를 추정합니다.</p><span class="go">이 페이지에서 보기 →</span></a>
     </div>
   </div>
 </section>
@@ -572,33 +679,33 @@ footer{background:var(--dark);color:#a6abb6;padding:56px 0 40px;font-size:13px;b
 <!-- CUSTOMERS -->
 <section id="customers">
   <div class="wrap">
-    <p class="tag"><b>08</b> · Customers</p>
+    <p class="tag"><b>10</b> · Customers</p>
     <h2 class="big reveal">고객 유형별로<br>필요한 것만 먼저 보여드립니다</h2>
     <div class="tabs" role="tablist" aria-label="고객 유형">
-      <button role="tab" aria-selected="true" aria-controls="p1" id="t1"><span class="n">01</span><b>발전·ESS 사업자</b><small>GENERATORS</small></button>
+      <button role="tab" aria-selected="true" aria-controls="p1" id="t1"><span class="n">01</span><b>에너지 소비 고객</b><small>BUILDINGS · FACTORIES</small></button>
       <button role="tab" aria-selected="false" aria-controls="p2" id="t2"><span class="n">02</span><b>EV 충전 운영사</b><small>CHARGE POINT OPERATORS</small></button>
-      <button role="tab" aria-selected="false" aria-controls="p3" id="t3"><span class="n">03</span><b>전력시장·공공기관</b><small>PUBLIC &amp; MARKET</small></button>
-      <button role="tab" aria-selected="false" aria-controls="p4" id="t4"><span class="n">04</span><b>투자자·협력사</b><small>INVESTORS &amp; PARTNERS</small></button>
+      <button role="tab" aria-selected="false" aria-controls="p3" id="t3"><span class="n">03</span><b>VPP · 발전 사업자</b><small>AGGREGATORS · GENERATORS</small></button>
+      <button role="tab" aria-selected="false" aria-controls="p4" id="t4"><span class="n">04</span><b>공공 · 연구기관</b><small>PUBLIC · R&amp;D</small></button>
     </div>
     <div class="panel on" role="tabpanel" id="p1" aria-labelledby="t1">
-      <h3>예측 오차는 줄이고,<br>설비 수익은 높이고</h3>
-      <div><h4>이런 고민이 있다면</h4><ul><li>자원 등록과 계량 데이터 연계</li><li>발전량 예측 정확도 개선</li><li>ESS 운영 수익성</li></ul></div>
-      <div><h4>버추얼에너지가 하는 일</h4><ul><li>AI 발전량 예측 + 오차 모니터링</li><li>ESS 충방전 자동 스케줄</li><li>집합자원 입찰 · 정산 대행</li></ul><a class="next" href="#contact" data-type="consult">자원 등록 상담 →</a></div>
+      <h3>요금과 피크는 낮추고,<br>설비는 오래 쓰게</h3>
+      <div><h4>이런 고민이 있다면</h4><ul><li>오르는 전기요금과 기본요금</li><li>태양광·ESS·충전기 도입 효과</li><li>설비 고장과 데이터 누락</li></ul></div>
+      <div><h4>버추얼에너지가 하는 일</h4><ul><li>BEMS · FEMS · HVAC EMS 구축</li><li>진단·설계 기반 도입 효과 분석</li><li>ADS 기반 설비 상시 진단</li></ul><a class="next" href="#contact" data-type="consult">에너지 진단 상담 →</a></div>
     </div>
     <div class="panel" role="tabpanel" id="p2" aria-labelledby="t2" hidden>
       <h3>충전 부하는 낮추고,<br>충전기는 자원이 되게</h3>
-      <div><h4>이런 고민이 있다면</h4><ul><li>충전 집중 시간대의 피크와 기본요금</li><li>수전 용량 증설 부담</li><li>V2G 실증과 사업 모델</li></ul></div>
-      <div><h4>버추얼에너지가 하는 일</h4><ul><li>OCPP 연동 충전 스케줄 최적화</li><li>V1G/V2G 유연 자원화 · DR 참여</li><li>CSMS 연동 · 관제 위탁</li></ul><a class="next" href="#contact" data-type="consult">충전 관제 상담 →</a></div>
+      <div><h4>이런 고민이 있다면</h4><ul><li>충전 집중 시간대의 피크와 기본요금</li><li>충전소 입지와 경제성</li><li>V2G 실증과 사업 모델</li></ul></div>
+      <div><h4>버추얼에너지가 하는 일</h4><ul><li>EVCS-EMS 충·방전 스케줄링</li><li>충전소 입지·경제성 평가, 대기시간 산정</li><li>V1G/V2G 유연 자원화 · DR 참여</li></ul><a class="next" href="#contact" data-type="consult">충전 관제 상담 →</a></div>
     </div>
     <div class="panel" role="tabpanel" id="p3" aria-labelledby="t3" hidden>
-      <h3>분산 자원을<br>계통이 믿을 수 있는 자원으로</h3>
-      <div><h4>이런 고민이 있다면</h4><ul><li>분산 자원의 가시성 · 제어성 확보</li><li>DR 자원의 신뢰도와 응동 검증</li><li>실증 사업의 데이터와 보고</li></ul></div>
-      <div><h4>버추얼에너지가 하는 일</h4><ul><li>물리 검증 기반 등가 발전기 재조합</li><li>실시간 관제와 응동 이력 관리</li><li>규제 · 실증 보고서 자동화</li></ul><a class="next" href="#contact" data-type="pilot">실증 협력 문의 →</a></div>
+      <h3>자체 기술이 없어도,<br>VPP를 운영할 수 있게</h3>
+      <div><h4>이런 고민이 있다면</h4><ul><li>발전량·부하·가격 예측 정확도</li><li>자원 모집과 등가 발전기 구성</li><li>입찰·정산 업무 부담</li></ul></div>
+      <div><h4>버추얼에너지가 하는 일</h4><ul><li>예측·진단·설계 솔루션 제공</li><li>집합자원 통합 관제 · 재조합</li><li>입찰·정산 대행과 리포트</li></ul><a class="next" href="#contact" data-type="pilot">VPP 솔루션 문의 →</a></div>
     </div>
     <div class="panel" role="tabpanel" id="p4" aria-labelledby="t4" hidden>
-      <h3>하나의 엔진 위에서<br>함께 넓혀 갈 파트너를 찾습니다</h3>
-      <div><h4>함께 볼 수 있는 것</h4><ul><li>에너지 코어 + 네 개 확장 사업 구조</li><li>파일럿 · 실증 프로젝트</li><li>Space · Lab · Connect · Culture 협업</li></ul></div>
-      <div><h4>버추얼에너지가 하는 일</h4><ul><li>공동 파일럿 설계와 운영</li><li>SI · 관제 위탁 파트너십</li><li>투자 · IR 미팅</li></ul><a class="next" href="#contact" data-type="ir">투자 · 제휴 문의 →</a></div>
+      <h3>실증과 연구를<br>현장 데이터로 뒷받침</h3>
+      <div><h4>이런 고민이 있다면</h4><ul><li>분산 자원의 가시성과 신뢰도</li><li>실증 데이터 품질과 보고</li><li>R&D 과제의 사업화</li></ul></div>
+      <div><h4>버추얼에너지가 하는 일</h4><ul><li>AMI·설비 이상탐지와 데이터 보정</li><li>마이크로그리드·xEMS 실증 설계</li><li>공동 R&D 기획 · 수행</li></ul><a class="next" href="#contact" data-type="pilot">실증 · R&amp;D 협력 문의 →</a></div>
     </div>
   </div>
 </section>
@@ -606,7 +713,7 @@ footer{background:var(--dark);color:#a6abb6;padding:56px 0 40px;font-size:13px;b
 <!-- ROI SIMULATOR -->
 <section id="simulator">
   <div class="wrap">
-    <p class="tag"><b>09</b> · Simulator</p>
+    <p class="tag"><b>11</b> · Simulator</p>
     <h2 class="big reveal">보유 자원으로<br>기대할 수 있는 연간 효과</h2>
     <div class="roi">
       <div class="reveal">
@@ -630,34 +737,18 @@ footer{background:var(--dark);color:#a6abb6;padding:56px 0 40px;font-size:13px;b
   </div>
 </section>
 
-<!-- SCENARIOS -->
-<section id="cases">
-  <div class="wrap">
-    <p class="tag"><b>10</b> · Scenarios</p>
-    <h2 class="big reveal">More Scenarios</h2>
-    <p class="lead reveal">플랫폼을 적용할 수 있는 예시 시나리오입니다. 실제 고객 실적이 아니며, 옆으로 넘겨 보세요. 각 시나리오에 함께 쓸 수 있는 버추얼 사업을 붙였습니다.</p>
-    <div class="cases" tabindex="0" aria-label="적용 시나리오 목록">
-      <article class="case"><div class="row"><span>01 · 예시</span><b>PEAK SHAVING</b></div><h3>물류센터 태양광+ESS 피크 감축</h3><span class="meta">제조·물류 / PV 1MW · ESS 2MWh</span><p>낮 시간 태양광과 ESS를 함께 운영해 월 최대수요와 기본요금을 낮춥니다.</p><span class="with">함께: <b>Space</b> 설비 진단</span></article>
-      <article class="case"><div class="row"><span>02 · 예시</span><b>EV LOAD</b></div><h3>공동주택 EV 충전 부하 관리</h3><span class="meta">주거 / 완속 충전기 다수</span><p>저녁 충전 집중을 심야로 나눠 수전 용량 증설 없이 충전기를 늘립니다.</p><span class="with">함께: <b>Connect</b> 시공 파트너</span></article>
-      <article class="case"><div class="row"><span>03 · 예시</span><b>AGGREGATION</b></div><h3>소규모 태양광 집합 입찰</h3><span class="meta">발전사업자 / 분산 PV 다수</span><p>여러 소규모 발전소를 묶어 예측 정확도를 높이고 집합자원으로 입찰합니다.</p><span class="with">함께: <b>Lab</b> 실증 과제화</span></article>
-      <article class="case"><div class="row"><span>04 · 예시</span><b>DEMAND RESPONSE</b></div><h3>업무용 빌딩 자동 DR</h3><span class="meta">오피스 / BEMS 연동</span><p>공조와 조명 부하를 DR 이벤트에 맞춰 자동으로 줄이고 감축 실적을 정산합니다.</p><span class="with">함께: <b>Space</b> 공간 분석 리포트</span></article>
-      <article class="case"><div class="row"><span>05 · 예시</span><b>V2G PILOT</b></div><h3>업무용 차량 V2G 실증</h3><span class="meta">사업장 / 양방향 충전기</span><p>주차 시간이 긴 업무용 차량을 유연 자원으로 활용하는 실증을 설계합니다.</p><span class="with">함께: <b>Lab</b> R&D · <b>Culture</b> 성과 확산</span></article>
-    </div>
-  </div>
-</section>
-
 <!-- FAQ -->
 <section id="faq">
   <div class="wrap">
-    <p class="tag"><b>11</b> · FAQ</p>
+    <p class="tag"><b>12</b> · FAQ</p>
     <h2 class="big reveal">자주 묻는 질문</h2>
     <div class="faq">
-      <details><summary>어떤 자원을 연결할 수 있나요?</summary><p class="a">태양광, ESS, EV 충전기(V1G/V2G), 건물 부하와 같은 수요자원을 연결할 수 있습니다. Modbus, OCPP, IEC 61850, OpenADR, REST API 등 표준 프로토콜을 지원합니다.</p></details>
+      <details><summary>xEMS는 어떤 시설에 적용할 수 있나요?</summary><p class="a">EV 충전소, 업무용·상업용 건물, 공장, 아파트와 주택, 물류창고, 대형마트, 주차장, 항만 등 다양한 시설에 맞춰 적용합니다. 시설 특성에 따라 EVCS-EMS, BEMS, FEMS, HEMS, HVAC EMS 등으로 구성합니다.</p></details>
+      <details><summary>ADS는 무엇을 탐지하나요?</summary><p class="a">재생에너지 설비의 성능 저하·고장 징후, AMI 계량 데이터의 이상과 결측, 전력 자산의 상태 이상, 그리고 에너지 시스템에 연결된 장치와 네트워크의 비정상 접근을 탐지합니다.</p></details>
       <details><summary>기존 EMS를 바꿔야 하나요?</summary><p class="a">아닙니다. 기존 EMS나 충전 관제시스템 위에 얹어 데이터를 받고 스케줄을 내려보내는 방식으로 연동합니다.</p></details>
-      <details><summary>효과는 어떻게 검증하나요?</summary><p class="a">최적화 전후의 부하와 계량 데이터를 같은 기준으로 비교하고, 감축·거래 실적을 정산 리포트로 확인할 수 있게 합니다.</p></details>
-      <details><summary>등가 발전기란 무엇인가요?</summary><p class="a">물리적으로 검증된 분산 자원을 모선 단위로 다시 묶어, 시장에서 하나의 발전기처럼 입찰할 수 있게 만든 단위입니다. 운영 중 자원 상태가 바뀌면 가용 용량에 반영합니다.</p></details>
-      <details><summary>보안은 어떻게 관리하나요?</summary><p class="a">통신 구간과 저장 데이터 암호화, 역할 기반 접근 권한, 감사 로그를 기본으로 적용합니다.</p></details>
-      <details><summary>Space·Lab·Connect·Culture와는 어떻게 연결되나요?</summary><p class="a">다섯 사업은 같은 6단계 운영 엔진과 공통 데이터 저장소를 씁니다. 에너지 고객은 필요에 따라 공간 진단, R&D 과제화, 실행 파트너 매칭, 성과 콘텐츠화를 같은 창구에서 이어서 받을 수 있습니다.</p></details>
+      <details><summary>자원을 직접 보유하지 않아도 VPP에 참여할 수 있나요?</summary><p class="a">자원을 보유한 고객은 운영 시장에 직접 참여할 수 있고, 자체 기술이 없는 VPP 사업자에게는 예측·진단·설계 솔루션을 제공합니다.</p></details>
+      <details><summary>등가 발전기란 무엇인가요?</summary><p class="a">물리적으로 검증된 분산 자원을 모선 단위로 다시 묶어, 시장에서 하나의 발전기처럼 입찰할 수 있게 만든 단위입니다.</p></details>
+      <details><summary>보안은 어떻게 관리하나요?</summary><p class="a">통신 구간과 저장 데이터 암호화, 역할 기반 접근 권한, 감사 로그를 적용하고, ADS로 장치와 네트워크의 이상 접근을 탐지합니다.</p></details>
       <details><summary>데모는 어떻게 신청하나요?</summary><p class="a">아래 문의 양식에서 ‘플랫폼 데모 요청’을 선택해 보내 주시면 일정을 안내드립니다.</p></details>
     </div>
   </div>
@@ -666,11 +757,11 @@ footer{background:var(--dark);color:#a6abb6;padding:56px 0 40px;font-size:13px;b
 <!-- CONTACT -->
 <section class="dark" id="contact">
   <div class="wrap">
-    <p class="tag"><b>12</b> · Contact</p>
+    <p class="tag"><b>13</b> · Contact</p>
     <div class="contact">
       <div>
         <div class="word">Let's connect<br>your energy.</div>
-        <p class="lead">상담, 데모, 실증·제휴, 투자 문의를 받습니다. 에너지에서 시작해 공간·연구·파트너·콘텐츠까지 함께 이야기할 수 있습니다.</p>
+        <p class="lead">xEMS 구축, VPP 참여, ADS 도입, 실증·R&D 협력 문의를 받습니다. 보유 설비와 관심 분야를 적어 주시면 맞는 담당자가 답변드립니다.</p>
         <p class="lead"><a href="mailto:hi-ems@virtualenergy.kr" style="border-bottom:1px solid">hi-ems@virtualenergy.kr</a></p>
       </div>
       <form id="form" novalidate>
@@ -685,7 +776,7 @@ footer{background:var(--dark);color:#a6abb6;padding:56px 0 40px;font-size:13px;b
           <input type="text" name="name" placeholder="이름 *" required aria-label="이름">
         </div>
         <input type="email" name="email" placeholder="이메일 *" required aria-label="이메일">
-        <textarea name="msg" placeholder="문의 내용 * (보유 설비, 관심 사업 등)" required aria-label="문의 내용"></textarea>
+        <textarea name="msg" placeholder="문의 내용 * (보유 설비, 관심 분야 등)" required aria-label="문의 내용"></textarea>
         <label class="agree"><input type="checkbox" name="agree" required><span>개인정보 수집·이용에 동의합니다. 수집 항목: 회사명, 이름, 이메일, 문의 내용. 문의 처리 후 1년간 보관합니다.</span></label>
         <div><button class="btn blue lg" type="submit">문의 보내기</button></div>
         <p class="form-msg" id="formMsg" role="status"></p>
@@ -702,10 +793,10 @@ footer{background:var(--dark);color:#a6abb6;padding:56px 0 40px;font-size:13px;b
         <span class="logo">VIRTUAL ENERGY</span>
         <p>버추얼에너지 주식회사 · Virtual Energy Inc.<br>대표이사 오현정 · 설립 2018년 3월<br>경기도 화성시 동탄구 동탄감배산로 143, 202동 1206호<br><a href="mailto:hi-ems@virtualenergy.kr">hi-ems@virtualenergy.kr</a></p>
       </div>
-      <div><h4>ENERGY</h4><ul><li><a href="#solutions">솔루션</a></li><li><a href="#platform">플랫폼</a></li><li><a href="#demos">데모</a></li><li><a href="#simulator">ROI 시뮬레이터</a></li></ul></div>
-      <div><h4>VIRTUAL FAMILY</h4><ul><li><a href="#family">Energy · 버추얼 에너지</a></li><li><a href="#family">Space · 버추얼 스페이스</a></li><li><a href="#family">Lab · 버추얼 랩</a></li><li><a href="#family">Connect · 버추얼 컴퍼니</a></li><li><a href="#family">Culture · 버추얼 컬처</a></li></ul></div>
+      <div><h4>ENERGY</h4><ul><li><a href="#xems">xEMS</a></li><li><a href="#vpp">VPP</a></li><li><a href="#ads">ADS</a></li><li><a href="#usecase">적용 사례</a></li></ul></div>
+      <div><h4>SUPPORT</h4><ul><li><a href="#demos">데모</a></li><li><a href="#simulator">ROI 시뮬레이터</a></li><li><a href="#faq">자주 묻는 질문</a></li><li><a href="#contact">문의</a></li></ul></div>
     </div>
-    <div class="copy"><span>© 2018–2026 Virtual Energy Inc. All rights reserved.</span><span>Aggregate · Optimize · Settle</span></div>
+    <div class="copy"><span>© 2018–2026 Virtual Energy Inc. All rights reserved.</span><span>Manage · Protect · Trade</span></div>
   </div>
 </footer>
 
