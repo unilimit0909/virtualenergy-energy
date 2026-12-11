@@ -5,12 +5,14 @@
 | 버전 | 경로 | 특징 |
 | --- | --- | --- |
 | v1 · Original | [v1-original/index.html](./v1-original/index.html) | 기존 xEMS · VPP · ADS 중심 홈페이지의 원본 사본 |
-| v2 · MRC-EMS | [v2-mrc-ems/index.html](./v2-mrc-ems/index.html) | 개별 가전·홈·EV부터 확장하는 MRC-EMS · xEMS · Secure EMS 중심 수정안 |
+| v2 · MRC-EMS | [v2-mrc-ems/index.html](./v2-mrc-ems/index.html) | 기존 홈페이지 구조를 유지하며 MRC-EMS · xEMS · Secure EMS 중심으로 개편 |
+| v3 · EMS First | [v3-ems-first/index.html](./v3-ems-first/index.html) | 사용자가 제공한 Device-to-Grid 독립 HTML 시안 · 자원별 EMS/보안 데모 |
 
 ## 브라우저 미리보기 (GitHub Pages가 main 루트로 활성화된 경우)
 
 - v1: https://unilimit0909.github.io/virtualenergy-energy/versions/v1-original/
 - v2: https://unilimit0909.github.io/virtualenergy-energy/versions/v2-mrc-ems/
+- v3: https://unilimit0909.github.io/virtualenergy-energy/versions/v3-ems-first/
 
 ## 운영 파일과의 관계
 
@@ -18,5 +20,6 @@
 - `/preview/index.html`: 기존 v2 미리보기 파일, 변경하지 않음.
 - `/versions/v1-original/index.html`: v1 별도 복제본.
 - `/versions/v2-mrc-ems/index.html`: v2 별도 복제본.
+- `/versions/v3-ems-first/index.html`: 사용자가 업로드한 V3 원본을 별도 보관 (기존 파일 미변경).
 
 **주의:** 이 문서는 저장소 내부의 버전 분리를 설명합니다. 실제 https://virtualenergy.kr/energy/ 배포에는 별도 작업이 필요합니다. GitHub Pages 공개 여부 및 주소의 정상 작동은 설정에 따릅니다.
