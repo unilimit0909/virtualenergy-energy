@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Virtual Energy — xEMS · VPP · ADS</title>
-<meta name="description" content="버추얼에너지는 시설별 xEMS로 에너지를 관리하고, ADS로 설비와 데이터의 이상을 탐지하며, 흩어진 자원을 VPP로 묶어 전력시장에 연결합니다.">
+<title>Virtual Energy — MRC-EMS · Secure EMS · xEMS</title>
+<meta name="description" content="버추얼에너지는 개별 가전·전기차에서 건물·충전소까지 자원·상황·관계를 모델링하는 MRC-EMS와 에너지·물리·사이버 융합 보안 기술을 연구합니다.">
 <meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -362,6 +362,21 @@ h3.sub.dk{color:#7d8390;border-color:#3a3e48;margin-top:40px}
 .reveal{opacity:0;transform:translateY(16px);transition:opacity .7s ease,transform .7s ease}
 .reveal.in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.marquee div,.live::before{animation:none}}
+
+/* EMS-first revision: preserve established visual language */
+.mrc-section{background:linear-gradient(180deg,#f6f9ff,#fff)}
+.mrc-flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:52px;border:1px solid #d7e4f4;border-radius:12px;overflow:hidden}
+.mrc-flow>div{padding:23px 18px;background:white;border-right:1px solid #d7e4f4;min-height:160px}
+.mrc-flow>div:last-child{border-right:0;background:#e8efff}
+.mrc-flow span,.mrc-flow small{display:block;font-family:var(--mono);font-size:11px;color:#687b95}
+.mrc-flow b{display:block;margin:14px 0;font-size:19px;line-height:1.45}
+.mrc-modules{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-top:23px}
+.mrc-modules article{padding:22px;border-radius:10px;border:1px solid var(--line);background:#fff}
+.mrc-modules strong{font:12px var(--mono);color:var(--blue)}
+.mrc-modules h3{font-size:17px;margin:12px 0 7px}
+.mrc-modules p{font-size:13px;line-height:1.6;color:var(--ink2)}
+@media(max-width:900px){.mrc-flow,.mrc-modules{grid-template-columns:repeat(2,minmax(0,1fr))}.mrc-flow>div:nth-child(2){border-right:0}.mrc-flow>div{border-bottom:1px solid #d7e4f4}}
+@media(max-width:550px){.mrc-flow,.mrc-modules{grid-template-columns:1fr}.mrc-flow>div{border-right:0}.mrc-flow b{font-size:17px}.hero .word{font-size:clamp(60px,13.5vw,190px)}}
 </style>
 </head>
 <body>
@@ -370,9 +385,10 @@ h3.sub.dk{color:#7d8390;border-color:#3a3e48;margin-top:40px}
   <div class="wrap hd">
     <a class="logo" href="#top">VIRTUAL ENERGY</a>
     <nav class="main" aria-label="주요 메뉴">
-      <a href="#xems">xEMS</a>
-      <a href="#vpp">VPP</a>
-      <a href="#ads">ADS</a>
+      <a href="#mrc">MRC-EMS</a>
+      <a href="#xems">적용 분야</a>
+      <a href="#ads">Secure EMS</a>
+      <a href="#vpp">VPP 확장</a>
       <a href="#usecase">적용 사례</a>
       <a href="#record">실적</a>
       <a href="#demos">데모</a>
@@ -386,7 +402,7 @@ h3.sub.dk{color:#7d8390;border-color:#3a3e48;margin-top:40px}
     </div>
   </div>
   <div class="drawer" id="drawer">
-    <a href="#xems">xEMS</a><a href="#vpp">VPP</a><a href="#ads">ADS</a><a href="#usecase">적용 사례</a><a href="#record">실적</a>
+    <a href="#mrc">MRC-EMS</a><a href="#xems">적용 분야</a><a href="#ads">Secure EMS</a><a href="#vpp">VPP 확장</a><a href="#usecase">적용 사례</a><a href="#record">실적</a>
     <a href="#demos">데모</a><a href="#customers">고객</a><a href="#simulator">ROI 시뮬레이터</a><a href="#faq">FAQ</a><a href="#contact">문의</a>
   </div>
 </header>
@@ -395,12 +411,12 @@ h3.sub.dk{color:#7d8390;border-color:#3a3e48;margin-top:40px}
 <!-- HERO -->
 <section class="hero" id="top">
   <div class="wrap">
-    <div class="word">Connect</div>
+    <div class="word">Sense.</div>
     <div class="stage">
-      <div class="cap"><span>(LIVE SIM) <b>VPP CONTROL ROOM</b></span><span>DEMO DATA</span></div>
-      <div class="control" aria-label="가상발전소 관제 화면 예시">
+      <div class="cap"><span>(CONCEPT DEMO) <b>DEVICE → EMS</b></span><span>DEMO DATA</span></div>
+      <div class="control" aria-label="개별 에너지 자원과 MRC-EMS의 관계를 표현한 개념 데모">
         <div class="live">LIVE · DEMO DATA</div>
-        <svg viewBox="0 0 640 360" id="ctl" role="img" aria-label="태양광, ESS, EV, 수요자원, 풍력이 VPP로 모여 전력시장으로 연결되는 그림">
+        <svg viewBox="0 0 640 360" id="ctl" role="img" aria-label="가전, 가정, 전기차, 충전소, 건물에서 MRC-EMS로 연결되는 그림">
           <defs>
             <radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#145bff" stop-opacity=".55"/><stop offset="100%" stop-color="#145bff" stop-opacity="0"/></radialGradient>
             <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#ffffff" stroke-opacity=".04"/></pattern>
@@ -409,31 +425,31 @@ h3.sub.dk{color:#7d8390;border-color:#3a3e48;margin-top:40px}
           <circle cx="320" cy="180" r="120" fill="url(#glow)"/>
           <g id="links"></g>
           <circle cx="320" cy="180" r="30" fill="#145bff"/>
-          <text x="320" y="185" text-anchor="middle" fill="#fff" font-family="Inter Tight,sans-serif" font-weight="800" font-size="14">VPP</text>
+          <text x="320" y="185" text-anchor="middle" fill="#fff" font-family="Inter Tight,sans-serif" font-weight="800" font-size="12">EMS</text>
           <g id="nodes"></g>
           <rect x="488" y="94" width="96" height="34" rx="17" fill="#fff"/>
-          <text x="536" y="115" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="11" font-weight="500" fill="#0a0a0a">MARKET</text>
+          <text x="536" y="115" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="11" font-weight="500" fill="#0a0a0a">GRID / VPP</text>
         </svg>
-        <div class="agg"><span>AGGREGATED OUTPUT</span><strong id="aggMW">79.4</strong><em>MW</em></div>
+        <div class="agg"><span>ILLUSTRATIVE RESOURCE LOAD</span><strong id="aggMW">79.4</strong><em>kW</em></div>
       </div>
-      <div class="cap" style="margin-top:8px"><span><b>VIRTUAL ENERGY</b> · xEMS · VPP · ADS</span><span></span></div>
+      <div class="cap" style="margin-top:8px"><span><b>VIRTUAL ENERGY</b> · MRC-EMS · SECURE EMS · xEMS</span><span></span></div>
     </div>
-    <div class="word r">Trade.</div>
+    <div class="word r">Optimize.</div>
 
     <div class="hero-copy">
       <div>
-        <p class="tag"><b>●</b> Virtual Energy · 에너지 운영 플랫폼</p>
-        <h1>현장마다 관리하고, 이상은 미리 잡고,<br>모아서 시장에서 거래합니다.</h1>
-        <p>건물·공장·가정·EV 충전소마다 맞춘 xEMS로 에너지를 관리하고, ADS로 설비와 데이터의 이상을 탐지하며, 흩어진 자원을 VPP로 묶어 전력시장에 연결합니다.</p>
+        <p class="tag"><b>●</b> Virtual Energy · Energy-Centric Cyber-Physical Intelligence</p>
+        <h1>가전에서 전기차까지,<br>에너지를 이해하고 안전하게 운영합니다.</h1>
+        <p>말단 기기의 에너지 특성과 상황·관계를 이해하는 MRC-EMS를 중심으로 가정·EV·건물·충전소의 운영을 최적화합니다. 에너지 데이터는 물리·사이버 이상을 진단하는 근거로 활용하고, 필요한 경우 VPP·계통 연계까지 확장합니다.</p>
         <div class="actions">
-          <a class="btn blue lg" href="#contact" data-type="demo">플랫폼 데모 요청</a>
-          <a class="btn line lg" href="#pillars">세 가지 축 보기 →</a>
+          <a class="btn blue lg" href="#contact" data-type="demo">기술·데모 문의</a>
+          <a class="btn line lg" href="#mrc">핵심 EMS 기술 보기 →</a>
         </div>
       </div>
-      <div class="pill3" aria-label="세 가지 사업 축">
-        <a href="#xems"><span class="n">01</span><b>xEMS</b><small>분야별 에너지 관리</small></a>
-        <a href="#vpp"><span class="n">02</span><b>VPP</b><small>집합 · 거래 · 정산</small></a>
-        <a href="#ads"><span class="n">03</span><b>ADS</b><small>이상탐지 · 진단</small></a>
+      <div class="pill3" aria-label="핵심 기술 세 가지">
+        <a href="#mrc"><span class="n">01</span><b>MRC-EMS</b><small>자원 · 상황 · 관계</small></a>
+        <a href="#xems"><span class="n">02</span><b>xEMS</b><small>기기부터 건물까지</small></a>
+        <a href="#ads"><span class="n">03</span><b>Secure EMS</b><small>물리 · 사이버 융합보안</small></a>
       </div>
     </div>
   </div>
@@ -442,13 +458,34 @@ h3.sub.dk{color:#7d8390;border-color:#3a3e48;margin-top:40px}
 <!-- PILLARS -->
 <section id="pillars">
   <div class="wrap">
-    <p class="tag"><b>01</b> · Three Pillars</p>
-    <h2 class="big reveal">관리하고, 지키고,<br>거래합니다</h2>
-    <p class="lead reveal">버추얼에너지의 에너지 사업은 세 축으로 움직입니다. 현장 단위의 xEMS가 데이터를 만들고, ADS가 그 데이터와 설비를 지키며, VPP가 자원을 모아 시장에서 가치로 바꿉니다.</p>
+    <p class="tag"><b>01</b> · Technology Architecture</p>
+    <h2 class="big reveal">개별 자원을 이해하는 기술에서<br>안전한 에너지 운영까지</h2>
+    <p class="lead reveal">MRC-EMS는 핵심 연구 엔진, xEMS는 현장별 응용, Secure EMS는 에너지·물리·사이버 데이터를 활용한 운영 신뢰성 확장입니다. VPP는 검증된 현장 EMS를 상위 계통으로 연결하는 선택적 후속 서비스입니다.</p>
     <div class="sol-grid three">
-      <a class="sol reveal" href="#xems"><span class="no">01</span><span class="kw">xEMS · Edge to Cloud</span><h3>xEMS<br>분야별 에너지 관리</h3><p>EV 충전 스테이션, 건물, 공장, 가정, 공조(HVAC)까지 시설 특성에 맞춘 EMS로 예측하고 최적화합니다.</p><div class="chip"><span>EVCS</span><span>BEMS</span><span>FEMS</span><span>HEMS</span><span>HVAC</span></div></a>
-      <a class="sol reveal" href="#vpp"><span class="no">02</span><span class="kw">VPP · Aggregate & Trade</span><h3>VPP<br>가상발전소 운영</h3><p>xEMS 현장의 태양광·ESS·EV·수요자원을 하나의 발전소처럼 묶어 DR과 전력시장에 참여하고 정산합니다.</p><div class="chip"><span>통합 관제</span><span>DR</span><span>입찰 · 정산</span></div></a>
-      <a class="sol reveal" href="#ads"><span class="no">03</span><span class="kw">ADS · Anomaly Detection</span><h3>ADS<br>이상탐지 · 진단</h3><p>재생에너지 설비, AMI 네트워크, 전력 자산의 이상을 탐지하고 진단해 운영 신뢰도와 보안을 지킵니다.</p><div class="chip"><span>설비 이상</span><span>AMI · 계량</span><span>CPS · 보안</span></div></a>
+      <a class="sol reveal" href="#mrc"><span class="no">01</span><span class="kw">MRC-EMS · Core Technology</span><h3>MRC-EMS<br>자원·상황·관계 모델</h3><p>기기의 물리적 제약, 주변 상황, 다른 자원과의 관계를 하나의 공통 의미모델로 표현하고 운영 의사결정의 근거로 활용합니다.</p><div class="chip"><span>D1–D10</span><span>온톨로지</span><span>불확실성</span></div></a>
+      <a class="sol reveal" href="#xems"><span class="no">02</span><span class="kw">xEMS · Device to Site</span><h3>xEMS<br>기기부터 시설까지</h3><p>가전·가정·EV·충전기에서 시작해 BEMS·FEMS·마이크로그리드로 확장하는 응용형 EMS입니다.</p><div class="chip"><span>Appliance</span><span>HEMS</span><span>EV</span><span>BEMS</span></div></a>
+      <a class="sol reveal" href="#ads"><span class="no">03</span><span class="kw">Secure EMS · Energy as a Sensor</span><h3>Secure EMS<br>에너지·물리·사이버 융합</h3><p>전력계측·제어명령·공간/출입 이벤트를 교차 검증해 이상 징후를 판단하고, 위험과 데이터 신뢰도를 EMS 의사결정에 반영합니다.</p><div class="chip"><span>ADS</span><span>Physical</span><span>Cyber</span><span>Safe Control</span></div></a>
+    </div>
+  </div>
+</section>
+
+<!-- MRC-EMS — RESEARCH CONCEPT -->
+<section id="mrc" class="mrc-section">
+  <div class="wrap">
+    <p class="tag"><b>02</b> · MRC-EMS Core / Research Architecture</p>
+    <h2 class="big reveal">기기마다 다른 물리적 특성,<br>하나의 관계 기반 EMS로</h2>
+    <p class="lead reveal">Multidimensional Resource &amp; Context Modeling-based EMS. 에너지 자원별 특성과 상황, 설비·사용자·공간·통신 관계를 모델링하고 물리적으로 검증된 최적 제어를 지향합니다. 아래 내용은 연구·개발 아키텍처이며 상용 구현 범위를 의미하지 않습니다.</p>
+    <div class="mrc-flow reveal" aria-label="상향식 EMS 적용 구조">
+      <div><span>01 · DEVICE</span><b>가전 · HVAC · EV · ESS</b><small>개별 에너지 자원의 상태·운전 제약</small></div>
+      <div><span>02 · LOCAL EMS</span><b>가정 · 충전소 · 건물</b><small>자원별 예측·협조 운전·보안 검증</small></div>
+      <div><span>03 · MULTI-SITE</span><b>단지 · 마이크로그리드</b><small>공간과 자원 간 관계 기반 최적화</small></div>
+      <div><span>04 · OPTIONAL</span><b>DR · VPP · 전력계통</b><small>현장 가용성과 물리 제약 검증 후 연계</small></div>
+    </div>
+    <div class="mrc-modules reveal">
+      <article><strong>Resource</strong><h3>다차원 자원 모델</h3><p>D1–D10 속성, 정격·제어 가능범위·안전 제약</p></article>
+      <article><strong>Context &amp; Relation</strong><h3>상황·동적 관계</h3><p>운전 상황, 자원·공간·통신 관계 G(t)</p></article>
+      <article><strong>Knowledge &amp; Trust</strong><h3>의미·데이터 신뢰도</h3><p>온톨로지, 출처·시각·유효성·불확실성 관리</p></article>
+      <article><strong>Decision &amp; Safety</strong><h3>최적화와 실행</h3><p>LLM의 모델 보조와 독립된 물리 제약 검증</p></article>
     </div>
   </div>
 </section>
@@ -457,11 +494,12 @@ h3.sub.dk{color:#7d8390;border-color:#3a3e48;margin-top:40px}
 <section id="xems">
   <div class="wrap">
     <p class="tag"><b>02</b> · xEMS</p>
-    <h2 class="big reveal">시설마다 다른 에너지,<br>시설에 맞춘 EMS</h2>
-    <p class="lead reveal">에너지 관리 알고리즘은 산업과 시설의 특성을 이해해야 나옵니다. 버추얼에너지는 적용 분야별로 xEMS를 나누고, 공통 핵심 기능은 모듈로 함께 씁니다.</p>
+    <h2 class="big reveal">말단 자원에서 시작해,<br>현장으로 확장하는 xEMS</h2>
+    <p class="lead reveal">개별 기기의 부하 특성과 제어 한계를 이해한 뒤, 가정·EV 충전소·건물·공장 단위의 협조 운전으로 확장합니다. 공통 모델과 제어 기술은 MRC-EMS 연구 아키텍처로 통합합니다.</p>
 
     <h3 class="sub reveal">적용 분야</h3>
     <div class="xgrid">
+      <article class="x reveal"><span class="code">Appliance EMS · R&amp;D</span><h4>가전·개별 설비</h4><p>냉난방기·냉동기·기기 전력패턴과 상태 제약을 모델링하여 에너지 관리와 이상징후 인지의 출발점으로 삼습니다.</p><span class="where">스마트 가전 · HVAC · 냉동설비</span></article>
       <article class="x reveal"><span class="code">EVCS-EMS</span><h4>EV 충전 스테이션</h4><p>충전소 단위로 충전 부하와 ESS·태양광을 함께 운영하고 충·방전을 스케줄링합니다.</p><span class="where">충전소 · 주차장</span></article>
       <article class="x reveal"><span class="code">EV-EMS</span><h4>전기차 · V1G/V2G</h4><p>차량별 충전 계획과 양방향 충전(V2G)으로 전기차를 유연 자원으로 활용합니다.</p><span class="where">업무용 차량 · 공동주택</span></article>
       <article class="x reveal"><span class="code">BEMS</span><h4>건물</h4><p>조명·공조·EV 충전기 같은 건물 부하를 묶어 피크와 요금을 관리하고 DR에 참여합니다.</p><span class="where">고층건물 · 대형마트 · 물류창고</span></article>
@@ -518,8 +556,8 @@ h3.sub.dk{color:#7d8390;border-color:#3a3e48;margin-top:40px}
 <section class="dark" id="vpp">
   <div class="wrap">
     <p class="tag"><b>03</b> · VPP</p>
-    <h2 class="big reveal">xEMS 현장을 모으면,<br>하나의 발전소가 됩니다</h2>
-    <p class="lead reveal">현장마다 작은 자원도 묶으면 시장에서 움직이는 발전소가 됩니다. 자체 자원이 없는 VPP 사업자에게는 예측·진단·설계 솔루션을 제공하고, 자원 보유 고객은 운영 시장에 직접 참여할 수 있게 합니다.</p>
+    <h2 class="big reveal">현장에서 검증된 EMS를,<br>계통과 시장까지 연결합니다</h2>
+    <p class="lead reveal">VPP는 EMS의 출발점이 아니라 확장 영역입니다. 개별 자원의 안전한 제어와 데이터 신뢰성, 물리적 가용성을 먼저 검증한 뒤 여러 현장을 묶는 운영·예측·거래 연계를 검토합니다. Reshuffler와 시장 직접 연계는 후속 설계·검증 대상입니다.</p>
     <div class="vgrid">
       <article class="v reveal"><span class="no">01</span><h3>가상발전소 통합운영</h3><p>태양광·ESS·EV·수요자원을 하나의 발전소처럼 실시간 관제하고 출력을 제어합니다.</p></article>
       <article class="v reveal"><span class="no">02</span><h3>수요반응(DR) 자동 응동</h3><p>DR 이벤트 감축량을 자원별로 나눠 자동으로 응동하고 결과를 정산합니다.</p></article>
@@ -542,13 +580,13 @@ h3.sub.dk{color:#7d8390;border-color:#3a3e48;margin-top:40px}
 <section id="ads">
   <div class="wrap">
     <p class="tag"><b>04</b> · ADS</p>
-    <h2 class="big reveal">데이터가 믿을 만해야,<br>운영도 거래도 믿을 수 있습니다</h2>
-    <p class="lead reveal">ADS(Anomaly Detection System)는 설비 고장, 계량 데이터 오류, 네트워크 이상을 찾아냅니다. 예측과 정산의 정확도는 결국 데이터 품질에서 나오기 때문에, ADS는 xEMS와 VPP 모두의 기반입니다.</p>
+    <h2 class="big reveal">에너지 데이터로 이상을 읽고,<br>보안으로 EMS를 더 안전하게</h2>
+    <p class="lead reveal">ADS(Anomaly Detection System)는 기존 연구의 출발점입니다. 앞으로는 에너지 계측·물리공간 이벤트·통신/인증 로그를 같은 설비 ID에 연결해 이상을 교차 검증하는 Secure EMS로 확장합니다. 에너지 데이터는 보안 관측정보가 되고 보안 위험은 다시 제어 의사결정의 입력이 됩니다.</p>
     <div class="ads">
       <article class="a reveal"><span class="code">RENEWABLE</span><h4>재생에너지 설비 이상탐지</h4><p>CPS 패널 데이터와 운영 컨텍스트를 함께 분석해 태양광 등 설비의 성능 저하와 고장 징후를 찾습니다.</p></article>
       <article class="a reveal"><span class="code">AMI</span><h4>AMI · 계량 데이터 이상탐지</h4><p>AMI 기반 에너지 네트워크의 이상을 탐지하고, 부하 패턴 유사도로 스마트미터 결측치를 보정합니다.</p></article>
       <article class="a reveal"><span class="code">ASSET</span><h4>전력 자산 진단</h4><p>변압기·배전 설비 등 전력 자산의 상태를 진단하고 이상 이력을 관리합니다.</p></article>
-      <article class="a reveal"><span class="code">SECURITY</span><h4>CPS · 네트워크 보안 탐지</h4><p>IP 스캔과 CPS 기반으로 에너지 시스템에 연결된 장치와 통신의 비정상 접근을 탐지합니다.</p></article>
+      <article class="a reveal"><span class="code">SECURE EMS · R&amp;D</span><h4>에너지·물리·사이버 융합 보안</h4><p>전력·SOC·설비 상태를 출입·개폐·인증·제어명령과 교차 검증합니다. 이상징후는 공격 확정이 아니라 추가 진단과 운영자 승인의 근거로 사용합니다.</p></article>
     </div>
     <div class="adsflow reveal" aria-label="ADS 처리 흐름">
       <div><span>01</span><b>수집</b>계량 · 설비 · 네트워크 데이터</div>
@@ -564,7 +602,7 @@ h3.sub.dk{color:#7d8390;border-color:#3a3e48;margin-top:40px}
 <section id="one-platform">
   <div class="wrap">
     <p class="tag"><b>05</b> · One Platform</p>
-    <h2 class="big reveal">흩어진 자원을 하나로 모으면,<br>피크가 내려갑니다</h2>
+    <h2 class="big reveal">개별 자원을 조정하면,<br>현장의 피크가 달라집니다</h2>
     <p class="lead reveal">상업용 건물의 하루 부하로 만든 시뮬레이션입니다. ESS 충방전과 EV 충전 스케줄을 켜고 끄며 최적화 전후를 비교해 보세요.</p>
     <div class="sim">
       <div class="chart reveal">
@@ -594,8 +632,8 @@ h3.sub.dk{color:#7d8390;border-color:#3a3e48;margin-top:40px}
 <section id="journey">
   <div class="wrap">
     <p class="tag"><b>06</b> · How We Work</p>
-    <h2 class="big reveal">진단에서 거래까지,<br>한 흐름으로 이어집니다</h2>
-    <p class="lead reveal">따로 떨어진 솔루션이 아니라 하나의 여정입니다. 어느 단계에서 시작해도 다음 단계가 이어집니다.</p>
+    <h2 class="big reveal">자원을 이해하는 것부터,<br>안전한 운영과 확장까지</h2>
+    <p class="lead reveal">설계와 진단, 자원 모델링, 현장 EMS, 이상탐지, 상위 자원 연계가 공통 자원·상황 데이터를 기반으로 이어집니다. 시장 거래는 필수 단계가 아닙니다.</p>
     <div class="journey">
       <div class="jstep reveal"><div class="dot">01</div><p class="biz">Diagnose</p><h3>진단 · 설계</h3><p>부하·요금·설비 여건을 분석하고 태양광·ESS·충전기 입지와 용량을 설계합니다.</p></div>
       <div class="jstep core reveal"><div class="dot">02</div><p class="biz">xEMS</p><h3>EMS 도입</h3><p>시설에 맞는 xEMS를 연결하고 계량·설비 데이터를 모읍니다.</p></div>
@@ -666,7 +704,7 @@ h3.sub.dk{color:#7d8390;border-color:#3a3e48;margin-top:40px}
   <div class="wrap">
     <p class="tag"><b>09</b> · Interactive Demos</p>
     <h2 class="big reveal">플랫폼의 하루를<br>직접 조작해 보세요</h2>
-    <p class="lead reveal">실제 운영 화면을 바탕으로 만든 데모입니다. 데모 계정이 필요하면 요청해 주세요.</p>
+    <p class="lead reveal">실제 운영 시스템과 별개로 구현된 시뮬레이션·참고 화면을 포함합니다. 데모 계정이 필요하면 요청해 주세요.</p>
     <div class="demo-grid lt">
       <a class="demo reveal" href="#contact" data-type="demo"><span class="no">DEMO 01 · CONSOLE</span><h3>VPP 운영 콘솔</h3><p>예측, ESS·EV 스케줄, DR 응동과 정산까지 하루 운영을 따라갑니다.</p><span class="go">데모 요청 →</span></a>
       <a class="demo reveal" href="#contact" data-type="demo"><span class="no">DEMO 02 · RESHUFFLER</span><h3>재조합 엔진</h3><p>검증된 자원을 모선 단위 등가 발전기로 다시 묶는 과정을 보여 줍니다.</p><span class="go">데모 요청 →</span></a>
@@ -823,11 +861,11 @@ h3.sub.dk{color:#7d8390;border-color:#3a3e48;margin-top:40px}
   // hero control room
   var NS='http://www.w3.org/2000/svg';
   var res=[
-    {k:'Solar PV',x:120,y:72,c:'#f5c518',mw:32.6},
-    {k:'Wind',x:262,y:56,c:'#c4b5fd',mw:12.0},
-    {k:'ESS',x:96,y:200,c:'#34d399',mw:18.9},
-    {k:'EV · V2G',x:200,y:300,c:'#60a5fa',mw:6.7},
-    {k:'Demand',x:392,y:262,c:'#f43f5e',mw:9.1}
+    {k:'Home',x:120,y:72,c:'#f5c518',mw:3.6},
+    {k:'Appliance',x:262,y:56,c:'#c4b5fd',mw:1.2},
+    {k:'ESS',x:96,y:200,c:'#34d399',mw:8.9},
+    {k:'EV · Charger',x:200,y:300,c:'#60a5fa',mw:6.7},
+    {k:'Building',x:392,y:262,c:'#f43f5e',mw:49.1}
   ];
   var links=document.getElementById('links'),nodes=document.getElementById('nodes'),labels=[];
   function el(n,a){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);return e}
