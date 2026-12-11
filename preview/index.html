@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Virtual Energy — MRC-EMS · Secure EMS · xEMS</title>
+<meta name="description" content="버추얼에너지는 개별 가전·전기차에서 건물·충전소까지 자원·상황·관계를 모델링하는 MRC-EMS와 에너지·물리·사이버 융합 보안 기술을 연구합니다.">
+<meta name="theme-color" content="#ffffff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Inter+Tight:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0a0a0a; --ink2:#3d3d3d; --mute:#8a8a8a; --line:#e6e6e6; --soft:#f5f6f8;
+  --blue:#145bff; --blue-soft:#e8efff; --dark:#0b0c0f; --dark2:#15171c;
+  --pv:#f5c518; --ess:#34d399; --ev:#60a5fa; --dr:#f43f5e; --wind:#c4b5fd;
+  --gutter:clamp(16px,3.2vw,48px); --sec:clamp(88px,12vw,180px); --max:1240px;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --display:"Inter Tight","IBM Plex Sans KR",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:"IBM Plex Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;color:var(--ink);background:#fff;font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased;word-break:keep-all}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 var(--gutter)}
+.tag{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.tag b{color:var(--blue);font-weight:500}
+h2.big{font-size:clamp(36px,6vw,72px);line-height:1.08;letter-spacing:-.035em;font-weight:700;margin:18px 0 0}
+.lead{font-size:clamp(17px,1.6vw,20px);color:var(--ink2);max-width:720px;margin-top:24px}
+section{padding:var(--sec) 0;border-top:1px solid var(--line)}
+section.dark{background:var(--dark);color:#f3f4f6;border-top:0}
+section.dark .lead{color:#b4b8c2}
+section.dark .tag{color:#7d8390}
+
+/* header */
+header{position:fixed;inset:0 0 auto 0;z-index:50;background:rgba(255,255,255,.86);backdrop-filter:blur(12px);border-bottom:1px solid transparent;transition:border-color .2s}
+header.scrolled{border-color:var(--line)}
+.hd{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{font-family:var(--display);font-weight:800;font-size:15px;letter-spacing:.02em;border-bottom:2px solid var(--ink);line-height:1.2}
+nav.main{display:flex;gap:26px;font-size:14px;color:var(--ink2)}
+nav.main a:hover{color:var(--blue)}
+.cta{display:flex;gap:8px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 16px;border-radius:999px;font-size:14px;font-weight:600;white-space:nowrap}
+.btn.blue{background:var(--blue);color:#fff}
+.btn.black{background:var(--ink);color:#fff}
+.btn.line{border:1px solid currentColor}
+.btn.lg{height:48px;padding:0 24px;font-size:15px}
+.menu-btn{display:none;font-size:14px;font-weight:600}
+@media (max-width:1080px){nav.main{display:none}.menu-btn{display:inline-flex;gap:8px;align-items:center}.menu-btn::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--ink)}}
+@media (max-width:560px){.cta .btn.blue{display:none}}
+.drawer{position:fixed;inset:64px 0 auto 0;background:#fff;border-bottom:1px solid var(--line);padding:12px var(--gutter) 24px;display:none;z-index:49}
+.drawer.open{display:grid;gap:4px}
+.drawer a{padding:10px 0;border-bottom:1px solid var(--soft);font-weight:500}
+
+/* hero */
+.hero{padding:112px 0 72px;border-top:0;overflow:hidden}
+.hero .word{font-family:var(--display);font-weight:800;font-size:clamp(64px,13.5vw,190px);line-height:.86;letter-spacing:-.06em}
+.hero .word.r{text-align:right}
+.stage{position:relative;max-width:640px;margin:18px auto 18px;margin-left:clamp(0px,18vw,260px)}
+.stage .cap{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:8px}
+.stage .cap b{color:var(--ink);font-weight:500}
+.control{position:relative;aspect-ratio:16/9;background:var(--dark);border-radius:6px;overflow:hidden}
+.control svg{width:100%;height:100%;display:block}
+.live{position:absolute;left:14px;top:12px;font-family:var(--mono);font-size:10px;color:#c9ccd3;letter-spacing:.1em;display:flex;align-items:center;gap:6px}
+.live::before{content:"";width:6px;height:6px;border-radius:50%;background:#22c55e;box-shadow:0 0 8px #22c55e;animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.25}}
+.agg{position:absolute;right:16px;bottom:12px;text-align:right;color:#fff}
+.agg span{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:#8a90a0}
+.agg strong{font-family:var(--display);font-size:clamp(26px,4vw,40px);font-weight:800;letter-spacing:-.03em}
+.agg em{font-style:normal;font-size:12px;color:#8a90a0;margin-left:4px}
+.hero-copy{display:grid;grid-template-columns:1.2fr 1fr;gap:40px;margin-top:56px;align-items:end}
+.hero-copy h1{font-size:clamp(24px,3vw,34px);line-height:1.35;letter-spacing:-.02em;font-weight:700}
+.hero-copy p{color:var(--ink2);margin-top:14px}
+.hero-copy .actions{display:flex;gap:10px;margin-top:26px;flex-wrap:wrap}
+.steps6{display:grid;grid-template-columns:repeat(6,1fr);border-top:1px solid var(--ink)}
+.steps6 div{padding:14px 10px 0 0}
+.steps6 .n{font-family:var(--mono);font-size:11px;color:var(--mute)}
+.steps6 .en{font-family:var(--display);font-weight:800;font-size:15px;letter-spacing:-.01em;margin-top:2px}
+.steps6 .ko{font-size:13px;color:var(--ink2)}
+@media (max-width:860px){.hero-copy{grid-template-columns:1fr}.steps6{grid-template-columns:repeat(3,1fr);row-gap:14px}.stage{margin-left:0}}
+
+/* solutions */
+.sol-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:56px}
+.sol{background:#fff;padding:28px 26px 30px;display:flex;flex-direction:column;gap:10px;min-height:260px;transition:background .2s}
+.sol:hover{background:var(--soft)}
+.sol .no{font-family:var(--mono);font-size:12px;color:var(--mute)}
+.sol h3{font-size:21px;letter-spacing:-.02em;line-height:1.35}
+.sol .kw{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--blue);text-transform:uppercase}
+.sol p{color:var(--ink2);font-size:15px}
+.sol .chip{margin-top:auto;display:flex;gap:6px;flex-wrap:wrap}
+.sol .chip span{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:2px 10px;color:var(--ink2);background:#fff}
+@media (max-width:960px){.sol-grid{grid-template-columns:1fr 1fr}}
+@media (max-width:600px){.sol-grid{grid-template-columns:1fr}.sol{min-height:0}}
+
+/* about */
+.about{display:grid;grid-template-columns:1.1fr 1fr;gap:64px;margin-top:48px}
+.about .stats{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--ink);margin-top:40px}
+.about .stats div{padding-top:14px}
+.about .stats strong{display:block;font-family:var(--display);font-size:48px;font-weight:800;letter-spacing:-.04em;line-height:1}
+.about .stats span{font-size:13px;color:var(--ink2)}
+dl.facts{display:grid;grid-template-columns:110px 1fr;border-top:1px solid var(--line)}
+dl.facts dt,dl.facts dd{padding:14px 0;border-bottom:1px solid var(--line);font-size:15px}
+dl.facts dt{color:var(--mute)}
+@media (max-width:860px){.about{grid-template-columns:1fr;gap:32px}}
+
+/* platform */
+.layers{margin-top:56px;border-top:1px solid var(--ink)}
+.layer{display:grid;grid-template-columns:70px 220px 1fr 220px;gap:24px;padding:24px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.layer .n{font-family:var(--mono);font-size:13px;color:var(--mute)}
+.layer h3{font-size:20px;letter-spacing:-.02em}
+.layer h3 small{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--blue);font-weight:500}
+.layer p{color:var(--ink2);font-size:15px}
+.layer .also{font-size:13px;color:var(--mute)}
+.layer .also b{color:var(--ink);font-weight:500}
+.std{margin-top:22px;font-family:var(--mono);font-size:12px;color:var(--ink2);letter-spacing:.04em}
+@media (max-width:960px){.layer{grid-template-columns:50px 1fr}.layer p,.layer .also{grid-column:2}}
+
+/* peak sim */
+.sim{display:grid;grid-template-columns:1fr 300px;gap:40px;margin-top:48px}
+.chart{background:var(--soft);border-radius:6px;padding:20px 16px 10px}
+.chart svg{width:100%;height:auto;display:block}
+.toggles{display:grid;gap:10px;align-content:start}
+.tg{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border:1px solid var(--line);border-radius:6px;font-size:15px;font-weight:500}
+.tg input{appearance:none;width:40px;height:22px;border-radius:999px;background:#d4d6db;position:relative;cursor:pointer;transition:background .2s}
+.tg input::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .2s}
+.tg input:checked{background:var(--blue)}
+.tg input:checked::after{left:21px}
+.kpi{border-top:1px solid var(--ink);padding-top:12px;margin-top:10px}
+.kpi span{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--mute)}
+.kpi strong{display:block;font-family:var(--display);font-size:44px;font-weight:800;letter-spacing:-.04em;line-height:1.1}
+.kpi.sm strong{font-size:22px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--ink2);padding:8px 4px 4px}
+.legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:6px}
+.note{font-size:12px;color:var(--mute);margin-top:12px}
+@media (max-width:900px){.sim{grid-template-columns:1fr}}
+.marquee{overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:18px 0;white-space:nowrap;font-family:var(--display);font-weight:800;font-size:clamp(24px,4vw,44px);letter-spacing:-.03em}
+.marquee div{display:inline-block;animation:mq 40s linear infinite}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* family */
+.family-top{display:grid;grid-template-columns:1.1fr 1fr;gap:48px;align-items:end}
+.formula{font-family:var(--mono);font-size:13px;color:#b4b8c2;border:1px solid #2a2d35;border-radius:6px;padding:18px 20px;line-height:1.9}
+.formula b{color:#fff;font-weight:500}
+.fam{display:grid;grid-template-columns:1.35fr repeat(4,1fr);gap:12px;margin-top:56px}
+.fcard{border:1px solid #2a2d35;border-radius:6px;padding:22px 20px;display:flex;flex-direction:column;gap:12px;background:var(--dark2);min-height:340px}
+.fcard.core{background:var(--blue);border-color:var(--blue)}
+.fcard .top{display:flex;justify-content:space-between;align-items:center}
+.fcard .no{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:#8a90a0}
+.fcard.core .no{color:#cfdcff}
+.fcard .st{font-family:var(--mono);font-size:10px;letter-spacing:.08em;padding:2px 8px;border-radius:999px;border:1px solid #3a3e48;color:#b4b8c2}
+.fcard.core .st{border-color:#fff;color:#fff}
+.fcard h3{font-family:var(--display);font-size:26px;font-weight:800;letter-spacing:-.03em;line-height:1.05}
+.fcard h3 small{display:block;font-family:"IBM Plex Sans KR",sans-serif;font-size:14px;font-weight:500;letter-spacing:0;color:#b4b8c2;margin-top:6px}
+.fcard.core h3 small{color:#e3eaff}
+.fcard .agg-line{font-size:14px;color:#dfe2e8;border-top:1px solid #2a2d35;padding-top:12px}
+.fcard.core .agg-line{border-color:rgba(255,255,255,.35);color:#fff}
+.fcard ul{list-style:none;font-size:13px;color:#a6abb6;display:grid;gap:4px}
+.fcard.core ul{color:#e3eaff}
+.fcard ul li::before{content:"— ";color:#5b606c}
+.fcard.core ul li::before{color:#cfdcff}
+.fcard .link{margin-top:auto;font-size:12px;color:#8a90a0;border-top:1px dashed #2a2d35;padding-top:10px}
+.fcard.core .link{color:#fff;border-color:rgba(255,255,255,.35)}
+@media (max-width:1100px){.fam{grid-template-columns:1fr 1fr}.fcard.core{grid-column:1/-1;min-height:0}}
+@media (max-width:860px){.family-top{grid-template-columns:1fr}}
+@media (max-width:560px){.fam{grid-template-columns:1fr}.fcard{min-height:0}}
+.roles{display:grid;grid-template-columns:repeat(5,1fr);margin-top:28px;border-top:1px solid #2a2d35}
+.roles div{padding:14px 12px 0 0;font-size:13px;color:#a6abb6}
+.roles b{display:block;color:#fff;font-size:14px;font-weight:600}
+@media (max-width:860px){.roles{grid-template-columns:1fr 1fr;row-gap:14px}}
+
+/* journey */
+.journey{margin-top:56px;display:grid;grid-template-columns:repeat(5,1fr);position:relative}
+.journey::before{content:"";position:absolute;left:0;right:0;top:19px;height:1px;background:var(--ink)}
+.jstep{padding-right:20px;position:relative}
+.jstep .dot{width:39px;height:39px;border-radius:50%;background:#fff;border:1px solid var(--ink);display:grid;place-items:center;font-family:var(--mono);font-size:12px;position:relative;z-index:1}
+.jstep.core .dot{background:var(--blue);border-color:var(--blue);color:#fff}
+.jstep .biz{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--blue);margin-top:18px;text-transform:uppercase}
+.jstep h3{font-size:19px;letter-spacing:-.02em;margin-top:4px}
+.jstep p{font-size:14px;color:var(--ink2);margin-top:8px}
+@media (max-width:860px){.journey{grid-template-columns:1fr;gap:26px}.journey::before{left:19px;right:auto;top:0;bottom:0;width:1px;height:auto}.jstep{padding-left:58px}.jstep .dot{position:absolute;left:0;top:0}.jstep .biz{margin-top:6px}}
+.loop{margin-top:64px;display:grid;grid-template-columns:1fr 1.2fr;gap:48px;align-items:center;background:var(--soft);border-radius:6px;padding:clamp(24px,4vw,48px)}
+.loop h3{font-size:clamp(22px,2.6vw,30px);letter-spacing:-.02em;line-height:1.3}
+.loop p{color:var(--ink2);margin-top:12px;font-size:15px}
+.loop svg{width:100%;height:auto}
+@media (max-width:860px){.loop{grid-template-columns:1fr}}
+
+/* demos */
+.demo-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:48px}
+.demo{border:1px solid #2a2d35;border-radius:6px;padding:22px 20px;display:flex;flex-direction:column;gap:10px;min-height:230px;transition:border-color .2s}
+.demo:hover{border-color:var(--blue)}
+.demo .no{font-family:var(--mono);font-size:11px;color:#7d8390;letter-spacing:.1em}
+.demo h3{font-size:19px;letter-spacing:-.02em}
+.demo p{font-size:14px;color:#a6abb6}
+.demo .go{margin-top:auto;font-size:13px;color:#fff}
+@media (max-width:960px){.demo-grid{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.demo-grid{grid-template-columns:1fr}}
+
+/* customers */
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--ink);margin-top:48px}
+.tabs button{text-align:left;padding:16px 14px 16px 0;border-bottom:2px solid transparent;color:var(--mute)}
+.tabs button .n{font-family:var(--mono);font-size:11px}
+.tabs button b{display:block;font-size:17px;color:inherit}
+.tabs button small{font-family:var(--mono);font-size:10px;letter-spacing:.1em}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--blue)}
+.panel{display:none;grid-template-columns:1fr 1fr 1fr;gap:40px;padding-top:36px}
+.panel.on{display:grid}
+.panel h3{font-size:clamp(22px,2.6vw,30px);letter-spacing:-.02em;line-height:1.3}
+.panel h4{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--mute);font-weight:500;margin-bottom:10px;text-transform:uppercase}
+.panel ul{list-style:none;display:grid;gap:8px}
+.panel li{padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.panel .next{margin-top:18px;font-size:14px;color:var(--blue);font-weight:600}
+@media (max-width:860px){.tabs{grid-template-columns:1fr 1fr}.panel{grid-template-columns:1fr;gap:20px}}
+
+/* roi */
+.roi{display:grid;grid-template-columns:1fr 1fr;gap:48px;margin-top:48px}
+.field{margin-bottom:24px}
+.field label{display:flex;justify-content:space-between;font-size:15px;font-weight:500;margin-bottom:10px}
+.field label output{font-family:var(--mono);font-weight:500;color:var(--blue)}
+input[type=range]{width:100%;accent-color:var(--blue)}
+.result{background:var(--ink);color:#fff;border-radius:6px;padding:clamp(24px,3.5vw,40px)}
+.result .tag{color:#8a90a0}
+.result .total{font-family:var(--display);font-size:clamp(44px,6vw,68px);font-weight:800;letter-spacing:-.04em;line-height:1.05;margin:10px 0 24px}
+.result .total em{font-style:normal;font-size:20px;font-family:"IBM Plex Sans KR";font-weight:500;margin-left:6px;color:#b4b8c2}
+.result dl{display:grid;grid-template-columns:1fr auto;border-top:1px solid #2a2d35}
+.result dt,.result dd{padding:12px 0;border-bottom:1px solid #2a2d35;font-size:14px}
+.result dt{color:#b4b8c2}
+.result dd{font-family:var(--mono)}
+.result .note{color:#7d8390}
+@media (max-width:860px){.roi{grid-template-columns:1fr}}
+
+/* cases */
+.cases{display:grid;grid-auto-flow:column;grid-auto-columns:min(360px,82vw);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:40px;padding-bottom:12px}
+.case{scroll-snap-align:start;border:1px solid var(--line);border-radius:6px;padding:24px 22px;display:flex;flex-direction:column;gap:10px;min-height:250px}
+.case .row{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--mute)}
+.case .row b{color:var(--blue);font-weight:500}
+.case h3{font-size:19px;letter-spacing:-.02em;line-height:1.4}
+.case .meta{font-size:13px;color:var(--mute)}
+.case p{font-size:14px;color:var(--ink2)}
+.case .with{margin-top:auto;font-size:12px;color:var(--ink2);border-top:1px solid var(--line);padding-top:10px}
+.case .with b{color:var(--ink);font-weight:600}
+
+/* faq */
+.faq{margin-top:40px;border-top:1px solid var(--ink)}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;padding:22px 40px 22px 0;font-size:18px;font-weight:600;letter-spacing:-.01em;position:relative}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:4px;top:18px;font-size:24px;font-weight:400;transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq .a{padding:0 0 22px;color:var(--ink2);max-width:820px;font-size:15px}
+
+/* contact */
+.contact{display:grid;grid-template-columns:1fr 1.1fr;gap:56px;margin-top:40px}
+.contact .word{font-family:var(--display);font-weight:800;font-size:clamp(48px,8vw,104px);line-height:.92;letter-spacing:-.05em}
+form{display:grid;gap:14px}
+.types{display:flex;flex-wrap:wrap;gap:8px}
+.types label{cursor:pointer}
+.types input{position:absolute;opacity:0}
+.types span{display:inline-block;padding:8px 14px;border:1px solid #3a3e48;border-radius:999px;font-size:14px;color:#c9ccd3}
+.types input:checked+span{background:#fff;color:var(--ink);border-color:#fff}
+.types input:focus-visible+span{outline:2px solid var(--blue)}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+form input[type=text],form input[type=email],form textarea{width:100%;background:transparent;border:0;border-bottom:1px solid #3a3e48;color:#fff;font:inherit;font-size:16px;padding:12px 0;outline:none}
+form input:focus,form textarea:focus{border-color:var(--blue)}
+form textarea{min-height:110px;resize:vertical}
+form ::placeholder{color:#7d8390}
+.agree{font-size:13px;color:#a6abb6;display:flex;gap:8px;align-items:flex-start}
+.agree input{margin-top:4px;accent-color:var(--blue)}
+.form-msg{font-size:13px;color:#a6abb6;min-height:20px}
+@media (max-width:860px){.contact{grid-template-columns:1fr}.f2{grid-template-columns:1fr}}
+
+footer{background:var(--dark);color:#a6abb6;padding:56px 0 40px;font-size:13px;border-top:1px solid #1f2229}
+.ft{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:40px}
+.ft .logo{color:#fff;border-color:#fff;display:inline-block;margin-bottom:16px}
+.ft h4{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:#7d8390;font-weight:500;margin-bottom:10px}
+.ft ul{list-style:none;display:grid;gap:6px}
+.ft a:hover{color:#fff}
+.copy{margin-top:40px;padding-top:20px;border-top:1px solid #1f2229;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;color:#5b606c}
+@media (max-width:860px){.ft{grid-template-columns:1fr}}
+
+
+/* v2 additions */
+.pill3{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--ink)}
+.pill3 a{padding:14px 12px 0 0}
+.pill3 .n{font-family:var(--mono);font-size:11px;color:var(--mute);display:block}
+.pill3 b{display:block;font-family:var(--display);font-weight:800;font-size:28px;letter-spacing:-.03em}
+.pill3 small{font-size:13px;color:var(--ink2)}
+.pill3 a:hover b{color:var(--blue)}
+.sol-grid.three{grid-template-columns:repeat(3,1fr)}
+.sol-grid.three .sol{min-height:300px}
+.sol-grid.three h3{font-size:24px}
+@media (max-width:960px){.sol-grid.three{grid-template-columns:1fr}}
+h3.sub{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);font-weight:500;margin:64px 0 18px;padding-top:14px;border-top:1px solid var(--ink)}
+h3.sub.dk{color:#7d8390;border-color:#3a3e48;margin-top:40px}
+.xgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.x{border:1px solid var(--line);border-radius:6px;padding:20px 18px;display:flex;flex-direction:column;gap:8px;min-height:210px}
+.x .code{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--blue)}
+.x h4{font-size:19px;letter-spacing:-.02em}
+.x p{font-size:14px;color:var(--ink2)}
+.x .where{margin-top:auto;font-size:12px;color:var(--mute);border-top:1px solid var(--line);padding-top:8px}
+@media (max-width:1000px){.xgrid{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.xgrid{grid-template-columns:1fr}.x{min-height:0}}
+.funcs{display:grid;grid-template-columns:repeat(4,1fr);border-left:1px solid var(--line);border-top:1px solid var(--line)}
+.funcs div{padding:18px 16px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.funcs b{display:block;font-size:16px}
+.funcs span{font-size:13px;color:var(--mute)}
+@media (max-width:860px){.funcs{grid-template-columns:1fr 1fr}}
+.hier{background:var(--soft);border-radius:6px;padding:24px}
+.hier svg{width:100%;height:auto;display:block}
+.vgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:48px}
+.v{border:1px solid #2a2d35;border-radius:6px;padding:22px 20px;min-height:180px}
+.v .no{font-family:var(--mono);font-size:11px;color:#7d8390}
+.v h3{font-size:19px;letter-spacing:-.02em;margin:8px 0}
+.v p{font-size:14px;color:#a6abb6}
+@media (max-width:960px){.vgrid{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.vgrid{grid-template-columns:1fr}}
+.layers.dk{border-color:#fff}
+.layers.dk .layer{grid-template-columns:70px 220px 1fr;border-color:#2a2d35}
+.layers.dk .layer p{color:#a6abb6}
+@media (max-width:960px){.layers.dk .layer{grid-template-columns:50px 1fr}}
+.std.dk{color:#a6abb6}
+.ads{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:48px}
+.a{border-top:2px solid var(--ink);padding-top:16px}
+.a .code{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--blue)}
+.a h4{font-size:19px;letter-spacing:-.02em;margin:6px 0 8px}
+.a p{font-size:14px;color:var(--ink2)}
+@media (max-width:960px){.ads{grid-template-columns:1fr 1fr;row-gap:28px}}
+@media (max-width:560px){.ads{grid-template-columns:1fr}}
+.adsflow{display:grid;grid-template-columns:repeat(5,1fr);margin-top:48px;background:var(--ink);color:#fff;border-radius:6px;overflow:hidden}
+.adsflow div{padding:20px 18px;border-right:1px solid #2a2d35;font-size:13px;color:#a6abb6}
+.adsflow div:last-child{border-right:0;background:var(--blue);color:#e3eaff}
+.adsflow span{display:block;font-family:var(--mono);font-size:11px;color:#7d8390}
+.adsflow div:last-child span{color:#cfdcff}
+.adsflow b{display:block;color:#fff;font-size:17px;margin:4px 0}
+@media (max-width:860px){.adsflow{grid-template-columns:1fr}.adsflow div{border-right:0;border-bottom:1px solid #2a2d35}}
+.uc{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--ink);margin-top:48px}
+.ucnum{padding:18px 16px 0 0}
+.ucnum span{font-size:13px;color:var(--ink2)}
+.ucnum strong{display:block;white-space:nowrap;font-family:var(--display);font-weight:800;font-size:clamp(24px,2.9vw,36px);letter-spacing:-.035em;line-height:1.15;margin:6px 0}
+.ucnum strong em{font-style:normal;font-family:"IBM Plex Sans KR";font-size:14px;font-weight:500;color:var(--mute);margin-left:4px;letter-spacing:0}
+.ucnum small{font-size:12px;color:var(--mute)}
+@media (max-width:860px){.uc{grid-template-columns:1fr 1fr;row-gap:20px}}
+.ucdetail{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:40px;background:var(--soft);border-radius:6px;padding:28px}
+.ucdetail h4{font-size:16px;margin-bottom:6px}
+.ucdetail p{font-size:14px;color:var(--ink2)}
+@media (max-width:860px){.ucdetail{grid-template-columns:1fr}}
+.rec{display:grid;grid-template-columns:1fr 1fr;gap:56px}
+.rl,.ip{list-style:none}
+.rl li{padding:14px 0;border-bottom:1px solid #2a2d35}
+.rl b{display:block;font-weight:500;font-size:15px;color:#f3f4f6;line-height:1.5}
+.rl span{font-size:12px;color:#7d8390;font-family:var(--mono)}
+.ip li{display:grid;grid-template-columns:44px 1fr;column-gap:10px;padding:14px 0;border-bottom:1px solid #2a2d35;font-size:15px;color:#f3f4f6}
+.ip .t{font-family:var(--mono);font-size:11px;color:var(--blue);padding-top:3px}
+.ip em{grid-column:2;font-style:normal;font-family:var(--mono);font-size:12px;color:#7d8390}
+@media (max-width:860px){.rec{grid-template-columns:1fr;gap:0}}
+.demo-grid.lt .demo{border-color:var(--line)}
+.demo-grid.lt .demo .no{color:var(--mute)}
+.demo-grid.lt .demo p{color:var(--ink2)}
+.demo-grid.lt .demo .go{color:var(--blue)}
+.demo-grid.lt .demo:hover{border-color:var(--blue)}
+
+.reveal{opacity:0;transform:translateY(16px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.marquee div,.live::before{animation:none}}
+
+/* EMS-first revision: preserve established visual language */
+.mrc-section{background:linear-gradient(180deg,#f6f9ff,#fff)}
+.mrc-flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:52px;border:1px solid #d7e4f4;border-radius:12px;overflow:hidden}
+.mrc-flow>div{padding:23px 18px;background:white;border-right:1px solid #d7e4f4;min-height:160px}
+.mrc-flow>div:last-child{border-right:0;background:#e8efff}
+.mrc-flow span,.mrc-flow small{display:block;font-family:var(--mono);font-size:11px;color:#687b95}
+.mrc-flow b{display:block;margin:14px 0;font-size:19px;line-height:1.45}
+.mrc-modules{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-top:23px}
+.mrc-modules article{padding:22px;border-radius:10px;border:1px solid var(--line);background:#fff}
+.mrc-modules strong{font:12px var(--mono);color:var(--blue)}
+.mrc-modules h3{font-size:17px;margin:12px 0 7px}
+.mrc-modules p{font-size:13px;line-height:1.6;color:var(--ink2)}
+@media(max-width:900px){.mrc-flow,.mrc-modules{grid-template-columns:repeat(2,minmax(0,1fr))}.mrc-flow>div:nth-child(2){border-right:0}.mrc-flow>div{border-bottom:1px solid #d7e4f4}}
+@media(max-width:550px){.mrc-flow,.mrc-modules{grid-template-columns:1fr}.mrc-flow>div{border-right:0}.mrc-flow b{font-size:17px}.hero .word{font-size:clamp(60px,13.5vw,190px)}}
+</style>
+</head>
+<body>
+
+<header id="hd">
+  <div class="wrap hd">
+    <a class="logo" href="#top">VIRTUAL ENERGY</a>
+    <nav class="main" aria-label="주요 메뉴">
+      <a href="#mrc">MRC-EMS</a>
+      <a href="#xems">적용 분야</a>
+      <a href="#ads">Secure EMS</a>
+      <a href="#vpp">VPP 확장</a>
+      <a href="#usecase">적용 사례</a>
+      <a href="#record">실적</a>
+      <a href="#demos">데모</a>
+      <a href="#customers">고객</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="cta">
+      <a class="btn blue" href="#contact" data-type="demo">플랫폼 데모 요청</a>
+      <a class="btn black" href="#contact" data-type="consult">상담 문의</a>
+      <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="drawer">Menu</button>
+    </div>
+  </div>
+  <div class="drawer" id="drawer">
+    <a href="#mrc">MRC-EMS</a><a href="#xems">적용 분야</a><a href="#ads">Secure EMS</a><a href="#vpp">VPP 확장</a><a href="#usecase">적용 사례</a><a href="#record">실적</a>
+    <a href="#demos">데모</a><a href="#customers">고객</a><a href="#simulator">ROI 시뮬레이터</a><a href="#faq">FAQ</a><a href="#contact">문의</a>
+  </div>
+</header>
+
+<main>
+<!-- HERO -->
+<section class="hero" id="top">
+  <div class="wrap">
+    <div class="word">Sense.</div>
+    <div class="stage">
+      <div class="cap"><span>(CONCEPT DEMO) <b>DEVICE → EMS</b></span><span>DEMO DATA</span></div>
+      <div class="control" aria-label="개별 에너지 자원과 MRC-EMS의 관계를 표현한 개념 데모">
+        <div class="live">LIVE · DEMO DATA</div>
+        <svg viewBox="0 0 640 360" id="ctl" role="img" aria-label="가전, 가정, 전기차, 충전소, 건물에서 MRC-EMS로 연결되는 그림">
+          <defs>
+            <radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#145bff" stop-opacity=".55"/><stop offset="100%" stop-color="#145bff" stop-opacity="0"/></radialGradient>
+            <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#ffffff" stroke-opacity=".04"/></pattern>
+          </defs>
+          <rect width="640" height="360" fill="url(#grid)"/>
+          <circle cx="320" cy="180" r="120" fill="url(#glow)"/>
+          <g id="links"></g>
+          <circle cx="320" cy="180" r="30" fill="#145bff"/>
+          <text x="320" y="185" text-anchor="middle" fill="#fff" font-family="Inter Tight,sans-serif" font-weight="800" font-size="12">EMS</text>
+          <g id="nodes"></g>
+          <rect x="488" y="94" width="96" height="34" rx="17" fill="#fff"/>
+          <text x="536" y="115" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="11" font-weight="500" fill="#0a0a0a">GRID / VPP</text>
+        </svg>
+        <div class="agg"><span>ILLUSTRATIVE RESOURCE LOAD</span><strong id="aggMW">79.4</strong><em>kW</em></div>
+      </div>
+      <div class="cap" style="margin-top:8px"><span><b>VIRTUAL ENERGY</b> · MRC-EMS · SECURE EMS · xEMS</span><span></span></div>
+    </div>
+    <div class="word r">Optimize.</div>
+
+    <div class="hero-copy">
+      <div>
+        <p class="tag"><b>●</b> Virtual Energy · Energy-Centric Cyber-Physical Intelligence</p>
+        <h1>가전에서 전기차까지,<br>에너지를 이해하고 안전하게 운영합니다.</h1>
+        <p>말단 기기의 에너지 특성과 상황·관계를 이해하는 MRC-EMS를 중심으로 가정·EV·건물·충전소의 운영을 최적화합니다. 에너지 데이터는 물리·사이버 이상을 진단하는 근거로 활용하고, 필요한 경우 VPP·계통 연계까지 확장합니다.</p>
+        <div class="actions">
+          <a class="btn blue lg" href="#contact" data-type="demo">기술·데모 문의</a>
+          <a class="btn line lg" href="#mrc">핵심 EMS 기술 보기 →</a>
+        </div>
+      </div>
+      <div class="pill3" aria-label="핵심 기술 세 가지">
+        <a href="#mrc"><span class="n">01</span><b>MRC-EMS</b><small>자원 · 상황 · 관계</small></a>
+        <a href="#xems"><span class="n">02</span><b>xEMS</b><small>기기부터 건물까지</small></a>
+        <a href="#ads"><span class="n">03</span><b>Secure EMS</b><small>물리 · 사이버 융합보안</small></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PILLARS -->
+<section id="pillars">
+  <div class="wrap">
+    <p class="tag"><b>01</b> · Technology Architecture</p>
+    <h2 class="big reveal">개별 자원을 이해하는 기술에서<br>안전한 에너지 운영까지</h2>
+    <p class="lead reveal">MRC-EMS는 핵심 연구 엔진, xEMS는 현장별 응용, Secure EMS는 에너지·물리·사이버 데이터를 활용한 운영 신뢰성 확장입니다. VPP는 검증된 현장 EMS를 상위 계통으로 연결하는 선택적 후속 서비스입니다.</p>
+    <div class="sol-grid three">
+      <a class="sol reveal" href="#mrc"><span class="no">01</span><span class="kw">MRC-EMS · Core Technology</span><h3>MRC-EMS<br>자원·상황·관계 모델</h3><p>기기의 물리적 제약, 주변 상황, 다른 자원과의 관계를 하나의 공통 의미모델로 표현하고 운영 의사결정의 근거로 활용합니다.</p><div class="chip"><span>D1–D10</span><span>온톨로지</span><span>불확실성</span></div></a>
+      <a class="sol reveal" href="#xems"><span class="no">02</span><span class="kw">xEMS · Device to Site</span><h3>xEMS<br>기기부터 시설까지</h3><p>가전·가정·EV·충전기에서 시작해 BEMS·FEMS·마이크로그리드로 확장하는 응용형 EMS입니다.</p><div class="chip"><span>Appliance</span><span>HEMS</span><span>EV</span><span>BEMS</span></div></a>
+      <a class="sol reveal" href="#ads"><span class="no">03</span><span class="kw">Secure EMS · Energy as a Sensor</span><h3>Secure EMS<br>에너지·물리·사이버 융합</h3><p>전력계측·제어명령·공간/출입 이벤트를 교차 검증해 이상 징후를 판단하고, 위험과 데이터 신뢰도를 EMS 의사결정에 반영합니다.</p><div class="chip"><span>ADS</span><span>Physical</span><span>Cyber</span><span>Safe Control</span></div></a>
+    </div>
+  </div>
+</section>
+
+<!-- MRC-EMS — RESEARCH CONCEPT -->
+<section id="mrc" class="mrc-section">
+  <div class="wrap">
+    <p class="tag"><b>02</b> · MRC-EMS Core / Research Architecture</p>
+    <h2 class="big reveal">기기마다 다른 물리적 특성,<br>하나의 관계 기반 EMS로</h2>
+    <p class="lead reveal">Multidimensional Resource &amp; Context Modeling-based EMS. 에너지 자원별 특성과 상황, 설비·사용자·공간·통신 관계를 모델링하고 물리적으로 검증된 최적 제어를 지향합니다. 아래 내용은 연구·개발 아키텍처이며 상용 구현 범위를 의미하지 않습니다.</p>
+    <div class="mrc-flow reveal" aria-label="상향식 EMS 적용 구조">
+      <div><span>01 · DEVICE</span><b>가전 · HVAC · EV · ESS</b><small>개별 에너지 자원의 상태·운전 제약</small></div>
+      <div><span>02 · LOCAL EMS</span><b>가정 · 충전소 · 건물</b><small>자원별 예측·협조 운전·보안 검증</small></div>
+      <div><span>03 · MULTI-SITE</span><b>단지 · 마이크로그리드</b><small>공간과 자원 간 관계 기반 최적화</small></div>
+      <div><span>04 · OPTIONAL</span><b>DR · VPP · 전력계통</b><small>현장 가용성과 물리 제약 검증 후 연계</small></div>
+    </div>
+    <div class="mrc-modules reveal">
+      <article><strong>Resource</strong><h3>다차원 자원 모델</h3><p>D1–D10 속성, 정격·제어 가능범위·안전 제약</p></article>
+      <article><strong>Context &amp; Relation</strong><h3>상황·동적 관계</h3><p>운전 상황, 자원·공간·통신 관계 G(t)</p></article>
+      <article><strong>Knowledge &amp; Trust</strong><h3>의미·데이터 신뢰도</h3><p>온톨로지, 출처·시각·유효성·불확실성 관리</p></article>
+      <article><strong>Decision &amp; Safety</strong><h3>최적화와 실행</h3><p>LLM의 모델 보조와 독립된 물리 제약 검증</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- xEMS -->
+<section id="xems">
+  <div class="wrap">
+    <p class="tag"><b>02</b> · xEMS</p>
+    <h2 class="big reveal">말단 자원에서 시작해,<br>현장으로 확장하는 xEMS</h2>
+    <p class="lead reveal">개별 기기의 부하 특성과 제어 한계를 이해한 뒤, 가정·EV 충전소·건물·공장 단위의 협조 운전으로 확장합니다. 공통 모델과 제어 기술은 MRC-EMS 연구 아키텍처로 통합합니다.</p>
+
+    <h3 class="sub reveal">적용 분야</h3>
+    <div class="xgrid">
+      <article class="x reveal"><span class="code">Appliance EMS · R&amp;D</span><h4>가전·개별 설비</h4><p>냉난방기·냉동기·기기 전력패턴과 상태 제약을 모델링하여 에너지 관리와 이상징후 인지의 출발점으로 삼습니다.</p><span class="where">스마트 가전 · HVAC · 냉동설비</span></article>
+      <article class="x reveal"><span class="code">EVCS-EMS</span><h4>EV 충전 스테이션</h4><p>충전소 단위로 충전 부하와 ESS·태양광을 함께 운영하고 충·방전을 스케줄링합니다.</p><span class="where">충전소 · 주차장</span></article>
+      <article class="x reveal"><span class="code">EV-EMS</span><h4>전기차 · V1G/V2G</h4><p>차량별 충전 계획과 양방향 충전(V2G)으로 전기차를 유연 자원으로 활용합니다.</p><span class="where">업무용 차량 · 공동주택</span></article>
+      <article class="x reveal"><span class="code">BEMS</span><h4>건물</h4><p>조명·공조·EV 충전기 같은 건물 부하를 묶어 피크와 요금을 관리하고 DR에 참여합니다.</p><span class="where">고층건물 · 대형마트 · 물류창고</span></article>
+      <article class="x reveal"><span class="code">FEMS</span><h4>공장</h4><p>공정 부하와 설비 가동 계획을 반영해 전력 사용과 피크를 최적화합니다.</p><span class="where">제조시설</span></article>
+      <article class="x reveal"><span class="code">HEMS</span><h4>가정</h4><p>가전·태양광·ESS·EV를 묶는 단위 에이전트로, 주거용 국민DR까지 연결합니다.</p><span class="where">아파트 · 단독주택</span></article>
+      <article class="x reveal"><span class="code">HVAC EMS</span><h4>공조</h4><p>쾌적성을 해치지 않는 범위에서 냉난방 운전을 조정해 수요를 줄이고 유연 부하로 씁니다.</p><span class="where">업무시설 · 상업시설</span></article>
+      <article class="x reveal"><span class="code">CEMS · MG EMS</span><h4>단지 · 마이크로그리드</h4><p>여러 건물과 분산전원을 묶어 단지나 마이크로그리드 단위로 운영합니다.</p><span class="where">산업단지 · 스마트항만</span></article>
+      <article class="x reveal"><span class="code">Cloud EMS</span><h4>클라우드 통합</h4><p>현장 EMS를 클라우드에서 통합 관제하고, VPP와 배전망으로 연결하는 허브 역할을 합니다.</p><span class="where">다수 사이트 운영사</span></article>
+    </div>
+
+    <h3 class="sub reveal">공통 핵심 기능</h3>
+    <div class="funcs reveal">
+      <div><b>발전량 예측</b><span>태양광 등 재생에너지 출력</span></div>
+      <div><b>부하 예측</b><span>전력소비량 · 고객기준부하(CBL)</span></div>
+      <div><b>시장가격 예측</b><span>입찰 · 운영 계획</span></div>
+      <div><b>ESS 스케줄링</b><span>요금 · 가격 · 피크 기반 충방전</span></div>
+      <div><b>EV 충·방전 스케줄링</b><span>대기시간 · 부하 분산</span></div>
+      <div><b>전기요금 분석</b><span>요금제 비교 · 절감 효과</span></div>
+      <div><b>진단 · 설계</b><span>입지 분석 · 마이크로그리드 설계</span></div>
+      <div><b>이상탐지</b><span>ADS 모듈 연동</span></div>
+    </div>
+
+    <h3 class="sub reveal">Edge에서 시장까지</h3>
+    <div class="hier reveal">
+      <svg viewBox="0 0 1000 300" role="img" aria-label="현장 단위 EMS에서 Cloud EMS와 CEMS를 거쳐 VPP 사업자, 배전사업자와 도매시장으로 이어지는 상향식 구조">
+        <g font-family="IBM Plex Sans KR,sans-serif" font-size="14" text-anchor="middle">
+          <g stroke="#0a0a0a" fill="none">
+            <path d="M100 232V200H900V232M300 200V232M500 200V232M700 200V232M500 200V172M500 128V100M380 100H620M380 100V78M620 100V78"/>
+            <path d="M720 150H800V200" stroke-dasharray="3 4"/>
+          </g>
+          <g fill="#fff" stroke="#0a0a0a">
+            <rect x="30" y="232" width="140" height="44" rx="4"/><rect x="230" y="232" width="140" height="44" rx="4"/><rect x="430" y="232" width="140" height="44" rx="4"/><rect x="630" y="232" width="140" height="44" rx="4"/><rect x="830" y="232" width="140" height="44" rx="4"/>
+            <rect x="420" y="128" width="160" height="44" rx="4"/><rect x="640" y="128" width="160" height="44" rx="4" stroke-dasharray="3 4"/>
+          </g>
+          <rect x="300" y="34" width="160" height="44" rx="4" fill="#145bff"/>
+          <rect x="540" y="34" width="160" height="44" rx="4" fill="#0a0a0a"/>
+          <g fill="#0a0a0a" font-weight="600">
+            <text x="100" y="259">EVCS EMS</text><text x="300" y="259">HEMS</text><text x="500" y="259">BEMS · HVAC</text><text x="700" y="259">FEMS</text><text x="900" y="259">MG EMS</text>
+            <text x="500" y="155">Cloud EMS</text><text x="720" y="155">CEMS</text>
+          </g>
+          <text x="380" y="61" fill="#fff" font-weight="700">VPP 사업자</text>
+          <text x="620" y="61" fill="#fff" font-weight="700">DSO · 전력시장</text>
+          <g font-family="IBM Plex Mono,monospace" font-size="11" fill="#8a8a8a" text-anchor="start">
+            <text x="30" y="226">EDGE · 단위 EMS</text><text x="420" y="122">CLOUD · 통합</text><text x="300" y="28">MARKET · 집합 · 거래</text>
+          </g>
+        </g>
+      </svg>
+      <p class="note">가정·충전소 단위 에이전트에서 출발해 Cloud EMS, 단지 EMS(CEMS)를 거쳐 VPP와 배전·도매시장으로 확장하는 상향식 구조입니다.</p>
+    </div>
+  </div>
+</section>
+
+<!-- VPP -->
+<section class="dark" id="vpp">
+  <div class="wrap">
+    <p class="tag"><b>03</b> · VPP</p>
+    <h2 class="big reveal">현장에서 검증된 EMS를,<br>계통과 시장까지 연결합니다</h2>
+    <p class="lead reveal">VPP는 EMS의 출발점이 아니라 확장 영역입니다. 개별 자원의 안전한 제어와 데이터 신뢰성, 물리적 가용성을 먼저 검증한 뒤 여러 현장을 묶는 운영·예측·거래 연계를 검토합니다. Reshuffler와 시장 직접 연계는 후속 설계·검증 대상입니다.</p>
+    <div class="vgrid">
+      <article class="v reveal"><span class="no">01</span><h3>가상발전소 통합운영</h3><p>태양광·ESS·EV·수요자원을 하나의 발전소처럼 실시간 관제하고 출력을 제어합니다.</p></article>
+      <article class="v reveal"><span class="no">02</span><h3>수요반응(DR) 자동 응동</h3><p>DR 이벤트 감축량을 자원별로 나눠 자동으로 응동하고 결과를 정산합니다.</p></article>
+      <article class="v reveal"><span class="no">03</span><h3>등가 발전기 재조합</h3><p>물리 검증을 거친 자원을 모선 단위 등가 발전기로 다시 묶어 입찰 단위를 만듭니다.</p></article>
+      <article class="v reveal"><span class="no">04</span><h3>전력거래 · 정산</h3><p>입찰부터 낙찰·정산, 고객별 리포트와 규제 보고까지 한 흐름으로 처리합니다.</p></article>
+    </div>
+    <div class="layers dk">
+      <div class="layer reveal"><span class="n">01</span><h3><small>ACQUISITION</small>데이터 수집</h3><p>PV 인버터, ESS PCS/BMS, EV 충전기, 계량기, 기상·가격 데이터를 표준 프로토콜로 모읍니다.</p></div>
+      <div class="layer reveal"><span class="n">02</span><h3><small>FORECASTING</small>AI 예측</h3><p>자원별 발전량과 부하, 시장가격을 시간 단위로 예측하고 오차를 추적합니다.</p></div>
+      <div class="layer reveal"><span class="n">03</span><h3><small>OPTIMIZATION</small>자원 최적화</h3><p>요금·가격·계통 제약을 반영해 충방전과 충전 스케줄을 계산합니다.</p></div>
+      <div class="layer reveal"><span class="n">04</span><h3><small>CONTROL</small>제어 · 응동</h3><p>xEMS·충전 관제시스템과 연동해 스케줄을 실행하고 DR 이벤트에 자동 응동합니다.</p></div>
+      <div class="layer reveal"><span class="n">05</span><h3><small>MARKET</small>시장 연계</h3><p>검증된 자원을 등가 발전기로 재조합해 입찰하고, 운영 중 변화를 가용 용량에 반영합니다.</p></div>
+      <div class="layer reveal"><span class="n">06</span><h3><small>SETTLEMENT</small>정산 · 보고</h3><p>감축·거래 실적을 정산하고 고객별 리포트와 규제 보고서를 만듭니다.</p></div>
+    </div>
+    <p class="std dk">연동 표준 · Modbus · OCPP 1.6/2.0.1 · IEC 61850 · OpenADR · REST API</p>
+  </div>
+</section>
+
+<!-- ADS -->
+<section id="ads">
+  <div class="wrap">
+    <p class="tag"><b>04</b> · ADS</p>
+    <h2 class="big reveal">에너지 데이터로 이상을 읽고,<br>보안으로 EMS를 더 안전하게</h2>
+    <p class="lead reveal">ADS(Anomaly Detection System)는 기존 연구의 출발점입니다. 앞으로는 에너지 계측·물리공간 이벤트·통신/인증 로그를 같은 설비 ID에 연결해 이상을 교차 검증하는 Secure EMS로 확장합니다. 에너지 데이터는 보안 관측정보가 되고 보안 위험은 다시 제어 의사결정의 입력이 됩니다.</p>
+    <div class="ads">
+      <article class="a reveal"><span class="code">RENEWABLE</span><h4>재생에너지 설비 이상탐지</h4><p>CPS 패널 데이터와 운영 컨텍스트를 함께 분석해 태양광 등 설비의 성능 저하와 고장 징후를 찾습니다.</p></article>
+      <article class="a reveal"><span class="code">AMI</span><h4>AMI · 계량 데이터 이상탐지</h4><p>AMI 기반 에너지 네트워크의 이상을 탐지하고, 부하 패턴 유사도로 스마트미터 결측치를 보정합니다.</p></article>
+      <article class="a reveal"><span class="code">ASSET</span><h4>전력 자산 진단</h4><p>변압기·배전 설비 등 전력 자산의 상태를 진단하고 이상 이력을 관리합니다.</p></article>
+      <article class="a reveal"><span class="code">SECURE EMS · R&amp;D</span><h4>에너지·물리·사이버 융합 보안</h4><p>전력·SOC·설비 상태를 출입·개폐·인증·제어명령과 교차 검증합니다. 이상징후는 공격 확정이 아니라 추가 진단과 운영자 승인의 근거로 사용합니다.</p></article>
+    </div>
+    <div class="adsflow reveal" aria-label="ADS 처리 흐름">
+      <div><span>01</span><b>수집</b>계량 · 설비 · 네트워크 데이터</div>
+      <div><span>02</span><b>정제</b>결측치 대체 · 기준부하 산정</div>
+      <div><span>03</span><b>탐지</b>패턴 · 컨텍스트 기반 이상 판정</div>
+      <div><span>04</span><b>진단</b>원인 분류 · 경보</div>
+      <div><span>05</span><b>반영</b>xEMS 제어 · VPP 가용 용량</div>
+    </div>
+  </div>
+</section>
+
+<!-- PEAK SIM -->
+<section id="one-platform">
+  <div class="wrap">
+    <p class="tag"><b>05</b> · One Platform</p>
+    <h2 class="big reveal">개별 자원을 조정하면,<br>현장의 피크가 달라집니다</h2>
+    <p class="lead reveal">상업용 건물의 하루 부하로 만든 시뮬레이션입니다. ESS 충방전과 EV 충전 스케줄을 켜고 끄며 최적화 전후를 비교해 보세요.</p>
+    <div class="sim">
+      <div class="chart reveal">
+        <svg viewBox="0 0 720 340" id="peak" role="img" aria-label="최적화 전후 순부하 비교 그래프"></svg>
+        <div class="legend">
+          <span><i style="background:#b8bcc6"></i>최적화 전 순부하</span>
+          <span><i style="background:var(--blue)"></i>최적화 후 순부하</span>
+          <span><i style="background:var(--ess);height:8px"></i>ESS 충전</span>
+          <span><i style="background:var(--dr);height:8px"></i>ESS 방전</span>
+        </div>
+      </div>
+      <div class="toggles reveal">
+        <p class="tag">적용할 최적화</p>
+        <label class="tg">ESS 충방전 최적화 <input type="checkbox" id="tEss" checked></label>
+        <label class="tg">EV 충전 스케줄 변경 <input type="checkbox" id="tEv" checked></label>
+        <div class="kpi"><span>PEAK REDUCTION</span><strong id="kRed">–</strong></div>
+        <div class="kpi sm"><span>PEAK DEMAND</span><strong id="kPeak">–</strong></div>
+        <div class="kpi sm"><span>연간 기본요금 절감 추정</span><strong id="kWon">–</strong></div>
+        <p class="note">ESS 800kWh/250kW, 기본요금 8,320원/kW·월을 가정한 단순 예시입니다. 실제 효과는 설비와 요금제에 따라 달라집니다.</p>
+      </div>
+    </div>
+  </div>
+</section>
+<div class="marquee" aria-hidden="true"><div>xEMS ✦ BEMS ✦ FEMS ✦ HEMS ✦ EVCS ✦ HVAC ✦ Virtual Power Plant ✦ Demand Response ✦ Anomaly Detection ✦ xEMS ✦ BEMS ✦ FEMS ✦ HEMS ✦ EVCS ✦ HVAC ✦ Virtual Power Plant ✦ Demand Response ✦ Anomaly Detection ✦&nbsp;</div></div>
+
+<!-- JOURNEY (energy) -->
+<section id="journey">
+  <div class="wrap">
+    <p class="tag"><b>06</b> · How We Work</p>
+    <h2 class="big reveal">자원을 이해하는 것부터,<br>안전한 운영과 확장까지</h2>
+    <p class="lead reveal">설계와 진단, 자원 모델링, 현장 EMS, 이상탐지, 상위 자원 연계가 공통 자원·상황 데이터를 기반으로 이어집니다. 시장 거래는 필수 단계가 아닙니다.</p>
+    <div class="journey">
+      <div class="jstep reveal"><div class="dot">01</div><p class="biz">Diagnose</p><h3>진단 · 설계</h3><p>부하·요금·설비 여건을 분석하고 태양광·ESS·충전기 입지와 용량을 설계합니다.</p></div>
+      <div class="jstep core reveal"><div class="dot">02</div><p class="biz">xEMS</p><h3>EMS 도입</h3><p>시설에 맞는 xEMS를 연결하고 계량·설비 데이터를 모읍니다.</p></div>
+      <div class="jstep reveal"><div class="dot">03</div><p class="biz">Optimize</p><h3>예측 · 최적화</h3><p>발전·부하를 예측하고 ESS·EV 스케줄로 피크와 요금을 낮춥니다.</p></div>
+      <div class="jstep reveal"><div class="dot">04</div><p class="biz">ADS</p><h3>상시 이상탐지</h3><p>설비와 데이터의 이상을 잡아 운영과 정산의 신뢰도를 지킵니다.</p></div>
+      <div class="jstep reveal"><div class="dot">05</div><p class="biz">VPP</p><h3>시장 참여 · 정산</h3><p>자원을 VPP로 묶어 DR과 전력시장에 참여하고 실적을 정산합니다.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- USE CASE -->
+<section id="usecase">
+  <div class="wrap">
+    <p class="tag"><b>07</b> · Use Case</p>
+    <h2 class="big reveal">업무용 건물 한 동에서<br>찾은 편익</h2>
+    <p class="lead reveal">세종 소재 IT센터 설계 자료를 바탕으로 태양광, EV 충전기, 스마트조명을 유연 자원으로 분석한 사례입니다. 실측이 아닌 설계 단계 추정치입니다.</p>
+    <div class="uc">
+      <div class="ucnum reveal"><span>태양광 설비용량</span><strong>161–193<em>kW</em></strong><small>유효 지붕면적 기준 산정</small></div>
+      <div class="ucnum reveal"><span>연간 태양광 발전량</span><strong>210–252<em>MWh</em></strong><small>모듈 효율 21.3% · 지역 일사량 기준</small></div>
+      <div class="ucnum reveal"><span>태양광 전기요금 절감 (연간)</span><strong>3,199–4,663<em>만 원</em></strong><small>요금제 옵션별 범위</small></div>
+      <div class="ucnum reveal"><span>DR 참여 편익 (연간)</span><strong>약 2,000<em>만 원</em></strong><small>비상발전기 1,000kW 가정 · VPP 시 1.5–2배</small></div>
+    </div>
+    <div class="ucdetail reveal">
+      <div><h4>EV 충전 부하</h4><p>계획 주차 203면 중 충전구역 12면(5.9%). 7kW 완속 12기 동시 운전 시 월별·시간대별 최대 83.84kW.</p></div>
+      <div><h4>스마트조명</h4><p>50W 면조명 1,000개 가정 시 50kW. 디밍 제어로 재실자 불편 없이 최대 30% 절감, 유연 부하로 활용.</p></div>
+      <div><h4>종합</h4><p>태양광·DR·유연 부하를 합치면 연간 전기요금 대비 10–15% 수준의 절감 또는 편익을 추정했습니다.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- TRACK RECORD -->
+<section class="dark" id="record">
+  <div class="wrap">
+    <p class="tag"><b>08</b> · Track Record</p>
+    <h2 class="big reveal">연구로 쌓고,<br>지식재산으로 지킵니다</h2>
+    <div class="rec">
+      <div class="reveal">
+        <h3 class="sub dk">주요 R&D · 연구용역</h3>
+        <ul class="rl">
+          <li><b>재생에너지·분산전원(ESS/EV)·BTM 모니터링과 AI 기반 마이크로그리드 에너지 예측·예보 기술개발</b><span>정보통신기획평가원 · 2020–2024 · 참여</span></li>
+          <li><b>CPS 패널 데이터 컨텍스트 분석 기반 신재생에너지 설비 이상탐지시스템 개발</b><span>한국남부발전 · 2019–2020</span></li>
+          <li><b>전기자동차 보급실적·충전패턴 분석 및 전망</b><span>한국전력거래소 · 2019–2020</span></li>
+          <li><b>TOU 요금제에 따른 주택용 소비자 전기사용 패턴 분석</b><span>에너지기술평가원 · 2018–2021 · 참여</span></li>
+          <li><b>커뮤니티 에너지 비즈니스 모델과 제도 지원 방안</b><span>한국전기연구원 · 2019–2020</span></li>
+          <li><b>에너지거래 플랫폼 융합인력양성</b><span>에너지기술평가원 · 2020–2024 · 참여</span></li>
+          <li><b>스마트미터링 표준 개발 · FACTS 경제성 평가 · 마이크로그리드 설계 툴</b><span>스마트그리드사업단 · 한국전기연구원 · 2018</span></li>
+        </ul>
+      </div>
+      <div class="reveal">
+        <h3 class="sub dk">특허 · 소프트웨어 저작권</h3>
+        <ul class="ip">
+          <li><span class="t">특허</span>AMI 기반 에너지 네트워크의 이상 탐지 시스템<em>10-2572994</em></li>
+          <li><span class="t">특허</span>신재생 에너지 운영 시스템의 이상 탐지 시스템 및 방법<em>10-2629390</em></li>
+          <li><span class="t">특허</span>난방·냉방도일 시계열 분석 기반 AMI 고객기준부하 산정 방법<em>10-2591223</em></li>
+          <li><span class="t">특허</span>부하패턴 유사도·시간 근접성 기반 스마트미터 결측치 대체 알고리즘<em>10-2429525</em></li>
+          <li><span class="t">SW</span>EV 충전 대기시간 산정 프로그램<em>C-2024-004308</em></li>
+          <li><span class="t">SW</span>전력자산진단 및 이상탐지시스템<em>C-2022-054200</em></li>
+          <li><span class="t">SW</span>IP 스캔 기반 ADS 프로그램<em>C-2021-012902</em></li>
+          <li><span class="t">SW</span>CPS 기반 ADS 프로그램<em>C-2021-012903</em></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DEMOS -->
+<section id="demos">
+  <div class="wrap">
+    <p class="tag"><b>09</b> · Interactive Demos</p>
+    <h2 class="big reveal">플랫폼의 하루를<br>직접 조작해 보세요</h2>
+    <p class="lead reveal">실제 운영 시스템과 별개로 구현된 시뮬레이션·참고 화면을 포함합니다. 데모 계정이 필요하면 요청해 주세요.</p>
+    <div class="demo-grid lt">
+      <a class="demo reveal" href="#contact" data-type="demo"><span class="no">DEMO 01 · CONSOLE</span><h3>VPP 운영 콘솔</h3><p>예측, ESS·EV 스케줄, DR 응동과 정산까지 하루 운영을 따라갑니다.</p><span class="go">데모 요청 →</span></a>
+      <a class="demo reveal" href="#contact" data-type="demo"><span class="no">DEMO 02 · RESHUFFLER</span><h3>재조합 엔진</h3><p>검증된 자원을 모선 단위 등가 발전기로 다시 묶는 과정을 보여 줍니다.</p><span class="go">데모 요청 →</span></a>
+      <a class="demo reveal" href="#one-platform"><span class="no">DEMO 03 · PEAK</span><h3>피크 감축 시뮬레이터</h3><p>ESS·EV 스케줄을 켜고 끄며 건물 피크 변화를 비교합니다.</p><span class="go">이 페이지에서 보기 →</span></a>
+      <a class="demo reveal" href="#simulator"><span class="no">DEMO 04 · ROI</span><h3>ROI 시뮬레이터</h3><p>보유 설비 용량으로 연간 기대 효과를 추정합니다.</p><span class="go">이 페이지에서 보기 →</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- CUSTOMERS -->
+<section id="customers">
+  <div class="wrap">
+    <p class="tag"><b>10</b> · Customers</p>
+    <h2 class="big reveal">고객 유형별로<br>필요한 것만 먼저 보여드립니다</h2>
+    <div class="tabs" role="tablist" aria-label="고객 유형">
+      <button role="tab" aria-selected="true" aria-controls="p1" id="t1"><span class="n">01</span><b>에너지 소비 고객</b><small>BUILDINGS · FACTORIES</small></button>
+      <button role="tab" aria-selected="false" aria-controls="p2" id="t2"><span class="n">02</span><b>EV 충전 운영사</b><small>CHARGE POINT OPERATORS</small></button>
+      <button role="tab" aria-selected="false" aria-controls="p3" id="t3"><span class="n">03</span><b>VPP · 발전 사업자</b><small>AGGREGATORS · GENERATORS</small></button>
+      <button role="tab" aria-selected="false" aria-controls="p4" id="t4"><span class="n">04</span><b>공공 · 연구기관</b><small>PUBLIC · R&amp;D</small></button>
+    </div>
+    <div class="panel on" role="tabpanel" id="p1" aria-labelledby="t1">
+      <h3>요금과 피크는 낮추고,<br>설비는 오래 쓰게</h3>
+      <div><h4>이런 고민이 있다면</h4><ul><li>오르는 전기요금과 기본요금</li><li>태양광·ESS·충전기 도입 효과</li><li>설비 고장과 데이터 누락</li></ul></div>
+      <div><h4>버추얼에너지가 하는 일</h4><ul><li>BEMS · FEMS · HVAC EMS 구축</li><li>진단·설계 기반 도입 효과 분석</li><li>ADS 기반 설비 상시 진단</li></ul><a class="next" href="#contact" data-type="consult">에너지 진단 상담 →</a></div>
+    </div>
+    <div class="panel" role="tabpanel" id="p2" aria-labelledby="t2" hidden>
+      <h3>충전 부하는 낮추고,<br>충전기는 자원이 되게</h3>
+      <div><h4>이런 고민이 있다면</h4><ul><li>충전 집중 시간대의 피크와 기본요금</li><li>충전소 입지와 경제성</li><li>V2G 실증과 사업 모델</li></ul></div>
+      <div><h4>버추얼에너지가 하는 일</h4><ul><li>EVCS-EMS 충·방전 스케줄링</li><li>충전소 입지·경제성 평가, 대기시간 산정</li><li>V1G/V2G 유연 자원화 · DR 참여</li></ul><a class="next" href="#contact" data-type="consult">충전 관제 상담 →</a></div>
+    </div>
+    <div class="panel" role="tabpanel" id="p3" aria-labelledby="t3" hidden>
+      <h3>자체 기술이 없어도,<br>VPP를 운영할 수 있게</h3>
+      <div><h4>이런 고민이 있다면</h4><ul><li>발전량·부하·가격 예측 정확도</li><li>자원 모집과 등가 발전기 구성</li><li>입찰·정산 업무 부담</li></ul></div>
+      <div><h4>버추얼에너지가 하는 일</h4><ul><li>예측·진단·설계 솔루션 제공</li><li>집합자원 통합 관제 · 재조합</li><li>입찰·정산 대행과 리포트</li></ul><a class="next" href="#contact" data-type="pilot">VPP 솔루션 문의 →</a></div>
+    </div>
+    <div class="panel" role="tabpanel" id="p4" aria-labelledby="t4" hidden>
+      <h3>실증과 연구를<br>현장 데이터로 뒷받침</h3>
+      <div><h4>이런 고민이 있다면</h4><ul><li>분산 자원의 가시성과 신뢰도</li><li>실증 데이터 품질과 보고</li><li>R&D 과제의 사업화</li></ul></div>
+      <div><h4>버추얼에너지가 하는 일</h4><ul><li>AMI·설비 이상탐지와 데이터 보정</li><li>마이크로그리드·xEMS 실증 설계</li><li>공동 R&D 기획 · 수행</li></ul><a class="next" href="#contact" data-type="pilot">실증 · R&amp;D 협력 문의 →</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ROI SIMULATOR -->
+<section id="simulator">
+  <div class="wrap">
+    <p class="tag"><b>11</b> · Simulator</p>
+    <h2 class="big reveal">보유 자원으로<br>기대할 수 있는 연간 효과</h2>
+    <div class="roi">
+      <div class="reveal">
+        <div class="field"><label for="rPv">태양광 용량 <output id="oPv"></output></label><input type="range" id="rPv" min="0" max="3000" step="50" value="500"></div>
+        <div class="field"><label for="rEssKw">ESS 출력 <output id="oEssKw"></output></label><input type="range" id="rEssKw" min="0" max="2000" step="50" value="250"></div>
+        <div class="field"><label for="rEssKwh">ESS 용량 <output id="oEssKwh"></output></label><input type="range" id="rEssKwh" min="0" max="8000" step="100" value="800"></div>
+        <div class="field"><label for="rEv">EV 완속 충전기 <output id="oEv"></output></label><input type="range" id="rEv" min="0" max="200" step="1" value="20"></div>
+        <p class="note">가정: 기본요금 8,320원/kW·월, 태양광 하루 3.6시간 발전 · 자가소비 단가 120원/kWh, 완속 충전기 7kW 중 절반을 피크 밖으로 이동, ESS는 하루 1회 충방전. 수치는 참고용 단순 추정이며 실제 결과와 다를 수 있습니다.</p>
+      </div>
+      <div class="result reveal" aria-live="polite">
+        <p class="tag">연간 기대 효과 (추정)</p>
+        <div class="total"><span id="rTotal">–</span><em>만 원/년</em></div>
+        <dl>
+          <dt>피크 감축량</dt><dd id="rPeak">–</dd>
+          <dt>기본요금 절감</dt><dd id="rBase">–</dd>
+          <dt>태양광 자가소비 절감</dt><dd id="rPvWon">–</dd>
+        </dl>
+        <a class="btn blue lg" style="margin-top:24px" href="#contact" data-type="consult">내 설비로 정밀 분석 받기</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="wrap">
+    <p class="tag"><b>12</b> · FAQ</p>
+    <h2 class="big reveal">자주 묻는 질문</h2>
+    <div class="faq">
+      <details><summary>xEMS는 어떤 시설에 적용할 수 있나요?</summary><p class="a">EV 충전소, 업무용·상업용 건물, 공장, 아파트와 주택, 물류창고, 대형마트, 주차장, 항만 등 다양한 시설에 맞춰 적용합니다. 시설 특성에 따라 EVCS-EMS, BEMS, FEMS, HEMS, HVAC EMS 등으로 구성합니다.</p></details>
+      <details><summary>ADS는 무엇을 탐지하나요?</summary><p class="a">재생에너지 설비의 성능 저하·고장 징후, AMI 계량 데이터의 이상과 결측, 전력 자산의 상태 이상, 그리고 에너지 시스템에 연결된 장치와 네트워크의 비정상 접근을 탐지합니다.</p></details>
+      <details><summary>기존 EMS를 바꿔야 하나요?</summary><p class="a">아닙니다. 기존 EMS나 충전 관제시스템 위에 얹어 데이터를 받고 스케줄을 내려보내는 방식으로 연동합니다.</p></details>
+      <details><summary>자원을 직접 보유하지 않아도 VPP에 참여할 수 있나요?</summary><p class="a">자원을 보유한 고객은 운영 시장에 직접 참여할 수 있고, 자체 기술이 없는 VPP 사업자에게는 예측·진단·설계 솔루션을 제공합니다.</p></details>
+      <details><summary>등가 발전기란 무엇인가요?</summary><p class="a">물리적으로 검증된 분산 자원을 모선 단위로 다시 묶어, 시장에서 하나의 발전기처럼 입찰할 수 있게 만든 단위입니다.</p></details>
+      <details><summary>보안은 어떻게 관리하나요?</summary><p class="a">통신 구간과 저장 데이터 암호화, 역할 기반 접근 권한, 감사 로그를 적용하고, ADS로 장치와 네트워크의 이상 접근을 탐지합니다.</p></details>
+      <details><summary>데모는 어떻게 신청하나요?</summary><p class="a">아래 문의 양식에서 ‘플랫폼 데모 요청’을 선택해 보내 주시면 일정을 안내드립니다.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="dark" id="contact">
+  <div class="wrap">
+    <p class="tag"><b>13</b> · Contact</p>
+    <div class="contact">
+      <div>
+        <div class="word">Let's connect<br>your energy.</div>
+        <p class="lead">xEMS 구축, VPP 참여, ADS 도입, 실증·R&D 협력 문의를 받습니다. 보유 설비와 관심 분야를 적어 주시면 맞는 담당자가 답변드립니다.</p>
+        <p class="lead"><a href="mailto:hi-ems@virtualenergy.kr" style="border-bottom:1px solid">hi-ems@virtualenergy.kr</a></p>
+      </div>
+      <form id="form" novalidate>
+        <div class="types" role="radiogroup" aria-label="문의 유형">
+          <label><input type="radio" name="type" value="서비스 상담" data-k="consult" checked><span>서비스 상담</span></label>
+          <label><input type="radio" name="type" value="플랫폼 데모 요청" data-k="demo"><span>플랫폼 데모 요청</span></label>
+          <label><input type="radio" name="type" value="사업 제휴 · 실증" data-k="pilot"><span>사업 제휴 · 실증</span></label>
+          <label><input type="radio" name="type" value="투자 · IR" data-k="ir"><span>투자 · IR</span></label>
+        </div>
+        <div class="f2">
+          <input type="text" name="company" placeholder="회사명 *" required aria-label="회사명">
+          <input type="text" name="name" placeholder="이름 *" required aria-label="이름">
+        </div>
+        <input type="email" name="email" placeholder="이메일 *" required aria-label="이메일">
+        <textarea name="msg" placeholder="문의 내용 * (보유 설비, 관심 분야 등)" required aria-label="문의 내용"></textarea>
+        <label class="agree"><input type="checkbox" name="agree" required><span>개인정보 수집·이용에 동의합니다. 수집 항목: 회사명, 이름, 이메일, 문의 내용. 문의 처리 후 1년간 보관합니다.</span></label>
+        <div><button class="btn blue lg" type="submit">문의 보내기</button></div>
+        <p class="form-msg" id="formMsg" role="status"></p>
+      </form>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="ft">
+      <div>
+        <span class="logo">VIRTUAL ENERGY</span>
+        <p>버추얼에너지 주식회사 · Virtual Energy Inc.<br>대표이사 오현정 · 설립 2018년 3월<br>경기도 화성시 동탄구 동탄감배산로 143, 202동 1206호<br><a href="mailto:hi-ems@virtualenergy.kr">hi-ems@virtualenergy.kr</a></p>
+      </div>
+      <div><h4>ENERGY</h4><ul><li><a href="#xems">xEMS</a></li><li><a href="#vpp">VPP</a></li><li><a href="#ads">ADS</a></li><li><a href="#usecase">적용 사례</a></li></ul></div>
+      <div><h4>SUPPORT</h4><ul><li><a href="#demos">데모</a></li><li><a href="#simulator">ROI 시뮬레이터</a></li><li><a href="#faq">자주 묻는 질문</a></li><li><a href="#contact">문의</a></li></ul></div>
+    </div>
+    <div class="copy"><span>© 2018–2026 Virtual Energy Inc. All rights reserved.</span><span>Manage · Protect · Trade</span></div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  // header + drawer
+  var hd=document.getElementById('hd');
+  addEventListener('scroll',function(){hd.classList.toggle('scrolled',scrollY>8)},{passive:true});
+  var mb=document.getElementById('menuBtn'),dr=document.getElementById('drawer');
+  mb.addEventListener('click',function(){var o=dr.classList.toggle('open');mb.setAttribute('aria-expanded',o)});
+  dr.addEventListener('click',function(e){if(e.target.tagName==='A'){dr.classList.remove('open');mb.setAttribute('aria-expanded',false)}});
+
+  // CTA preselects contact type
+  document.querySelectorAll('[data-type]').forEach(function(a){
+    a.addEventListener('click',function(){var r=document.querySelector('#form input[data-k="'+a.dataset.type+'"]');if(r)r.checked=true});
+  });
+
+  // reveal
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12});
+    document.querySelectorAll('.reveal').forEach(function(el){io.observe(el)});
+  }else{document.querySelectorAll('.reveal').forEach(function(el){el.classList.add('in')})}
+
+  // hero control room
+  var NS='http://www.w3.org/2000/svg';
+  var res=[
+    {k:'Home',x:120,y:72,c:'#f5c518',mw:3.6},
+    {k:'Appliance',x:262,y:56,c:'#c4b5fd',mw:1.2},
+    {k:'ESS',x:96,y:200,c:'#34d399',mw:8.9},
+    {k:'EV · Charger',x:200,y:300,c:'#60a5fa',mw:6.7},
+    {k:'Building',x:392,y:262,c:'#f43f5e',mw:49.1}
+  ];
+  var links=document.getElementById('links'),nodes=document.getElementById('nodes'),labels=[];
+  function el(n,a){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);return e}
+  res.forEach(function(r){
+    links.appendChild(el('line',{x1:r.x,y1:r.y,x2:320,y2:180,stroke:r.c,'stroke-opacity':.5,'stroke-dasharray':'3 5'}));
+    nodes.appendChild(el('circle',{cx:r.x,cy:r.y,r:9,fill:'none',stroke:r.c,'stroke-width':2}));
+    nodes.appendChild(el('circle',{cx:r.x,cy:r.y,r:3.5,fill:r.c}));
+    var t=el('text',{x:r.x+16,y:r.y-2,fill:'#fff','font-family':'IBM Plex Sans KR,sans-serif','font-size':12,'font-weight':600});t.textContent=r.k;nodes.appendChild(t);
+    var v=el('text',{x:r.x+16,y:r.y+13,fill:'#8a90a0','font-family':'IBM Plex Mono,monospace','font-size':10});nodes.appendChild(v);labels.push(v);
+  });
+  links.appendChild(el('line',{x1:350,y1:174,x2:488,y2:112,stroke:'#fff','stroke-opacity':.8,'stroke-dasharray':'2 4'}));
+  var dashes=links.querySelectorAll('line'),off=0;
+  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function tick(){
+    var sum=0;
+    res.forEach(function(r,i){var v=Math.max(0,r.mw*(1+(Math.random()-.5)*.06));sum+=v;labels[i].textContent=v.toFixed(1)+' MW'});
+    document.getElementById('aggMW').textContent=sum.toFixed(1);
+  }
+  tick(); if(!reduce){setInterval(tick,1600);(function anim(){off-=.4;dashes.forEach(function(l){l.setAttribute('stroke-dashoffset',off)});requestAnimationFrame(anim)})();}
+
+  // peak sim (hourly, illustrative)
+  var base=[300,290,285,280,285,300,360,460,600,700,760,790,780,800,810,790,740,660,560,480,420,380,340,315];
+  var evRaw=[0,0,0,0,0,0,10,30,60,70,60,40,30,30,30,30,40,50,60,50,30,10,0,0];
+  var svg=document.getElementById('peak'),W=720,H=340,P={l:44,r:12,t:12,b:30},max=1000;
+  function X(i){return P.l+(W-P.l-P.r)*i/23}
+  function Y(v){return P.t+(H-P.t-P.b)*(1-v/max)}
+  function compute(ess,ev){
+    var load=base.map(function(b,i){return b+evRaw[i]});
+    var after=load.slice(),flow=new Array(24).fill(0);
+    if(ev){var moved=0;for(var i=8;i<=19;i++){var m=evRaw[i]*0.6;after[i]-=m;moved+=m}for(var j=0;j<5;j++)after[j]+=moved/5}
+    if(ess){
+      var kw=250,kwh=800,soc=0;
+      for(var h=0;h<6&&soc<kwh;h++){var c=Math.min(kw,kwh-soc);after[h]+=c;flow[h]=c;soc+=c}
+      var target=after.slice(9,18).reduce(function(a,b){return Math.max(a,b)},0);
+      var lo=0,hi=target;
+      for(var it=0;it<40;it++){var mid=(lo+hi)/2,need=0,ok=true;for(var k=0;k<24;k++){if(after[k]>mid){var d=after[k]-mid;if(d>kw){ok=false;break}need+=d}}if(ok&&need<=soc)hi=mid;else lo=mid}
+      for(var q=0;q<24;q++){if(q>=6&&after[q]>hi){var dd=after[q]-hi;after[q]-=dd;flow[q]=-dd}}
+    }
+    return {load:load,after:after,flow:flow};
+  }
+  function path(arr){return arr.map(function(v,i){return(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)}).join(' ')}
+  function draw(){
+    var ess=document.getElementById('tEss').checked,ev=document.getElementById('tEv').checked,r=compute(ess,ev);
+    var s='';
+    [0,250,500,750,1000].forEach(function(v){s+='<line x1="'+P.l+'" x2="'+(W-P.r)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="#e2e4e9"/><text x="'+(P.l-8)+'" y="'+(Y(v)+4)+'" text-anchor="end" font-family="IBM Plex Mono" font-size="10" fill="#8a8a8a">'+v+'</text>'});
+    [0,6,12,18,23].forEach(function(h){s+='<text x="'+X(h)+'" y="'+(H-8)+'" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#8a8a8a">'+(h<10?'0':'')+h+':00</text>'});
+    var bw=(W-P.l-P.r)/23*0.5;
+    r.flow.forEach(function(f,i){if(!f)return;var h=Math.abs(f)/max*(H-P.t-P.b);s+='<rect x="'+(X(i)-bw/2)+'" y="'+(Y(0)-h)+'" width="'+bw+'" height="'+h+'" fill="'+(f>0?'#34d399':'#f43f5e')+'" opacity=".55"/>'});
+    s+='<path d="'+path(r.load)+'" fill="none" stroke="#b8bcc6" stroke-width="2" stroke-dasharray="5 4"/>';
+    s+='<path d="'+path(r.after)+'" fill="none" stroke="#145bff" stroke-width="2.5"/>';
+    svg.innerHTML=s;
+    var p0=Math.max.apply(null,r.load),p1=Math.max.apply(null,r.after),red=(p0-p1)/p0*100;
+    document.getElementById('kRed').textContent=red.toFixed(1)+'%';
+    document.getElementById('kPeak').textContent=Math.round(p0)+' → '+Math.round(p1)+' kW';
+    document.getElementById('kWon').textContent='약 '+Math.round((p0-p1)*8320*12/10000).toLocaleString('ko-KR')+'만 원';
+  }
+  ['tEss','tEv'].forEach(function(id){document.getElementById(id).addEventListener('change',draw)});draw();
+
+  // ROI
+  function fmt(n){return Math.round(n).toLocaleString('ko-KR')}
+  function roi(){
+    var pv=+rPv.value,kw=+rEssKw.value,kwh=+rEssKwh.value,ev=+rEv.value;
+    oPv.textContent=fmt(pv)+' kW';oEssKw.textContent=fmt(kw)+' kW';oEssKwh.textContent=fmt(kwh)+' kWh';oEv.textContent=ev+' 기';
+    var essPeak=Math.min(kw,kwh/3)*0.9,evPeak=ev*7*0.5,peak=essPeak+evPeak;
+    var baseWon=peak*8320*12,pvWon=pv*3.6*365*120;
+    rPeak.textContent=fmt(peak)+' kW';rBase.textContent=fmt(baseWon/10000)+' 만 원';rPvWon.textContent=fmt(pvWon/10000)+' 만 원';
+    rTotal.textContent=fmt((baseWon+pvWon)/10000);
+  }
+  var rPv=document.getElementById('rPv'),rEssKw=document.getElementById('rEssKw'),rEssKwh=document.getElementById('rEssKwh'),rEv=document.getElementById('rEv'),
+      oPv=document.getElementById('oPv'),oEssKw=document.getElementById('oEssKw'),oEssKwh=document.getElementById('oEssKwh'),oEv=document.getElementById('oEv'),
+      rPeak=document.getElementById('rPeak'),rBase=document.getElementById('rBase'),rPvWon=document.getElementById('rPvWon'),rTotal=document.getElementById('rTotal');
+  [rPv,rEssKw,rEssKwh,rEv].forEach(function(i){i.addEventListener('input',roi)});roi();
+
+  // tabs
+  var tabs=document.querySelectorAll('[role=tab]');
+  tabs.forEach(function(t,idx){
+    t.addEventListener('click',function(){select(idx)});
+    t.addEventListener('keydown',function(e){if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();var n=(idx+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length;select(n);tabs[n].focus()}});
+  });
+  function select(i){tabs.forEach(function(t,j){var on=i===j;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;var p=document.getElementById(t.getAttribute('aria-controls'));p.classList.toggle('on',on);p.hidden=!on})}
+  select(0);
+
+  // contact form → mail client (no backend on a static page)
+  var form=document.getElementById('form'),msg=document.getElementById('formMsg');
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    var f=new FormData(form);
+    if(!f.get('company')||!f.get('name')||!f.get('email')||!f.get('msg')){msg.textContent='필수 항목(*)을 모두 입력해 주세요.';return}
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.get('email'))){msg.textContent='이메일 주소를 확인해 주세요.';return}
+    if(!f.get('agree')){msg.textContent='개인정보 수집·이용에 동의해 주세요.';return}
+    var subject='['+f.get('type')+'] '+f.get('company')+' · '+f.get('name');
+    var body='문의 유형: '+f.get('type')+'\n회사명: '+f.get('company')+'\n이름: '+f.get('name')+'\n이메일: '+f.get('email')+'\n\n'+f.get('msg');
+    location.href='mailto:hi-ems@virtualenergy.kr?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+    msg.textContent='메일 앱이 열립니다. 열리지 않으면 hi-ems@virtualenergy.kr로 직접 보내 주세요.';
+  });
+})();
+</script>
+</body>
+</html>
