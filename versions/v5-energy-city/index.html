@@ -195,6 +195,29 @@ ol.steps small{display:block;color:#9FB0DA;font-size:12px}
 .room-head .gbtn{font-size:16px}
 .room svg.roomsvg{width:100%;height:auto;flex:1;min-height:0;max-height:calc(100svh - 330px);display:block;margin:6px auto 0}
 .room .app{cursor:pointer}
+.app .fx{opacity:0;transition:opacity .35s}
+.app.on .fx{opacity:1}
+.fx-air path{fill:none;stroke:#7FD8FF;stroke-width:2.4;stroke-linecap:round;stroke-dasharray:5 7;animation:air 1s linear infinite}
+@keyframes air{to{stroke-dashoffset:-24}}
+.fx-spin{animation:spin .7s linear infinite}
+.fx-steam circle{fill:#FFFFFF;stroke:#C9D3EE;stroke-width:1;animation:steam 1.8s ease-out infinite;transform-box:fill-box;transform-origin:center}
+.fx-steam circle:nth-child(2){animation-delay:.6s}.fx-steam circle:nth-child(3){animation-delay:1.2s}
+@keyframes steam{0%{transform:translateY(0) scale(.6);opacity:.9}100%{transform:translateY(-26px) scale(1.3);opacity:0}}
+.fx-heat path{fill:none;stroke:#FF7A45;stroke-width:2.2;stroke-linecap:round;animation:heat 1.2s ease-in-out infinite}
+@keyframes heat{50%{transform:translateY(-4px);opacity:.4}}
+.fx-burner{fill:#FF5A2E;filter:drop-shadow(0 0 4px #FF7A45)}
+.fx-screen{animation:tv 1.6s steps(3) infinite}
+@keyframes tv{0%{fill:#7FD3FF}33%{fill:#B7E86F}66%{fill:#FFB86B}}
+.fx-glow{fill:#FFE08A;filter:blur(6px)}
+.fx-led{animation:blink 1s infinite}
+.room-off .lampshade{fill:#C9C2A8}
+.kwb rect{fill:#0F1836}
+.kwb text{font-family:'Do Hyeon',sans-serif;font-size:13px;fill:#6EF0A0}
+.kwb.off text{fill:#8E9BC4}
+.state-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding:10px 12px;border-radius:10px;background:#18234A;border:2px solid #0A1029}
+.state-row b{font-family:var(--game);font-weight:400;font-size:20px}
+.state-row b.on{color:var(--ok)}.state-row b.off{color:#8E9BC4}
+@media (prefers-reduced-motion:reduce){.fx-air path,.fx-spin,.fx-steam circle,.fx-heat path,.fx-screen,.fx-led{animation:none}}
 .room .app:hover polygon{filter:brightness(1.1)}
 .room .app.sel .ring{opacity:1}
 .room .app .ring{opacity:0;fill:none;stroke:var(--power);stroke-width:3;stroke-dasharray:8 6;animation:march 1s linear infinite}
@@ -937,6 +960,7 @@ var APP={
 var CTL={yes:['조정 가능','yes'],lim:['제한적','lim'],no:['제어 안 함','no']};
 var appOrder=['ac','hp','washer','cook','fridge','light','tv'];
 var appIntensity={};appOrder.forEach(function(k){appIntensity[k]=60});
+var appG={},kwB={},appOn={},manualUntil={},appTimer={};
 var roomSvg=document.getElementById('roomSvg'),room=document.getElementById('room'),roomDrawn=false,selApp=null;
 function drawRoom(){
   var sv={TW:TW,TH:TH,X0:X0,Y0:Y0};TW=96;TH=48;X0=372;Y0=150;
@@ -960,9 +984,9 @@ function drawRoom(){
   app('fridge',5.8,function(g){box(g,5,0,.95,.95,82,'#DCE6EE');el('line',{x1:P(5.95,.05,46)[0],y1:P(5.95,.05,46)[1],x2:P(5.95,.9,46)[0],y2:P(5.95,.9,46)[1],stroke:STROKE,'stroke-width':1.2},g);el('polygon',{points:pts([P(5.95,.15,56),P(5.95,.2,56),P(5.95,.2,70),P(5.95,.15,70)]),fill:'#8E9BC4'},g)},5.6,.6,120);
   app('washer',4.6,function(g){box(g,.05,3.9,.95,.95,36,'#FFFFFF');var c=P(1,4.37,18);el('ellipse',{cx:c[0],cy:c[1],rx:11,ry:13,fill:'#BFE3F5',stroke:STROKE,'stroke-width':1.6},g);el('ellipse',{cx:c[0],cy:c[1],rx:6,ry:7,fill:'#C4B5FD'},g)},.5,4.35,60);
   app('meter',3.2,function(g){box(g,0,3.0,.12,.6,34,'#C9D1D8',40);el('polygon',{points:pts([P(.12,3.1,52),P(.12,3.5,52),P(.12,3.5,66),P(.12,3.1,66)]),fill:'#2FD27A'},g)},.06,3.4,58);
-  app('light',9,function(g){var top=P(3,2.5,110),bot=P(3,2.5,84);el('line',{x1:top[0],y1:top[1],x2:bot[0],y2:bot[1],stroke:STROKE,'stroke-width':1.6},g);el('path',{d:'M'+(bot[0]-16)+' '+(bot[1]+10)+'Q'+bot[0]+' '+(bot[1]-12)+' '+(bot[0]+16)+' '+(bot[1]+10)+'z',fill:'#FFE08A',stroke:STROKE,'stroke-width':1.6},g);el('ellipse',{cx:bot[0],cy:bot[1]+12,rx:30,ry:10,fill:'#FFE08A',opacity:.35},g)},3,2.5,140);
+  app('light',9,function(g){var top=P(3,2.5,110),bot=P(3,2.5,84);el('line',{x1:top[0],y1:top[1],x2:bot[0],y2:bot[1],stroke:STROKE,'stroke-width':1.6},g);el('path',{d:'M'+(bot[0]-16)+' '+(bot[1]+10)+'Q'+bot[0]+' '+(bot[1]-12)+' '+(bot[0]+16)+' '+(bot[1]+10)+'z',fill:'#FFE08A',stroke:STROKE,'stroke-width':1.6,'class':'lampshade'},g)},3,2.5,140);
   items.sort(function(a,b){return a.d-b.d}).forEach(function(it){
-    var g=el('g',{'class':'app','data-app':it.id,tabindex:0,role:'button','aria-label':APP[it.id].name},roomSvg);
+    var g=el('g',{'class':'app','data-app':it.id,tabindex:0,role:'button','aria-label':APP[it.id].name},roomSvg);it.g=g;appG[it.id]=g;
     var b=it.m;el('ellipse',{cx:P(b[0],b[1])[0],cy:P(b[0],b[1])[1],rx:46,ry:23,'class':'ring'},g);
     it.draw(g);
   });
@@ -973,20 +997,39 @@ function drawRoom(){
     el('path',{d:'M'+(p[0]-w/2)+' '+(p[1]-30)+'h'+w+'a6 6 0 0 1 6 6v12a6 6 0 0 1-6 6h-'+(w/2-6)+'l-6 7-6-7h-'+(w/2-6)+'a6 6 0 0 1-6-6v-12a6 6 0 0 1 6-6z',fill:col,stroke:STROKE,'stroke-width':2},pin);
     el('text',{x:p[0],y:p[1]-13,'text-anchor':'middle','font-size':15,fill:'#0F1836','font-family':'Do Hyeon, Pretendard Variable, sans-serif'},pin).textContent=lab;
   });
+  // dynamic effects per appliance
+  function fx(id,cls){return el('g',{'class':'fx '+cls},appG[id])}
+  var f=fx('ac','fx-air');[0,1,2].forEach(function(i){var a=P(.35,1.85+i*.35,70),b=P(.9,1.95+i*.35,40);el('path',{d:'M'+a[0]+' '+a[1]+' Q'+(a[0]+18)+' '+(a[1]+14)+' '+b[0]+' '+b[1]},f)});
+  f=fx('hp','fx-steam');[0,1,2].forEach(function(i){var c=P(.5,.5,72);el('circle',{cx:c[0]-6+i*6,cy:c[1],r:5},f)});
+  f=fx('cook','');[[4.9,1.85],[5.4,1.85]].forEach(function(q){var c=P(q[0],q[1],32);el('ellipse',{cx:c[0],cy:c[1],rx:9,ry:4.5,'class':'fx-burner'},f)});
+  var fh=el('g',{'class':'fx-heat'},f);[4.9,5.4].forEach(function(x){var c=P(x,1.85,40);el('path',{d:'M'+(c[0]-4)+' '+(c[1])+' q4 -6 0 -12 q-4 -6 0 -12'},fh)});
+  f=fx('tv','');el('polygon',{points:pts([P(3.7,.12,38),P(4.8,.12,38),P(4.8,.12,64),P(3.7,.12,64)]),'class':'fx-screen'},f);
+  f=fx('washer','');var wc=P(1,4.37,18);var hub=el('g',{transform:'translate('+wc[0]+','+wc[1]+')'},f);var sp=el('g',{'class':'fx-spin'},hub);[0,120,240].forEach(function(a){el('circle',{cx:0,cy:-6,r:2.4,fill:'#1D2B53',transform:'rotate('+a+')'},sp)});
+  f=fx('fridge','');var fl=P(5.95,.6,74);el('circle',{cx:fl[0],cy:fl[1],r:3.5,fill:'#4FE3FF','class':'fx-led'},f);
+  f=fx('light','');var lb=P(3,2.5,84);el('ellipse',{cx:lb[0],cy:lb[1]+40,rx:90,ry:34,'class':'fx-glow',opacity:.55},f);el('ellipse',{cx:lb[0],cy:lb[1]+12,rx:30,ry:10,fill:'#FFE08A',opacity:.5},f);
+  f=fx('meter','');var ml=P(.12,3.3,60);el('circle',{cx:ml[0],cy:ml[1],r:3,fill:'#6EF0A0','class':'fx-led'},f);
+  // kW badges above the name pins
+  items.forEach(function(it){
+    var p=P(it.m[0],it.m[1],it.m[2]),g=el('g',{'class':'kwb'},roomSvg);
+    var lab=(APP[it.id].short||APP[it.id].name),side=(it.id==='washer'||it.id==='meter');
+    var cx=side?p[0]-(lab.length*14+22)/2-48:p[0],cy=side?p[1]-30:p[1]-52;
+    el('rect',{x:cx-30,y:cy,width:60,height:18,rx:6},g);
+    kwB[it.id]=el('text',{x:cx,y:cy+14,'text-anchor':'middle'},g);
+  });
   roomSvg.addEventListener('click',function(e){var t=e.target.closest('[data-app]');if(t)selectApp(t.dataset.app)});
   roomSvg.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){var t=e.target.closest('[data-app]');if(t){e.preventDefault();selectApp(t.dataset.app)}}});
   TW=sv.TW;TH=sv.TH;X0=sv.X0;Y0=sv.Y0;roomDrawn=true;
 }
 function drawStack(){
-  var tot=0,fx=0;appOrder.forEach(function(k){var v=APP[k].kw*appIntensity[k]/100;tot+=v;fx+=v*APP[k].flex});
-  var h='<div class="row"><span>이 집의 가전별 소비 <small style="color:#8E9BC4">(빗금 = 조정 가능한 몫)</small></span><span><b>'+tot.toFixed(1)+' kW</b> 중 조정 가능 <b style="color:var(--data)">'+fx.toFixed(1)+' kW</b></span></div><div class="bar">';
-  appOrder.forEach(function(k){var a=APP[k],v=a.kw*appIntensity[k]/100;h+='<button style="width:'+(v/tot*100).toFixed(2)+'%;background:'+a.col+'" data-app="'+k+'" aria-label="'+a.name+' '+v.toFixed(2)+' kW"'+(selApp===k?' class="sel"':'')+'><i style="width:'+(a.flex*100)+'%"></i></button>'});
+  var tot=0,fx=0;appOrder.forEach(function(k){var v=liveKw(k);tot+=v;fx+=v*APP[k].flex});tot=Math.max(tot,.01);
+  var h='<div class="row"><span>지금 이 집의 가전별 소비 <small style="color:#8E9BC4">(빗금 = 조정 가능한 몫)</small></span><span><b>'+tot.toFixed(2)+' kW</b> 중 조정 가능 <b style="color:var(--data)">'+fx.toFixed(2)+' kW</b></span></div><div class="bar">';
+  appOrder.forEach(function(k){var a=APP[k],v=liveKw(k);h+='<button style="width:'+(v/tot*100).toFixed(2)+'%;background:'+a.col+'" data-app="'+k+'" aria-label="'+a.name+' '+v.toFixed(2)+' kW"'+(selApp===k?' class="sel"':'')+'><i style="width:'+(a.flex*100)+'%"></i></button>'});
   h+='</div><div class="keys">'+appOrder.map(function(k){return '<span><em style="background:'+APP[k].col+'"></em>'+APP[k].name+'</span>'}).join('')+'</div>';
   var st=document.getElementById('stack');st.innerHTML=h;
   st.querySelectorAll('[data-app]').forEach(function(b){b.addEventListener('click',function(){selectApp(b.dataset.app)})});
 }
 function renderApp(k){
-  var a=APP[k];
+  var a=APP[k];appUpd=null;
   var h='<span class="tag'+(a.core?' core':'')+'">'+(a.core?'Lv.1 · 관측':'Lv.1 · 기기')+'</span><h2>'+a.name+(a.core?'':'<span class="badge '+CTL[a.ctl][1]+'">'+CTL[a.ctl][0]+'</span>')+'</h2><p>'+a.how+'</p>';
   h+='<div class="vars">'+a.vars.map(function(v){return '<span>'+v+'</span>'}).join('')+'</div>';
   if(!a.core){
@@ -995,7 +1038,8 @@ function renderApp(k){
       '<div class="bar"><label>조정 가능 <b id="aFlex"></b></label><div class="meter flex"><i id="aFlexBar"></i></div></div></div>'+
       '<label class="fine" for="aRange" style="display:flex;justify-content:space-between;color:#C9D3EE;margin-top:14px">사용 강도 <b id="aPct" style="font-family:var(--game);font-weight:400;font-size:17px;color:#fff"></b></label>'+
       '<input type="range" id="aRange" min="0" max="100" step="5" value="'+appIntensity[k]+'">'+
-      '<p class="fine">정격 약 '+a.kw+' kW를 가정한 가상 값입니다.</p></div>';
+      '<div class="state-row"><span>지금 상태 <b id="aState"></b></span><button class="gbtn" id="aToggle" style="font-size:15px;min-height:34px"></button></div>'+
+      '<p class="fine">가전은 스스로 켜지고 꺼집니다. 버튼으로 직접 바꾸면 잠시 그 상태를 유지합니다. 정격 약 '+a.kw+' kW를 가정한 가상 값입니다.</p></div>';
   }else{
     h+='<div class="note"><b>데이터가 먼저입니다.</b> 가전별 계측이 없으면 분전반 회로 데이터로 가전 상태를 추정합니다. 측정값이 비거나 튀면 신뢰도를 낮추고 자동 제어를 멈춥니다.</div>';
   }
@@ -1003,13 +1047,46 @@ function renderApp(k){
   panel.innerHTML=h;
   if(!a.core){
     var r=document.getElementById('aRange');
-    var upd=function(){var k2=+r.value;appIntensity[k]=k2;var now=a.kw*k2/100,f=now*a.flex;
+    document.getElementById('aToggle').addEventListener('click',function(){appOn[k]=!appOn[k];manualUntil[k]=Date.now()+20000;paintApps();upd()});
+    var upd=function(){var k2=+r.value;appIntensity[k]=k2;var now=liveKw(k),f=now*a.flex;
+      var st=document.getElementById('aState');st.textContent=appOn[k]?'켜짐':'꺼짐';st.className=appOn[k]?'on':'off';document.getElementById('aToggle').textContent=appOn[k]?'끄기':'켜기';
       document.getElementById('aPct').textContent=k2+'%';
       document.getElementById('aNow').textContent=now.toFixed(2)+' kW';document.getElementById('aFlex').textContent=f.toFixed(2)+' kW';
-      document.getElementById('aNowBar').style.width=k2+'%';document.getElementById('aFlexBar').style.width=(k2*a.flex)+'%';drawStack();};
+      var pct=now/a.kw*100;document.getElementById('aNowBar').style.width=pct+'%';document.getElementById('aFlexBar').style.width=(pct*a.flex)+'%';drawStack();};
+    appUpd=upd;
     r.addEventListener('input',upd);upd();
   }else drawStack();
 }
+var appUpd=null;
+var STANDBY={tv:.005,washer:.002,cook:0,ac:.01,hp:.01,fridge:.03,light:0};
+var PON={ac:.65,hp:.45,washer:.35,cook:.3,tv:.5,fridge:.5,light:.5};
+appOrder.forEach(function(k){appOn[k]=Math.random()<PON[k];appTimer[k]=2+Math.random()*5});
+appOn.ac=true;appOn.tv=true;
+function liveKw(k){return appOn[k]?APP[k].kw*appIntensity[k]/100:(STANDBY[k]||0)}
+function paintApps(){
+  if(!roomDrawn)return;
+  appOrder.forEach(function(k){
+    if(appG[k])appG[k].classList.toggle('on',!!appOn[k]);
+    var t=kwB[k];if(t){var v=liveKw(k);t.textContent=appOn[k]?(v>=1?v.toFixed(1):v.toFixed(2))+' kW':(v>0?'대기':'꺼짐');t.parentNode.classList.toggle('off',!appOn[k])}
+  });
+  roomSvg.classList.toggle('room-off',!appOn.light);
+  if(appG.meter)appG.meter.classList.add('on');
+  if(kwB.meter){var tot=appOrder.reduce(function(s,k){return s+liveKw(k)},0);kwB.meter.textContent='합계 '+tot.toFixed(1)+' kW';kwB.meter.parentNode.classList.remove('off');kwB.meter.previousSibling.setAttribute('width',76);kwB.meter.previousSibling.setAttribute('x',+kwB.meter.getAttribute('x')-38)}
+}
+setInterval(function(){
+  var now=Date.now(),changed=false;
+  appOrder.forEach(function(k){
+    if(manualUntil[k]&&manualUntil[k]>now)return;
+    appTimer[k]-=1;
+    if(appTimer[k]<=0){
+      var night=hour>=18||hour<7,p=PON[k];
+      if(k==='light')p=night?.9:.25;
+      if(k==='fridge'){appOn[k]=!appOn[k]}else{appOn[k]=Math.random()<p}
+      appTimer[k]=(k==='fridge'?5:3+Math.random()*7);changed=true;
+    }
+  });
+  if(changed&&!room.hidden){paintApps();if(appUpd)appUpd();else drawStack()}
+},1000);
 function selectApp(k){
   selApp=k;
   roomSvg.querySelectorAll('.app.sel').forEach(function(g){g.classList.remove('sel')});
@@ -1019,6 +1096,7 @@ function selectApp(k){
 function openRoom(){
   if(!roomDrawn)drawRoom();
   room.hidden=false;document.getElementById('intro').classList.add('hide');
+  paintApps();
   selectApp(selApp||'ac');
   if(innerWidth<=1000)room.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
 }
