@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Virtual Energy City | 가전에서 전력망까지, 플레이하며 보는 EMS</title>
-<meta name="description" content="버추얼에너지의 MRC-EMS와 ADS &amp; CPS 보안를 게임처럼 둘러보는 가상 에너지 도시. 건물을 눌러 자원별 EMS와 이상탐지 데모를 확인하세요.">
+<meta name="description" content="버추얼에너지의 MRC-EMS와 ADS &amp; CPS 보안을 게임처럼 둘러보는 가상 에너지 도시. 건물을 눌러 자원별 EMS와 이상탐지 데모를 확인하세요.">
 <meta name="theme-color" content="#BFE3F5">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -45,6 +45,15 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 /* ===== GAME SCREEN ===== */
 .game{position:relative;min-height:100svh;display:flex;flex-direction:column;background:linear-gradient(180deg,var(--sky) 0%,var(--sky-2) 70%);overflow:hidden}
 .game.night{background:linear-gradient(180deg,#24305E 0%,#3B4A7A 70%)}
+.cbar{position:relative;z-index:6;display:flex;align-items:center;gap:18px;padding:10px clamp(12px,2.5vw,28px);background:rgba(29,43,83,.92);color:#fff}
+.cbrand{font-weight:800;font-size:14px;letter-spacing:.04em;white-space:nowrap}
+.clinks{display:flex;gap:4px;margin:0 auto;overflow-x:auto;scrollbar-width:none}
+.clinks::-webkit-scrollbar{display:none}
+.clinks a{padding:6px 12px;border-radius:999px;font-size:14px;color:#C9D3EE;white-space:nowrap}
+.clinks a:hover{color:#fff;background:rgba(255,255,255,.08)}
+.clinks a[aria-current=page]{background:var(--power);color:var(--navy-2);font-weight:700}
+.ccta{font-size:13px;font-weight:700;padding:6px 14px;border-radius:999px;background:#fff;color:var(--navy-2);white-space:nowrap}
+@media (max-width:700px){.cbrand,.ccta{display:none}.clinks{margin:0}}
 .hud{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px clamp(12px,2.5vw,28px);flex-wrap:wrap}
 .logo{display:flex;align-items:center;gap:10px;padding:8px 14px}
 .logo svg{width:30px;height:30px}
@@ -65,7 +74,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 
 .stage{position:relative;flex:1;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;padding:0 clamp(12px,2.5vw,28px) 16px}
 .map{position:relative;min-height:0;display:flex;align-items:center;justify-content:center}
-.map svg.city{width:100%;height:auto;max-height:calc(100svh - 190px);overflow:visible;transition:filter .8s}
+.map svg.city{width:100%;height:auto;max-height:calc(100svh - 236px);overflow:visible;transition:filter .8s}
 .intro{position:absolute;left:0;top:0;max-width:320px;z-index:3;padding:16px 18px}
 .intro h1{font-family:var(--game);font-weight:400;font-size:clamp(24px,2.4vw,30px);line-height:1.2;padding-right:20px}
 .intro p{font-size:14px;color:#D3DCF2;margin-top:6px}
@@ -75,7 +84,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .intro.hide{display:none}
 
 /* side panel */
-.panel{align-self:start;max-height:calc(100svh - 200px);overflow:auto;padding:18px;position:sticky;top:12px}
+.panel{align-self:start;max-height:calc(100svh - 250px);overflow:auto;padding:18px;position:sticky;top:12px}
 .panel .tag{display:inline-flex;gap:6px;align-items:center;font-family:var(--game);font-size:15px;color:var(--navy-2);background:var(--power);padding:2px 10px;border-radius:8px}
 .panel .tag.core{background:var(--data)}
 .panel .tag.guard{background:var(--guard)}
@@ -336,6 +345,13 @@ footer a{color:#fff;font-weight:600}
 
 <main>
 <section class="game" id="game" aria-label="버추얼 에너지 시티">
+  <nav class="cbar" aria-label="회사 메뉴">
+    <a class="cbrand" href="../v4-device-to-grid/">VIRTUAL ENERGY</a>
+    <div class="clinks">
+      <a href="../v4-device-to-grid/#company">회사 소개</a><a href="../v4-device-to-grid/#engine">기술</a><a href="../v4-device-to-grid/#bottom-up">사업 분야</a><a href="#game" aria-current="page">버추얼 시티</a><a href="../v4-device-to-grid/#contact">문의</a>
+    </div>
+    <a class="ccta" href="../v4-device-to-grid/#contact">문의하기</a>
+  </nav>
   <div class="hud">
     <a class="logo chip" href="#game" aria-label="Virtual Energy City"><svg><use href="#i-city"/></svg><span><b>버추얼 에너지 시티</b><small>Virtual Energy · MRC-EMS</small></span></a>
     <div class="stats" aria-live="off">
@@ -455,7 +471,7 @@ footer a{color:#fff;font-weight:600}
       <div>
         <h3>왜 EV 충전소부터 시작하나요?</h3>
         <p>여기서 검증한 EMS와 보안 기술을 가정, 건물, 단지로 넓혀 갑니다.</p>
-        <ol class="reasons"><li><b>빠르게 늘어나는 자원</b><span>국내 전기차 누적 등록이 2026년 4월 100만 대를 넘었고, 올해 세계 신차의 약 30%가 전기차로 전망됩니다(IEA).</span></li><li><b>가장 다루기 쉬운 유연 자원</b><span>자가용은 하루의 약 95%를 주차 상태로 보냅니다(미국 에너지부). 국내 하루 평균 주행 약 40km는 배터리 용량의 10% 남짓이라, 충전 시각과 속도를 옮길 여유가 큽니다. V2G면 움직이는 ESS가 됩니다.</span></li><li><b>분산에너지 거점</b><span>수전설비, 태양광 캐노피, ESS를 한 부지에 묶기 쉽습니다. 분산에너지법과 분산특구(제주 V2G 실증 등)로 제도도 열리고 있습니다.</span></li><li><b>바로 보이는 경제성</b><span>2022년 충전요금 특례할인이 끝나 기본요금 할인이 사라졌고, 매출 상위 충전사업자 6곳 중 5곳이 아직 순손실입니다. 급속충전 피크를 낮추는 EMS 효과가 곧바로 수익성으로 이어집니다.</span></li><li><b>표준화된 데이터</b><span>OCPP 1.6·2.0.1로 세션, 출력, 인증 데이터가 제조사와 상관없이 같은 형식으로 모입니다. 기기 단위 상태를 실시간으로 보며 자원 모델을 검증할 수 있습니다.</span></li><li><b>보안 실증의 최적지</b><span>공공장소의 네트워크 기기에 결제·인증과 원격 제어가 붙어 있습니다. 미국 아이다호 국립연구소가 350kW 급속충전기에서 OCPP 1.6 공격을 시연했을 만큼 실제 위협이 있어, ADS &amp; CPS 보안를 시험하기 좋습니다.</span></li></ol>
+        <ol class="reasons"><li><b>빠르게 늘어나는 자원</b><span>국내 전기차 누적 등록이 2026년 4월 100만 대를 넘었고, 올해 세계 신차의 약 30%가 전기차로 전망됩니다(IEA).</span></li><li><b>가장 다루기 쉬운 유연 자원</b><span>자가용은 하루의 약 95%를 주차 상태로 보냅니다(미국 에너지부). 국내 하루 평균 주행 약 40km는 배터리 용량의 10% 남짓이라, 충전 시각과 속도를 옮길 여유가 큽니다. V2G면 움직이는 ESS가 됩니다.</span></li><li><b>분산에너지 거점</b><span>수전설비, 태양광 캐노피, ESS를 한 부지에 묶기 쉽습니다. 분산에너지법과 분산특구(제주 V2G 실증 등)로 제도도 열리고 있습니다.</span></li><li><b>바로 보이는 경제성</b><span>2022년 충전요금 특례할인이 끝나 기본요금 할인이 사라졌고, 매출 상위 충전사업자 6곳 중 5곳이 아직 순손실입니다. 급속충전 피크를 낮추는 EMS 효과가 곧바로 수익성으로 이어집니다.</span></li><li><b>표준화된 데이터</b><span>OCPP 1.6·2.0.1로 세션, 출력, 인증 데이터가 제조사와 상관없이 같은 형식으로 모입니다. 기기 단위 상태를 실시간으로 보며 자원 모델을 검증할 수 있습니다.</span></li><li><b>보안 실증의 최적지</b><span>공공장소의 네트워크 기기에 결제·인증과 원격 제어가 붙어 있습니다. 미국 아이다호 국립연구소가 350kW 급속충전기에서 OCPP 1.6 공격을 시연했을 만큼 실제 위협이 있어, ADS &amp; CPS 보안을 시험하기 좋습니다.</span></li></ol>
       </div>
     </div>
     <p class="disclaim">이 도시와 숫자는 가상 시뮬레이션입니다. MRC-EMS, 융합 보안, 상위 계통 연계는 연구·개발 방향이며, SnapBIM의 시제품 수준과 현장 실증·상용 구현 수준은 구분해 제시합니다. 실제 납품 실적이나 검증된 제어 성능을 뜻하지 않습니다.</p>
@@ -465,7 +481,7 @@ footer a{color:#fff;font-weight:600}
 
 <footer>
   <div class="wrap">
-    <span>버추얼에너지 주식회사 · 기술 개념 시안 v5 (Virtual Energy City)</span>
+    <span>버추얼에너지 주식회사 · <a href="../v4-device-to-grid/">회사 홈페이지</a> · 기술 개념 시안 v5 (Virtual Energy City)</span>
     <span>기술 협력·실증 문의 <a href="mailto:hi-ems@virtualenergy.kr">hi-ems@virtualenergy.kr</a></span>
   </div>
 </footer>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Virtual Energy | 가전에서 전력망까지, 에너지 자원 운영 기술</title>
-<meta name="description" content="버추얼에너지는 개별 기기의 에너지 상태를 이해하는 MRC-EMS와, 에너지·물리·사이버 데이터를 함께 해석하는 ADS &amp; CPS 보안를 연구·개발합니다.">
+<meta name="description" content="버추얼에너지는 개별 기기의 에너지 상태를 이해하는 MRC-EMS와, 에너지·물리·사이버 데이터를 함께 해석하는 ADS &amp; CPS 보안을 연구·개발합니다.">
 <meta name="theme-color" content="#E7EBE8">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -218,6 +218,55 @@ input[type=range]{width:100%;margin-top:10px;accent-color:var(--ink)}
 @media (max-width:860px){.road{grid-template-columns:1fr}.road::before{left:9px;right:auto;top:0;bottom:0;border-top:0;border-left:3px solid var(--power)}.road li{padding:0 0 28px 44px}.road li::before{top:4px}}
 .disclaim{margin-top:48px;padding-top:18px;border-top:1px solid var(--rule);font-size:13px;color:var(--ink-3)}
 
+
+/* corporate navigation */
+.gnb ul{list-style:none;display:flex;gap:6px}
+.gnb li{position:relative}
+.gnb > ul > li > a{display:block;padding:10px 14px;border-radius:999px;font-size:15px;font-weight:600;color:var(--ink-2)}
+.gnb > ul > li > a:hover,.gnb li:focus-within > a{color:var(--ink);background:rgba(30,34,38,.06)}
+.dd{position:absolute;left:50%;top:100%;transform:translate(-50%,6px);min-width:250px;background:#fff;border:1px solid var(--rule);border-radius:14px;box-shadow:0 18px 40px rgba(30,34,38,.12);padding:8px;display:grid;gap:2px;opacity:0;visibility:hidden;transition:opacity .15s,transform .15s}
+.gnb li:hover > .dd,.gnb li:focus-within > .dd{opacity:1;visibility:visible;transform:translate(-50%,10px)}
+.dd a{display:block;padding:10px 12px;border-radius:10px}
+.dd a:hover,.dd a:focus-visible{background:var(--panel)}
+.dd b{display:block;font-size:14px;font-weight:650;color:var(--ink)}
+.dd span{display:block;font-size:12px;color:var(--ink-3)}
+.bar-r{display:flex;align-items:center;gap:10px}
+.hamb{display:none;width:42px;height:42px;border-radius:12px;border:1.5px solid var(--ink);align-items:center;justify-content:center;flex-direction:column;gap:4px}
+.hamb span{display:block;width:18px;height:2px;background:var(--ink);border-radius:2px}
+@media (max-width:980px){
+  .bar{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--panel)}
+  .hamb{display:inline-flex}
+  .bar-r .btn{display:none}
+  .gnb{position:fixed;inset:64px 0 0 0;background:var(--panel);overflow:auto;padding:12px var(--gut) 40px;display:none}
+  .gnb.open{display:block}
+  .gnb ul{flex-direction:column;gap:0}
+  .gnb > ul > li{border-bottom:1px solid var(--rule)}
+  .gnb > ul > li > a{padding:16px 0;font-size:18px;border-radius:0;background:none!important}
+  .dd{position:static;transform:none;opacity:1;visibility:visible;box-shadow:none;border:0;background:none;padding:0 0 12px;min-width:0}
+  .gnb li:hover > .dd,.gnb li:focus-within > .dd{transform:none}
+}
+/* company sections */
+.co{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:48px;margin-top:48px;align-items:start}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fact{background:#fff;border:1px solid var(--rule);border-radius:var(--r);padding:18px}
+.fact strong{display:block;font-family:var(--wide);font-variation-settings:"wdth" 112;font-size:34px;font-weight:780;line-height:1.1}
+.fact span{font-size:13px;color:var(--ink-2)}
+.co dl{display:grid;grid-template-columns:110px 1fr;border-top:2px solid var(--ink)}
+.co dt,.co dd{padding:13px 0;border-bottom:1px solid var(--rule);font-size:15px}
+.co dt{color:var(--ink-3)}
+.tl{list-style:none;margin-top:48px;border-left:3px solid var(--power);padding-left:0}
+.tl li{display:grid;grid-template-columns:140px 1fr;gap:20px;padding:14px 0 14px 24px;position:relative;border-bottom:1px solid var(--rule)}
+.tl li::before{content:"";position:absolute;left:-9px;top:20px;width:15px;height:15px;border-radius:50%;background:var(--sheet);border:3px solid var(--power)}
+.tl .y{font-family:var(--wide);font-variation-settings:"wdth" 110;font-weight:700;font-size:16px;color:var(--power)}
+.tl p{font-size:15px}
+.tl p small{display:block;color:var(--ink-3);font-size:13px}
+.ipl{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:28px}
+.ipl div{background:#fff;border:1px solid var(--rule);border-radius:10px;padding:12px 14px;font-size:14px}
+.ipl em{display:block;font-style:normal;font-size:12px;color:var(--ink-3);margin-top:2px}
+.ipl b{font-size:11px;font-weight:700;color:var(--control);margin-right:6px}
+.contact-box{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:40px}
+.contact-box .card a.btn{margin-top:18px}
+@media (max-width:860px){.co,.contact-box{grid-template-columns:1fr}.tl li{grid-template-columns:1fr;gap:4px}.ipl{grid-template-columns:1fr}}
 footer{background:var(--ink);color:#B9C0C3;padding:56px 0 40px;font-size:14px}
 .ft{display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:end}
 .ft .brand{color:#fff;margin-bottom:12px}
@@ -256,14 +305,23 @@ footer{background:var(--ink);color:#B9C0C3;padding:56px 0 40px;font-size:14px}
 <header class="bar">
   <div class="wrap">
     <a class="brand" href="#top" aria-label="Virtual Energy 처음으로"><svg><use href="#i-mark"/></svg>VIRTUAL ENERGY</a>
-    <nav class="menu" aria-label="주요 메뉴">
-      <a href="#bottom-up">출발점</a>
-      <a href="#engine">MRC-EMS</a>
-      <a href="#secure">ADS &amp; CPS 보안</a>
-      <a href="#products">기술 구성</a>
-      <a href="#roadmap">개발 단계</a>
+    <nav class="gnb" id="gnb" aria-label="주요 메뉴">
+      <ul>
+        <li><a href="#company">회사 소개</a>
+          <div class="dd"><a href="#company"><b>비전</b><span>가전에서 전력망까지</span></a><a href="#history"><b>연혁 · 실적</b><span>R&amp;D, 특허, 소프트웨어</span></a><a href="#contact"><b>오시는 길</b><span>본사 · 연락처</span></a></div></li>
+        <li><a href="#engine">기술</a>
+          <div class="dd"><a href="#engine"><b>MRC-EMS</b><span>자원별 EMS 공통 엔진</span></a><a href="#secure"><b>ADS &amp; CPS 보안</b><span>이상탐지 · 사이버물리 보안</span></a><a href="#products"><b>입지분석 · 사업성평가</b><span>입지 · 용량 · 투자 회수</span></a></div></li>
+        <li><a href="#bottom-up">사업 분야</a>
+          <div class="dd"><a href="#bottom-up"><b>레벨별 EMS</b><span>기기 · 가정 · 건물 · 단지 · 계통</span></a><a href="#why"><b>EV 충전소</b><span>첫 실증 현장과 그 이유</span></a><a href="#roadmap"><b>개발 단계</b><span>현장에서 계통까지</span></a></div></li>
+        <li><a href="../v5-energy-city/">버추얼 시티</a>
+          <div class="dd"><a href="../v5-energy-city/"><b>도시 둘러보기</b><span>게임처럼 보는 EMS</span></a><a href="../v5-energy-city/?t=20"><b>밤 장면</b><span>저녁 피크와 DR</span></a></div></li>
+        <li><a href="#contact">문의</a></li>
+      </ul>
     </nav>
-    <a class="btn solid" href="#engine">데모 해 보기</a>
+    <div class="bar-r">
+      <a class="btn solid" href="#contact">문의하기</a>
+      <button class="hamb" id="hamb" aria-label="메뉴 열기" aria-expanded="false" aria-controls="gnb"><span></span><span></span><span></span></button>
+    </div>
   </div>
 </header>
 
@@ -328,7 +386,7 @@ footer{background:var(--ink);color:#B9C0C3;padding:56px 0 40px;font-size:14px}
       </svg>
 
       <!-- mobile: vertical -->
-      <svg class="v" viewBox="0 0 340 560" role="img" aria-label="가전, 가정, 전기차, 충전소, 건물이 공통 모선에 연결되고 MRC-EMS가 제어하며, ADS &amp; CPS 보안를 거쳐 전력망과 VPP로 이어집니다.">
+      <svg class="v" viewBox="0 0 340 560" role="img" aria-label="가전, 가정, 전기차, 충전소, 건물이 공통 모선에 연결되고 MRC-EMS가 제어하며, ADS &amp; CPS 보안을 거쳐 전력망과 VPP로 이어집니다.">
         <rect x="150" y="16" width="176" height="52" rx="8" fill="#1E2226"/>
         <use href="#i-core" x="162" y="26" width="30" height="30" style="color:#fff"/>
         <text x="200" y="40" fill="#fff" font-size="15" font-weight="700">MRC-EMS</text>
@@ -370,7 +428,7 @@ footer{background:var(--ink);color:#B9C0C3;padding:56px 0 40px;font-size:14px}
       <div class="step"><svg class="ico"><use href="#i-grid"/></svg><span class="lvl">Level 5</span><h3>계통 · 시장</h3><p>현장과 단지에서 검증한 유연성을 배전망과 전력시장에 연계</p><span class="xems">VPP · DR · DSO 연계</span><div class="riser"></div></div>
     </div>
     <div class="stair-base"></div>
-    <div class="kinds-row"><span class="kl">자원 종류는 단계마다 태그로 붙습니다</span><span class="kt load">부하</span><span class="kt gen">발전</span><span class="kt store">저장</span><span class="kt mobile">이동형 · 전기차</span><span class="kl">ADS &amp; CPS 보안는 모든 단계에 적용됩니다</span></div>
+    <div class="kinds-row"><span class="kl">자원 종류는 단계마다 태그로 붙습니다</span><span class="kt load">부하</span><span class="kt gen">발전</span><span class="kt store">저장</span><span class="kt mobile">이동형 · 전기차</span><span class="kl">ADS &amp; CPS 보안은 모든 단계에 적용됩니다</span></div>
   </div>
 </section>
 
@@ -494,11 +552,11 @@ footer{background:var(--ink);color:#B9C0C3;padding:56px 0 40px;font-size:14px}
       <article><svg class="ico"><use href="#i-twin"/></svg><h3>입지분석 · 사업성평가</h3><p>태양광·ESS·EV 충전소를 어디에, 얼마나 놓을지 분석하고 편익과 투자 회수기간으로 사업성을 평가합니다. 공간·설비 모델링(SnapBIM 등)과 연계해 설계 정보를 운영 모델로 이어 줍니다.</p><span class="role">사업 개발 지원</span></article>
     </div>
 
-    <div class="why">
+    <div class="why" id="why">
       <div>
         <h3>왜 EV 충전소부터 시작하나요?</h3>
         <p>여기서 검증한 EMS와 보안 기술을 가정, 건물, 단지로 넓혀 갑니다.</p>
-        <ol class="reasons"><li><b>빠르게 늘어나는 자원</b><span>국내 전기차 누적 등록이 2026년 4월 100만 대를 넘었고, 올해 세계 신차의 약 30%가 전기차로 전망됩니다(IEA).</span></li><li><b>가장 다루기 쉬운 유연 자원</b><span>자가용은 하루의 약 95%를 주차 상태로 보냅니다(미국 에너지부). 국내 하루 평균 주행 약 40km는 배터리 용량의 10% 남짓이라, 충전 시각과 속도를 옮길 여유가 큽니다. V2G면 움직이는 ESS가 됩니다.</span></li><li><b>분산에너지 거점</b><span>수전설비, 태양광 캐노피, ESS를 한 부지에 묶기 쉽습니다. 분산에너지법과 분산특구(제주 V2G 실증 등)로 제도도 열리고 있습니다.</span></li><li><b>바로 보이는 경제성</b><span>2022년 충전요금 특례할인이 끝나 기본요금 할인이 사라졌고, 매출 상위 충전사업자 6곳 중 5곳이 아직 순손실입니다. 급속충전 피크를 낮추는 EMS 효과가 곧바로 수익성으로 이어집니다.</span></li><li><b>표준화된 데이터</b><span>OCPP 1.6·2.0.1로 세션, 출력, 인증 데이터가 제조사와 상관없이 같은 형식으로 모입니다. 기기 단위 상태를 실시간으로 보며 자원 모델을 검증할 수 있습니다.</span></li><li><b>보안 실증의 최적지</b><span>공공장소의 네트워크 기기에 결제·인증과 원격 제어가 붙어 있습니다. 미국 아이다호 국립연구소가 350kW 급속충전기에서 OCPP 1.6 공격을 시연했을 만큼 실제 위협이 있어, ADS &amp; CPS 보안를 시험하기 좋습니다.</span></li></ol>
+        <ol class="reasons"><li><b>빠르게 늘어나는 자원</b><span>국내 전기차 누적 등록이 2026년 4월 100만 대를 넘었고, 올해 세계 신차의 약 30%가 전기차로 전망됩니다(IEA).</span></li><li><b>가장 다루기 쉬운 유연 자원</b><span>자가용은 하루의 약 95%를 주차 상태로 보냅니다(미국 에너지부). 국내 하루 평균 주행 약 40km는 배터리 용량의 10% 남짓이라, 충전 시각과 속도를 옮길 여유가 큽니다. V2G면 움직이는 ESS가 됩니다.</span></li><li><b>분산에너지 거점</b><span>수전설비, 태양광 캐노피, ESS를 한 부지에 묶기 쉽습니다. 분산에너지법과 분산특구(제주 V2G 실증 등)로 제도도 열리고 있습니다.</span></li><li><b>바로 보이는 경제성</b><span>2022년 충전요금 특례할인이 끝나 기본요금 할인이 사라졌고, 매출 상위 충전사업자 6곳 중 5곳이 아직 순손실입니다. 급속충전 피크를 낮추는 EMS 효과가 곧바로 수익성으로 이어집니다.</span></li><li><b>표준화된 데이터</b><span>OCPP 1.6·2.0.1로 세션, 출력, 인증 데이터가 제조사와 상관없이 같은 형식으로 모입니다. 기기 단위 상태를 실시간으로 보며 자원 모델을 검증할 수 있습니다.</span></li><li><b>보안 실증의 최적지</b><span>공공장소의 네트워크 기기에 결제·인증과 원격 제어가 붙어 있습니다. 미국 아이다호 국립연구소가 350kW 급속충전기에서 OCPP 1.6 공격을 시연했을 만큼 실제 위협이 있어, ADS &amp; CPS 보안을 시험하기 좋습니다.</span></li></ol>
       </div>
       <svg viewBox="0 0 460 220" role="img" aria-label="충전소 한 곳에 차량, 충전기, 전력 계측, 제어 명령, 사용자 인증이 모이는 그림">
         <rect x="170" y="70" width="120" height="80" rx="10" fill="#1E2226"/>
@@ -530,13 +588,69 @@ footer{background:var(--ink);color:#B9C0C3;padding:56px 0 40px;font-size:14px}
     <p class="disclaim">MRC-EMS, 융합 보안, 상위 계통 연계는 연구·개발 방향입니다. SnapBIM의 시제품 수준과 현장 실증·상용 구현 수준은 구분해 제시합니다. 이 페이지의 수치와 시나리오는 예시이며, 실제 납품 실적이나 검증된 제어 성능을 뜻하지 않습니다.</p>
   </div>
 </section>
+
+<section id="company" aria-labelledby="co-title">
+  <div class="wrap">
+    <p class="sec-label">회사 소개</p>
+    <h2 id="co-title">에너지 자원을 이해하고, 지키고,<br class="d">운영하는 기술 회사입니다</h2>
+    <div class="co">
+      <div>
+        <p class="lead" style="margin-top:0">버추얼에너지는 기기 하나의 에너지 상태를 읽는 기술에서 출발해, 가정·건물·충전소·단지를 거쳐 계통과 시장까지 이어지는 EMS를 만듭니다. 전력시장, 스마트그리드·AMI, 전력 사이버보안 연구를 바탕으로 예측·최적화·이상탐지를 하나의 엔진으로 묶습니다.</p>
+        <div class="facts" style="margin-top:28px">
+          <div class="fact"><strong>2018</strong><span>설립</span></div>
+          <div class="fact"><strong>7+</strong><span>주요 R&amp;D · 연구용역</span></div>
+          <div class="fact"><strong>4</strong><span>등록 특허</span></div>
+          <div class="fact"><strong>4</strong><span>소프트웨어 저작권</span></div>
+        </div>
+      </div>
+      <dl>
+        <dt>회사명</dt><dd>버추얼에너지 주식회사 · Virtual Energy Inc.</dd>
+        <dt>설립</dt><dd>2018년 3월</dd>
+        <dt>사업 분야</dt><dd>소프트웨어 개발·공급, 연구개발, 컨설팅</dd>
+        <dt>핵심 기술</dt><dd>MRC-EMS, ADS &amp; CPS 보안, 입지분석 · 사업성평가</dd>
+        <dt>본사</dt><dd>경기도 화성시 동탄구 동탄감배산로 143, 202동 1206호</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="sheet" id="history" aria-labelledby="hi-title">
+  <div class="wrap">
+    <p class="sec-label">연혁 · 실적</p>
+    <h2 id="hi-title">연구로 쌓고,<br class="d">지식재산으로 지킵니다</h2>
+    <ol class="tl">
+      <li><span class="y">2018</span><p>회사 설립 · 스마트미터링 표준 개발, FACTS 경제성 평가, 마이크로그리드 설계 툴<small>스마트그리드사업단 · 한국전기연구원</small></p></li>
+      <li><span class="y">2018–2021</span><p>TOU 요금제에 따른 주택용 소비자 전기사용 패턴 분석<small>에너지기술평가원 · 참여</small></p></li>
+      <li><span class="y">2019–2020</span><p>CPS 기반 신재생에너지 설비 이상탐지시스템 개발 · 전기차 보급실적·충전패턴 분석 및 전망 · 커뮤니티 에너지 비즈니스 모델<small>한국남부발전 · 한국전력거래소 · 한국전기연구원</small></p></li>
+      <li><span class="y">2020–2024</span><p>재생에너지·분산전원(ESS/EV)·BTM 모니터링과 AI 기반 마이크로그리드 예측·예보 기술개발 · 에너지거래 플랫폼 융합인력양성<small>정보통신기획평가원 · 에너지기술평가원 · 참여</small></p></li>
+      <li><span class="y">2021–2024</span><p>ADS 소프트웨어(IP 스캔 · CPS 기반), 전력자산진단·이상탐지시스템, EV 충전 대기시간 산정 프로그램 저작권 등록</p></li>
+    </ol>
+    <div class="ipl">
+      <div><b>특허</b>AMI 기반 에너지 네트워크의 이상 탐지 시스템<em>10-2572994</em></div>
+      <div><b>특허</b>신재생 에너지 운영 시스템의 이상 탐지 시스템 및 방법<em>10-2629390</em></div>
+      <div><b>특허</b>난방·냉방도일 시계열 분석 기반 AMI 고객기준부하 산정 방법<em>10-2591223</em></div>
+      <div><b>특허</b>부하패턴 유사도·시간 근접성 기반 스마트미터 결측치 대체 알고리즘<em>10-2429525</em></div>
+    </div>
+  </div>
+</section>
+
+<section id="contact" aria-labelledby="ct-title">
+  <div class="wrap">
+    <p class="sec-label">문의 · 오시는 길</p>
+    <h2 id="ct-title">기술 협력과 실증을<br class="d">함께 시작해요</h2>
+    <div class="contact-box">
+      <div class="card"><h3>문의하기</h3><p>EMS 도입, EV 충전소 실증, R&amp;D 협력, 투자 문의를 받습니다. 보유 설비와 관심 분야를 적어 보내 주세요.</p><a class="btn solid" href="mailto:hi-ems@virtualenergy.kr?subject=%5B%EB%AC%B8%EC%9D%98%5D%20">hi-ems@virtualenergy.kr</a></div>
+      <div class="card"><h3>오시는 길</h3><p>경기도 화성시 동탄구 동탄감배산로 143, 202동 1206호</p><a class="btn ghost" href="https://map.naver.com/p/search/%EB%8F%99%ED%83%84%EA%B0%90%EB%B0%B0%EC%82%B0%EB%A1%9C%20143" target="_blank" rel="noopener">지도에서 보기</a></div>
+    </div>
+  </div>
+</section>
 </main>
 
 <footer>
   <div class="wrap ft">
     <div>
       <span class="brand"><svg><use href="#i-mark"/></svg>VIRTUAL ENERGY</span>
-      <p>가전에서 전력망까지, 에너지 자원을 이해하고 지키며 운영하는 기술을 만듭니다. MRC-EMS와 ADS &amp; CPS 보안를 연구·개발합니다.</p>
+      <p>가전에서 전력망까지, 에너지 자원을 이해하고 지키며 운영하는 기술을 만듭니다. MRC-EMS와 ADS &amp; CPS 보안을 연구·개발합니다.</p>
     </div>
     <div class="contact">
       <p>기술 협력과 실증 문의</p>
@@ -548,6 +662,9 @@ footer{background:var(--ink);color:#B9C0C3;padding:56px 0 40px;font-size:14px}
 
 <script>
 (function(){
+  var hb=document.getElementById('hamb'),gn=document.getElementById('gnb');
+  hb.addEventListener('click',function(){var o=gn.classList.toggle('open');hb.setAttribute('aria-expanded',o)});
+  gn.addEventListener('click',function(e){if(e.target.closest('a')){gn.classList.remove('open');hb.setAttribute('aria-expanded',false)}});
   var q=function(id){return document.getElementById(id)};
   var profiles={
     home:{base:4,flex:.25,note:'가정의 가전·냉난방·분산자원을 반영한 예시 부하 모델'},
