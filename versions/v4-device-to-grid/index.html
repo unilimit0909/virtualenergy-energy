@@ -187,8 +187,10 @@ input[type=range]{width:100%;margin-top:10px;accent-color:var(--ink)}
 .prod{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:56px}
 @media (max-width:900px){.prod{grid-template-columns:1fr}}
 .prod article{border-top:3px solid var(--ink);padding-top:22px}
-.prod article:nth-child(2){border-color:var(--protect)}
-.prod article:nth-child(3){border-color:var(--control)}
+.prod article:nth-child(1){border-color:var(--control)}
+.prod article:nth-child(2){border-color:var(--ink)}
+.prod article:nth-child(3){border-color:var(--protect)}
+.prod .stp{display:block;font-size:13px;font-weight:700;color:var(--ink-3);margin-bottom:14px}
 .prod .ico{width:48px;height:48px;margin-bottom:16px}
 .prod h3{font-family:var(--wide);font-variation-settings:"wdth" 112;font-size:24px;font-weight:780;letter-spacing:-.01em}
 .prod p{font-size:15px;color:var(--ink-2);margin-top:10px}
@@ -336,8 +338,8 @@ footer{background:var(--ink);color:#B9C0C3;padding:56px 0 40px;font-size:14px}
       <ul>
         <li><a href="#company">회사 소개</a>
           <div class="dd"><a href="#company"><b>비전</b><span>가전에서 전력망까지</span></a><a href="#history"><b>연혁 · 실적</b><span>수행 과제 15건 · 특허 9건</span></a><a href="#contact"><b>오시는 길</b><span>본사 · 연락처</span></a></div></li>
-        <li><a href="#engine">기술</a>
-          <div class="dd"><a href="#engine"><b>MRC-EMS</b><span>자원별 EMS 공통 엔진</span></a><a href="#secure"><b>ADS &amp; CPS 보안</b><span>이상탐지 · 사이버물리 보안</span></a><a href="#products"><b>입지분석 · 사업성평가</b><span>입지 · 용량 · 투자 회수</span></a></div></li>
+        <li><a href="#products">기술</a>
+          <div class="dd"><a href="#site"><b>입지분석 · 사업성평가</b><span>입지 · 용량 · 투자 회수</span></a><a href="#engine"><b>xEMS 설계 · 운영</b><span>MRC-EMS 엔진 기반</span></a><a href="#secure"><b>ADS &amp; CPS 보안</b><span>이상탐지 · 사이버물리 보안</span></a></div></li>
         <li><a href="#bottom-up">사업 분야</a>
           <div class="dd"><a href="#bottom-up"><b>레벨별 EMS</b><span>기기 · 가정 · 건물 · 단지 · 계통</span></a><a href="#why"><b>EV 충전소</b><span>첫 실증 현장과 그 이유</span></a><a href="#roadmap"><b>개발 단계</b><span>현장에서 계통까지</span></a></div></li>
         <li><a href="../v5-energy-city/">버추얼 시티</a>
@@ -459,10 +461,44 @@ footer{background:var(--ink);color:#B9C0C3;padding:56px 0 40px;font-size:14px}
   </div>
 </section>
 
-<!-- ENGINE -->
-<section id="engine" aria-labelledby="en-title">
+<!-- PRODUCTS -->
+<section id="products" aria-labelledby="pr-title">
   <div class="wrap">
-    <p class="sec-label">MRC-EMS</p>
+    <p class="sec-label">기술 구성</p>
+    <h2 id="pr-title">입지를 고르고, 설계·운영하고, <br class="d">지킵니다</h2>
+    <p class="lead measure">현장 하나가 만들어지는 순서대로 기술을 엮었습니다. 어디에 얼마나 놓을지 정하고, 그 현장에 맞는 EMS를 설계·운영하고, 데이터와 설비를 이상과 공격으로부터 지킵니다.</p>
+    <div class="prod">
+      <article id="site"><span class="stp">1 · 계획</span><svg class="ico"><use href="#i-twin"/></svg><h3>입지분석 · 사업성평가</h3><p>태양광·ESS·EV 충전소를 어디에, 얼마나 놓을지 분석하고 편익과 투자 회수기간으로 사업성을 평가합니다. 공간·설비 모델링(SnapBIM 등)과 연계해 설계 정보를 운영 모델로 이어 줍니다.</p><span class="role">사업 개발 · 설계 전 단계</span></article>
+      <article id="xems"><span class="stp">2 · 구축 · 운영</span><svg class="ico"><use href="#i-core"/></svg><h3>xEMS 설계 · 운영</h3><p>MRC-EMS 엔진으로 가정·건물·충전소·단지에 맞는 xEMS를 설계하고 운영합니다. 자원 모델링, 상황 인지, 예측, 물리 검증, 최적 제어를 하나의 흐름으로 다룹니다.</p><span class="role">핵심 연구·개발 기술</span></article>
+      <article id="ads"><span class="stp">3 · 보호</span><svg class="ico"><use href="#i-shield"/></svg><h3>ADS &amp; CPS 보안</h3><p>설비·계량 데이터의 이상탐지(ADS)와, 에너지·물리·사이버 데이터를 대조하는 CPS 보안. 신뢰도 평가와 보안을 고려한 운영 전략까지 다룹니다.</p><span class="role">융합 차별화 기술</span></article>
+    </div>
+
+    <div class="why" id="why">
+      <div>
+        <h3>왜 EV 충전소부터 시작하나요?</h3>
+        <p>여기서 검증한 EMS와 보안 기술을 가정, 건물, 단지로 넓혀 갑니다.</p>
+        <ol class="reasons"><li><b>빠르게 늘어나는 자원</b><span>국내 전기차 누적 등록이 2026년 4월 100만 대를 넘었고, 올해 세계 신차의 약 30%가 전기차로 전망됩니다(IEA).</span></li><li><b>가장 다루기 쉬운 유연 자원</b><span>자가용은 하루의 약 95%를 주차 상태로 보냅니다(미국 에너지부). 국내 하루 평균 주행 약 40km는 배터리 용량의 10% 남짓이라, 충전 시각과 속도를 옮길 여유가 큽니다. V2G면 움직이는 ESS가 됩니다.</span></li><li><b>분산에너지 거점</b><span>수전설비, 태양광 캐노피, ESS를 한 부지에 묶기 쉽습니다. 분산에너지법과 분산특구(제주 V2G 실증 등)로 제도도 열리고 있습니다.</span></li><li><b>바로 보이는 경제성</b><span>2022년 충전요금 특례할인이 끝나 기본요금 할인이 사라졌고, 매출 상위 충전사업자 6곳 중 5곳이 아직 순손실입니다. 급속충전 피크를 낮추는 EMS 효과가 곧바로 수익성으로 이어집니다.</span></li><li><b>표준화된 데이터</b><span>OCPP 1.6·2.0.1로 세션, 출력, 인증 데이터가 제조사와 상관없이 같은 형식으로 모입니다. 기기 단위 상태를 실시간으로 보며 자원 모델을 검증할 수 있습니다.</span></li><li><b>보안 실증의 최적지</b><span>공공장소의 네트워크 기기에 결제·인증과 원격 제어가 붙어 있습니다. 미국 아이다호 국립연구소가 350kW 급속충전기에서 OCPP 1.6 공격을 시연했을 만큼 실제 위협이 있어, ADS &amp; CPS 보안을 시험하기 좋습니다.</span></li></ol>
+      </div>
+      <svg viewBox="0 0 460 220" role="img" aria-label="충전소 한 곳에 차량, 충전기, 전력 계측, 제어 명령, 사용자 인증이 모이는 그림">
+        <rect x="170" y="70" width="120" height="80" rx="10" fill="#1E2226"/>
+        <use href="#i-charger" x="188" y="86" width="32" height="32" style="color:#fff"/>
+        <text x="228" y="100" fill="#fff" font-size="14" font-weight="700">충전소</text>
+        <text x="228" y="118" fill="#B9C0C3" font-size="11">첫 실증 현장</text>
+        <g font-size="13" font-weight="600" fill="#1E2226">
+          <path d="M100 40 170 86" stroke="#8A4B2A" stroke-width="2.4"/><use href="#i-ev" x="62" y="20" width="32" height="32" style="color:#1E2226"/><text x="56" y="70">차량</text>
+          <path d="M100 180 170 134" stroke="#8A4B2A" stroke-width="2.4"/><circle cx="82" cy="186" r="14" fill="none" stroke="#1E2226" stroke-width="1.6"/><path d="M76 190l6-8 6 8" fill="none" stroke="#1E2226" stroke-width="1.6"/><text x="44" y="216">전력 계측</text>
+          <path d="M360 40 290 86" stroke="#1F56C4" stroke-width="1.8" stroke-dasharray="6 6"/><rect x="364" y="22" width="28" height="22" rx="3" fill="none" stroke="#1E2226" stroke-width="1.6"/><path d="M370 30h16M370 36h10" stroke="#1E2226" stroke-width="1.6"/><text x="356" y="66">제어 명령</text>
+          <path d="M360 180 290 134" stroke="#B9C21B" stroke-width="2.4"/><use href="#i-shield" x="362" y="168" width="30" height="30" style="color:#1E2226"/><text x="350" y="216">사용자 인증</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ENGINE -->
+<section class="sheet" id="engine" aria-labelledby="en-title">
+  <div class="wrap">
+    <p class="sec-label">xEMS 설계 · 운영 · MRC-EMS</p>
     <h2 id="en-title">대상은 달라도, <br class="d">EMS의 핵심 엔진은 하나입니다</h2>
     <p class="lead measure">다차원 자원 특성(D1~D10), 상황·관계 모델, 데이터 출처와 불확실성, 물리 제약 검증을 하나의 공통 엔진으로 설계합니다. 아래 데모는 자원마다 관리 변수가 어떻게 달라지는지 보여 주는 가상 계산입니다.</p>
 
@@ -567,39 +603,7 @@ footer{background:var(--ink);color:#B9C0C3;padding:56px 0 40px;font-size:14px}
   </div>
 </section>
 
-<!-- PRODUCTS -->
-<section class="sheet" id="products" aria-labelledby="pr-title">
-  <div class="wrap">
-    <p class="sec-label">기술 구성</p>
-    <h2 id="pr-title">기술이 먼저이고, <br class="d">서비스는 현장에 따라 넓어집니다</h2>
-    <p class="lead measure">EV 충전소는 첫 번째 실증 공간일 뿐입니다. EMS 기술의 범위를 EV 충전이나 VPP 사업에 가두지 않습니다.</p>
-    <div class="prod">
-      <article><svg class="ico"><use href="#i-core"/></svg><h3>MRC-EMS Core</h3><p>자원 모델링, 상황 인지, 예측, 물리 검증, 최적 제어. 가정·가전·전기차·건물에 공통으로 쓰는 지능형 EMS 엔진입니다.</p><span class="role">핵심 연구·개발 기술</span></article>
-      <article><svg class="ico"><use href="#i-shield"/></svg><h3>ADS &amp; CPS 보안</h3><p>설비·계량 데이터의 이상탐지(ADS)와, 에너지·물리·사이버 데이터를 대조하는 CPS 보안. 신뢰도 평가와 보안을 고려한 운영 전략까지 다룹니다.</p><span class="role">융합 차별화 기술</span></article>
-      <article><svg class="ico"><use href="#i-twin"/></svg><h3>입지분석 · 사업성평가</h3><p>태양광·ESS·EV 충전소를 어디에, 얼마나 놓을지 분석하고 편익과 투자 회수기간으로 사업성을 평가합니다. 공간·설비 모델링(SnapBIM 등)과 연계해 설계 정보를 운영 모델로 이어 줍니다.</p><span class="role">사업 개발 지원</span></article>
-    </div>
 
-    <div class="why" id="why">
-      <div>
-        <h3>왜 EV 충전소부터 시작하나요?</h3>
-        <p>여기서 검증한 EMS와 보안 기술을 가정, 건물, 단지로 넓혀 갑니다.</p>
-        <ol class="reasons"><li><b>빠르게 늘어나는 자원</b><span>국내 전기차 누적 등록이 2026년 4월 100만 대를 넘었고, 올해 세계 신차의 약 30%가 전기차로 전망됩니다(IEA).</span></li><li><b>가장 다루기 쉬운 유연 자원</b><span>자가용은 하루의 약 95%를 주차 상태로 보냅니다(미국 에너지부). 국내 하루 평균 주행 약 40km는 배터리 용량의 10% 남짓이라, 충전 시각과 속도를 옮길 여유가 큽니다. V2G면 움직이는 ESS가 됩니다.</span></li><li><b>분산에너지 거점</b><span>수전설비, 태양광 캐노피, ESS를 한 부지에 묶기 쉽습니다. 분산에너지법과 분산특구(제주 V2G 실증 등)로 제도도 열리고 있습니다.</span></li><li><b>바로 보이는 경제성</b><span>2022년 충전요금 특례할인이 끝나 기본요금 할인이 사라졌고, 매출 상위 충전사업자 6곳 중 5곳이 아직 순손실입니다. 급속충전 피크를 낮추는 EMS 효과가 곧바로 수익성으로 이어집니다.</span></li><li><b>표준화된 데이터</b><span>OCPP 1.6·2.0.1로 세션, 출력, 인증 데이터가 제조사와 상관없이 같은 형식으로 모입니다. 기기 단위 상태를 실시간으로 보며 자원 모델을 검증할 수 있습니다.</span></li><li><b>보안 실증의 최적지</b><span>공공장소의 네트워크 기기에 결제·인증과 원격 제어가 붙어 있습니다. 미국 아이다호 국립연구소가 350kW 급속충전기에서 OCPP 1.6 공격을 시연했을 만큼 실제 위협이 있어, ADS &amp; CPS 보안을 시험하기 좋습니다.</span></li></ol>
-      </div>
-      <svg viewBox="0 0 460 220" role="img" aria-label="충전소 한 곳에 차량, 충전기, 전력 계측, 제어 명령, 사용자 인증이 모이는 그림">
-        <rect x="170" y="70" width="120" height="80" rx="10" fill="#1E2226"/>
-        <use href="#i-charger" x="188" y="86" width="32" height="32" style="color:#fff"/>
-        <text x="228" y="100" fill="#fff" font-size="14" font-weight="700">충전소</text>
-        <text x="228" y="118" fill="#B9C0C3" font-size="11">첫 실증 현장</text>
-        <g font-size="13" font-weight="600" fill="#1E2226">
-          <path d="M100 40 170 86" stroke="#8A4B2A" stroke-width="2.4"/><use href="#i-ev" x="62" y="20" width="32" height="32" style="color:#1E2226"/><text x="56" y="70">차량</text>
-          <path d="M100 180 170 134" stroke="#8A4B2A" stroke-width="2.4"/><circle cx="82" cy="186" r="14" fill="none" stroke="#1E2226" stroke-width="1.6"/><path d="M76 190l6-8 6 8" fill="none" stroke="#1E2226" stroke-width="1.6"/><text x="44" y="216">전력 계측</text>
-          <path d="M360 40 290 86" stroke="#1F56C4" stroke-width="1.8" stroke-dasharray="6 6"/><rect x="364" y="22" width="28" height="22" rx="3" fill="none" stroke="#1E2226" stroke-width="1.6"/><path d="M370 30h16M370 36h10" stroke="#1E2226" stroke-width="1.6"/><text x="356" y="66">제어 명령</text>
-          <path d="M360 180 290 134" stroke="#B9C21B" stroke-width="2.4"/><use href="#i-shield" x="362" y="168" width="30" height="30" style="color:#1E2226"/><text x="350" y="216">사용자 인증</text>
-        </g>
-      </svg>
-    </div>
-  </div>
-</section>
 
 <!-- ROADMAP -->
 <section id="roadmap" aria-labelledby="rm-title">
@@ -634,7 +638,7 @@ footer{background:var(--ink);color:#B9C0C3;padding:56px 0 40px;font-size:14px}
         <dt>회사명</dt><dd>버추얼에너지 주식회사 · Virtual Energy Inc.</dd>
         <dt>설립</dt><dd>2018년 3월</dd>
         <dt>사업 분야</dt><dd>소프트웨어 개발·공급, 연구개발, 컨설팅</dd>
-        <dt>핵심 기술</dt><dd>MRC-EMS, ADS &amp; CPS 보안, 입지분석 · 사업성평가</dd>
+        <dt>핵심 기술</dt><dd>입지분석 · 사업성평가, xEMS 설계 · 운영(MRC-EMS), ADS &amp; CPS 보안</dd>
         <dt>본사</dt><dd>경기도 화성시 동탄구 동탄감배산로 143, 202동 1206호</dd>
       </dl>
     </div>
