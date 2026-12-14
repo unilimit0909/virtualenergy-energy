@@ -244,6 +244,30 @@ ol.steps small{display:block;color:#9FB0DA;font-size:12px}
 @media (max-width:900px){.cards{grid-template-columns:1fr}}
 .quest{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:40px}
 .quest li{background:#fff;border:3px solid var(--navy-2);border-radius:16px;padding:16px 16px 18px;box-shadow:0 5px 0 var(--navy-2);position:relative}
+
+/* level map */
+.lvmap{margin-top:36px}
+.lvscale{display:flex;align-items:center;gap:12px;font-family:var(--game);font-size:16px;color:var(--ink-2);margin-bottom:12px}
+.lvscale i{flex:1;height:6px;border-radius:3px;background:linear-gradient(90deg,#FFD86B,#7FB5FF 50%,#1D2B53);position:relative}
+.lvscale i::after{content:"";position:absolute;right:-2px;top:50%;transform:translateY(-50%);border:8px solid transparent;border-left:12px solid #1D2B53;border-right:0}
+.lvrow{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:auto auto auto auto;gap:14px}
+.lvc{display:grid;grid-row:span 4;grid-template-rows:subgrid;row-gap:0;background:#fff;border:3px solid var(--navy-2);border-radius:16px;box-shadow:0 5px 0 var(--navy-2);overflow:hidden}
+.lvh{padding:14px 16px 12px;border-bottom:3px solid var(--navy-2)}
+.lvh span{font-family:var(--game);font-size:15px;opacity:.85}
+.lvh h3{font-family:var(--game);font-weight:400;font-size:21px;line-height:1.2;margin-top:2px;word-break:keep-all}
+.lvx{padding:12px 16px 4px;font-size:14px;color:var(--ink-2);line-height:1.6}
+.lvs,.lvk{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 16px;align-content:start}
+.lvk{padding-bottom:16px;border-top:1px dashed #D7DCE6}
+.lvs b{font-family:var(--game);font-weight:400;font-size:15px;white-space:nowrap;padding:2px 9px;border-radius:7px;background:#E6EEFB;color:#1F56C4}
+.lvk i{font-style:normal;font-family:var(--game);font-size:14px;padding:1px 8px;border-radius:7px;color:var(--navy-2)}
+.lvmap .lbl{width:100%;font-size:11px;color:#8A93A8;letter-spacing:.02em}
+.lvband{display:flex;gap:14px;align-items:center;margin-top:12px;padding:12px 18px;border-radius:14px;border:3px solid var(--navy-2);box-shadow:0 4px 0 var(--navy-2)}
+.lvband b{font-family:var(--game);font-weight:400;font-size:19px;white-space:nowrap}
+.lvband span{font-size:14px}
+.lvband.core{background:var(--data);color:var(--navy-2)}
+.lvband.guard{background:var(--guard);color:var(--navy-2)}
+@media (max-width:980px){.lvrow{grid-template-columns:1fr 1fr}.lvc{grid-template-rows:auto auto auto auto}}
+@media (max-width:560px){.lvrow{grid-template-columns:1fr}.lvband{flex-direction:column;align-items:flex-start;gap:2px}}
 .quest.lv5{grid-template-columns:repeat(5,1fr)}
 .quest small{display:block;margin-top:8px;font-family:var(--game);font-size:15px;color:var(--navy)}
 @media (max-width:900px){.quest.lv5{grid-template-columns:1fr 1fr}}
@@ -348,15 +372,44 @@ footer a{color:#fff;font-weight:600}
     </div>
 
     <h2 style="margin-top:80px">레벨 지도</h2>
-    <p class="lead">공간 규모 하나로 다섯 단계를 나누고, 자원 종류는 단계마다 태그로 붙입니다. ADS &amp; CPS Security는 모든 단계에 걸쳐 적용됩니다.</p>
-    <ol class="quest lv5">
-      <li><span class="st">Lv.1</span><h3>기기</h3><p>가전, 전기차, 충전기, ESS, 태양광 인버터</p><small>기기 제어</small></li>
-      <li><span class="st">Lv.2</span><h3>가정 · 세대</h3><p>집 한 채의 가전·태양광·ESS·전기차 충전</p><small>HEMS</small></li>
-      <li><span class="st">Lv.3</span><h3>건물 · 사업장</h3><p>빌딩, 공장, EV 충전소</p><small>BEMS · FEMS · EVCS-EMS</small></li>
-      <li><span class="st">Lv.4</span><h3>단지 · 마이크로그리드</h3><p>아파트 단지, 산업단지, 항만</p><small>CEMS · MG EMS</small></li>
-      <li><span class="st">Lv.5</span><h3>계통 · 시장</h3><p>배전망, 수요반응, 전력시장</p><small>VPP · DR · DSO 연계</small></li>
-    </ol>
-    <div class="kinds legend" style="margin-top:16px"><span class="k-load">부하</span><span class="k-gen">발전</span><span class="k-store">저장</span><span class="k-mobile">이동형</span><em style="font-style:normal;color:var(--ink-2);font-size:14px;align-self:center">자원 종류 태그</em></div>
+    <p class="lead">공간 규모 하나로 다섯 단계를 나눕니다. 단계마다 쓰는 xEMS와 자원 종류를 함께 표시하고, 공통 엔진과 보안은 모든 단계를 가로지릅니다.</p>
+    <div class="lvmap">
+      <div class="lvscale" aria-hidden="true"><span>작은 규모</span><i></i><span>큰 규모</span></div>
+      <ol class="lvrow">
+      <li class="lvc">
+        <div class="lvh" style="background:#FFD86B;color:#0F1836"><span>Lv.1</span><h3>기기</h3></div>
+        <p class="lvx">가전 · 전기차 · 충전기<br>ESS · 태양광 인버터</p>
+        <div class="lvs"><span class="lbl">xEMS</span><b>기기 제어</b></div>
+        <div class="lvk"><span class="lbl">자원</span><i class="k-load">부하</i><i class="k-store">저장</i><i class="k-mobile">이동형</i></div>
+      </li>
+      <li class="lvc">
+        <div class="lvh" style="background:#FFC93C;color:#0F1836"><span>Lv.2</span><h3>가정 · 세대</h3></div>
+        <p class="lvx">집 한 채의 가전 · 태양광<br>ESS · 전기차 충전</p>
+        <div class="lvs"><span class="lbl">xEMS</span><b>HEMS</b></div>
+        <div class="lvk"><span class="lbl">자원</span><i class="k-load">부하</i><i class="k-gen">발전</i><i class="k-store">저장</i></div>
+      </li>
+      <li class="lvc">
+        <div class="lvh" style="background:#7FB5FF;color:#0F1836"><span>Lv.3</span><h3>건물 · 사업장</h3></div>
+        <p class="lvx">빌딩 · 공장<br>EV 충전소</p>
+        <div class="lvs"><span class="lbl">xEMS</span><b>BEMS</b><b>FEMS</b><b>EVCS-EMS</b></div>
+        <div class="lvk"><span class="lbl">자원</span><i class="k-load">부하</i><i class="k-gen">발전</i><i class="k-store">저장</i><i class="k-mobile">이동형</i></div>
+      </li>
+      <li class="lvc">
+        <div class="lvh" style="background:#4E7BE0;color:#fff"><span>Lv.4</span><h3>단지 · 마이크로그리드</h3></div>
+        <p class="lvx">아파트 단지 · 산업단지<br>항만</p>
+        <div class="lvs"><span class="lbl">xEMS</span><b>CEMS</b><b>MG EMS</b></div>
+        <div class="lvk"><span class="lbl">자원</span><i class="k-load">부하</i><i class="k-gen">발전</i><i class="k-store">저장</i></div>
+      </li>
+      <li class="lvc">
+        <div class="lvh" style="background:#1D2B53;color:#fff"><span>Lv.5</span><h3>계통 · 시장</h3></div>
+        <p class="lvx">배전망 · 수요반응<br>전력시장</p>
+        <div class="lvs"><span class="lbl">xEMS</span><b>VPP</b><b>DR</b><b>DSO 연계</b></div>
+        <div class="lvk"><span class="lbl">자원</span><i class="k-gen">발전</i><i class="k-store">저장</i></div>
+      </li>
+      </ol>
+      <div class="lvband core"><b>MRC-EMS Core</b><span>모든 단계에서 같은 엔진으로 자원을 모델링하고, 예측하고, 제어합니다</span></div>
+      <div class="lvband guard"><b>ADS &amp; CPS Security</b><span>모든 단계에서 설비·계량 이상과 비정상 접근을 탐지합니다</span></div>
+    </div>
 
     <h2 style="margin-top:80px">퀘스트 라인</h2>
     <p class="lead">현장에서 검증한 EMS를 한 단계씩 더 큰 시스템으로 넓혀 갑니다.</p>
