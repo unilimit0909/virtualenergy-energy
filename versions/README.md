@@ -35,3 +35,16 @@
 - `/versions/coming-soon/index.html`: 에너지플라자와 Virtual Labs 연구소 링크가 향하는 준비 중 안내 페이지 (`?s=plaza|labs|ct|data|chain|ai`).
 
 **주의:** 이 문서는 저장소 내부의 버전 분리를 설명합니다. 실제 https://virtualenergy.kr/energy/ 배포에는 별도 작업이 필요합니다. GitHub Pages 공개 여부 및 주소의 정상 작동은 설정에 따릅니다.
+
+## 정식 사이트 (virtualenergy.co.kr)
+
+`tools/build_site.py`가 위 시안 중 현재 버전을 정식 주소 구조로 조립해 `dist/`에 만듭니다.
+Cloudflare Pages 설정: 빌드 명령 `python3 tools/build_site.py`, 출력 디렉터리 `dist`.
+
+| 주소 | 원본 |
+| --- | --- |
+| `/` | `versions/v4-device-to-grid/index.html` |
+| `/en/` | `versions/v4-device-to-grid/en/index.html` |
+| `/city/` | `versions/v5-energy-city/index.html` |
+| `/city/en/` | `versions/v5-energy-city/en/index.html` |
+| `/coming-soon/` | `versions/coming-soon/index.html` |
