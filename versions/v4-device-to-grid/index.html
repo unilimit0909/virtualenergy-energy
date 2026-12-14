@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="ko">
 <head>
+<link rel="alternate" hreflang="en" href="en/">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Virtual Energy | 가전에서 전력망까지, 에너지 자원 운영 기술</title>
@@ -353,6 +354,12 @@ footer{background:var(--ink);color:#B9C0C3;padding:56px 0 40px;font-size:14px}
 .p2m li.to{font-weight:750}
 .p2m li.to::before{border-top:2px dashed var(--control)}
 .hero h1 .nw{font-style:normal;white-space:nowrap}
+.lang{display:flex;gap:2px;font-size:12.5px;font-weight:700;letter-spacing:.02em}
+.lang a{padding:5px 9px;border-radius:999px;color:var(--ink-3)}
+.lang a:hover{color:var(--ink)}
+.lang [aria-current]{color:var(--ink);background:rgba(30,34,38,.08)}
+.brand,.gnb > ul > li > a{white-space:nowrap}
+@media (max-width:1180px){.btn.plaza{display:none}}
 </style>
 </head>
 <body>
@@ -394,6 +401,7 @@ footer{background:var(--ink);color:#B9C0C3;padding:56px 0 40px;font-size:14px}
       </ul>
     </nav>
     <div class="bar-r">
+      <nav class="lang" aria-label="언어 선택"><a href="./" aria-current="page" lang="ko">KO</a><a href="en/" lang="en" hreflang="en">EN</a></nav>
       <a class="btn ghost plaza" href="../coming-soon/?s=plaza">에너지플라자 ↗</a>
       <a class="btn solid" href="#contact">문의하기</a>
       <button class="hamb" id="hamb" aria-label="메뉴 열기" aria-expanded="false" aria-controls="gnb"><span></span><span></span><span></span></button>
@@ -407,7 +415,7 @@ footer{background:var(--ink);color:#B9C0C3;padding:56px 0 40px;font-size:14px}
   <div class="wrap">
     <h1 id="hero-title"><span><i class="nw">가전과 전기차,</i> <i class="nw">건물과 도시.</i></span><span>흩어진 에너지 자원을</span><span><i class="nw">하나의 흐름으로</i> 잇습니다.</span></h1>
     <div class="hero-sub">
-      <p class="measure">버추얼에너지는 기기 하나의 에너지 상태를 이해하는 기술에서 출발합니다. 가정·건물·충전소·산업시설로 넓혀 가는 <b>MRC-EMS</b>, 그리고 에너지·물리·사이버 데이터를 함께 읽는 <b>ADS &amp; CPS 보안</b>를 연구·개발합니다.</p>
+      <p class="measure">버추얼에너지는 기기 하나의 에너지 상태를 이해하는 기술에서 출발합니다. 가정·건물·충전소·산업시설로 넓혀 가는 <b>MRC-EMS</b>, 그리고 에너지·물리·사이버 데이터를 함께 읽는 <b>ADS &amp; CPS 보안</b>을 연구·개발합니다.</p>
       <div class="acts">
         <a class="btn solid" href="#engine">자원별 데모 해 보기</a>
         <a class="btn ghost" href="#city">버추얼 에너지 시티 둘러보기</a>

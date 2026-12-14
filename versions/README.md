@@ -16,6 +16,7 @@
 - v2: https://unilimit0909.github.io/virtualenergy-energy/versions/v2-mrc-ems/
 - v3: https://unilimit0909.github.io/virtualenergy-energy/versions/v3-ems-first/
 - v4: https://unilimit0909.github.io/virtualenergy-energy/versions/v4-device-to-grid/
+- v4 (English): https://unilimit0909.github.io/virtualenergy-energy/versions/v4-device-to-grid/en/
 - v5: https://unilimit0909.github.io/virtualenergy-energy/versions/v5-energy-city/
 - 준비 중 안내(에너지플라자 · Virtual Labs 연구소): https://unilimit0909.github.io/virtualenergy-energy/versions/coming-soon/?s=plaza
 
@@ -28,6 +29,7 @@
 - `/versions/v3-ems-first/index.html`: 사용자가 업로드한 V3 원본을 별도 보관 (기존 파일 미변경).
 - `/versions/v4-device-to-grid/index.html`: v3를 바탕으로 문구와 디자인을 다듬은 v4 (v3 파일은 변경하지 않음).
 - `/versions/v5-energy-city/index.html`: 버추얼 에너지 시티(Virtual City의 에너지 지구). 폴더 이름은 링크 유지를 위해 그대로 둠.
+- `/versions/v4-device-to-grid/en/index.html`: v4 영문판. 헤더의 KO | EN으로 전환. 한글판 문구를 바꾸면 `en/translations_ko_en.py`의 번역표도 함께 고쳐야 함.
 - `/versions/coming-soon/index.html`: 에너지플라자와 Virtual Labs 연구소 링크가 향하는 준비 중 안내 페이지 (`?s=plaza|labs|ct|data|chain|ai`).
 
 **주의:** 이 문서는 저장소 내부의 버전 분리를 설명합니다. 실제 https://virtualenergy.kr/energy/ 배포에는 별도 작업이 필요합니다. GitHub Pages 공개 여부 및 주소의 정상 작동은 설정에 따릅니다.
