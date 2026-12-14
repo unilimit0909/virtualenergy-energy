@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>준비 중 | Virtual Labs</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1E2226;--ink-2:#4A5157;--ink-3:#7B848A;--panel:#E7EBE8;--rule:#C9CFCB;--protect:#B9C21B;--control:#1F56C4;
+--sans:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;--wide:"Archivo","Pretendard Variable",sans-serif}
+*{box-sizing:border-box;margin:0}
+body{font-family:var(--sans);background:var(--panel);color:var(--ink);min-height:100svh;display:flex;flex-direction:column;word-break:keep-all;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--control);outline-offset:3px;border-radius:4px}
+.band{background:var(--ink);color:#9AA3A8;font-size:13px;padding:10px clamp(20px,4vw,56px);display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.band b{color:#fff;font-family:var(--wide);font-weight:800}
+.band a:hover,.band [aria-current]{color:#fff}
+main{flex:1;display:flex;align-items:center;padding:64px clamp(20px,4vw,56px)}
+.box{max-width:640px}
+.who{font-size:14px;font-weight:650;color:var(--ink-3)}
+h1{font-size:clamp(36px,6vw,60px);letter-spacing:-.03em;line-height:1.1;margin:10px 0 18px}
+h1 small{display:block;font-family:var(--wide);font-size:.42em;letter-spacing:0;color:var(--ink-3);margin-top:8px;font-weight:700}
+p{font-size:18px;line-height:1.75;color:var(--ink-2)}
+.state{display:inline-flex;align-items:center;gap:8px;margin-top:26px;font-size:14px;font-weight:650}
+.state i{width:10px;height:10px;border-radius:50%;background:#D99A12;box-shadow:0 0 0 4px rgba(217,154,18,.2)}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
+.btn{display:inline-flex;align-items:center;height:44px;padding:0 20px;border-radius:999px;font-size:15px;font-weight:600}
+.btn.solid{background:var(--ink);color:#fff}.btn.ghost{border:1.5px solid var(--ink)}
+.btn.ghost:hover{background:var(--ink);color:#fff}
+</style>
+</head>
+<body>
+<nav class="band" aria-label="Virtual Labs 패밀리"><b>Virtual Labs</b>
+  <a href="../v4-device-to-grid/">Energy Lab</a><a href="?s=plaza" data-k="plaza">에너지플라자</a><a href="?s=ct" data-k="ct">CT Lab</a><a href="?s=data" data-k="data">Data Space Lab</a><a href="?s=chain" data-k="chain">Blockchain Lab</a><a href="?s=ai" data-k="ai">AI Data Lab</a>
+</nav>
+<main><div class="box">
+  <p class="who" id="who"></p>
+  <h1 id="ttl"></h1>
+  <p id="desc"></p>
+  <span class="state"><i></i>준비 중입니다</span>
+  <div class="acts"><a class="btn solid" href="../v4-device-to-grid/">Energy Lab(버추얼에너지)으로</a><a class="btn ghost" href="../v4-device-to-grid/#contact">함께할 곳 문의하기</a></div>
+</div></main>
+<script>
+var D={
+  labs:['상위 브랜드','Virtual Labs','분야별 가상 연구소가 모인 캠퍼스입니다. 연구소마다 전문가가 모여 프로젝트를 기획하고 수행하며, 그 성과를 한 화면에서 보여 줄 예정입니다. 에너지 연구소인 버추얼에너지가 먼저 문을 열었습니다.'],
+  plaza:['버추얼에너지가 운영하는 서비스','에너지플라자','에너지 회사의 정보와 전문 분야, 업계 소식, 요금 비교를 한곳에 모으는 에너지 서비스 포털입니다. 협력사 네트워크부터 시작해 소비자와 프로슈머가 찾는 관문으로 넓혀 갈 예정입니다.'],
+  ct:['Virtual Labs 연구소','CT Lab<small>문화기술 연구소</small>','문화기술 R&D를 기획하고, Virtual Studio에서 콘텐츠를 만듭니다. 에너지와 결합한 전력 게임, EV 충전 게임 같은 협업 프로젝트도 준비하고 있습니다.'],
+  data:['Virtual Labs 연구소','Data Space Lab<small>데이터 스페이스 연구소</small>','기관과 기업이 데이터를 안전하게 주고받고 함께 쓰는 데이터 스페이스를 연구합니다.'],
+  chain:['Virtual Labs 연구소','Blockchain Lab<small>블록체인 연구소</small>','거래와 이력, 권리 증명처럼 신뢰가 필요한 곳에 블록체인 기술을 연구합니다.'],
+  ai:['Virtual Labs 연구소','AI Data Lab<small>AI 데이터 연구소</small>','AI 학습과 서비스에 필요한 데이터를 만들고 다루는 방법을 연구합니다.']
+};
+var k=new URLSearchParams(location.search).get('s');if(!D[k])k='labs';var d=D[k];
+document.getElementById('who').textContent=d[0];document.getElementById('ttl').innerHTML=d[1];document.getElementById('desc').textContent=d[2];
+document.title=document.getElementById('ttl').textContent.replace(/(Lab)(.+)/,'$1 · $2')+' | 준비 중';
+var a=document.querySelector('[data-k="'+k+'"]');if(a)a.setAttribute('aria-current','page');
+</script>
+</body>
+</html>
