@@ -282,6 +282,13 @@ ol.steps small{display:block;color:#9FB0DA;font-size:12px}
 .tip svg{width:56px;height:56px}
 .tip h3{font-family:var(--game);font-weight:400;font-size:24px}
 .tip p{color:#D3DCF2;font-size:15px;margin-top:4px}
+.reasons{list-style:none;counter-reset:r;display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:16px}
+.reasons li{counter-increment:r;background:#25335F;border:2px solid #0A1029;border-radius:12px;padding:12px 14px;font-size:14px;color:#C9D3EE;line-height:1.55}
+.reasons li::before{content:counter(r);display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;background:var(--power);color:var(--navy-2);font-family:var(--game);font-size:15px;margin-right:8px;vertical-align:1px}
+.reasons b{font-family:var(--game);font-weight:400;font-size:18px;color:#fff}
+.reasons span{display:block;margin-top:6px}
+@media (max-width:900px){.reasons{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.reasons{grid-template-columns:1fr}}
 .disclaim{margin-top:36px;font-size:13px;color:#7A8299}
 footer{background:var(--navy);color:#C9D3EE;padding:36px 0;font-size:14px}
 footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
@@ -424,7 +431,8 @@ footer a{color:#fff;font-weight:600}
       <svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="#FFC93C" stroke="#0F1836" stroke-width="3"/><path d="M28 14v18" stroke="#0F1836" stroke-width="5" stroke-linecap="round"/><circle cx="28" cy="41" r="3.5" fill="#0F1836"/></svg>
       <div>
         <h3>왜 EV 충전소부터 시작하나요?</h3>
-        <p>충전기, 차량, 전력, 제어 명령, 사용자 인증이 한곳에 모여 있어 에너지 최적화와 물리·사이버 이상탐지를 함께 실험하기 좋습니다. 여기서 검증한 뒤 가정, 건물, 산업 설비로 넓혀 갑니다.</p>
+        <p>여기서 검증한 EMS와 보안 기술을 가정, 건물, 단지로 넓혀 갑니다.</p>
+        <ol class="reasons"><li><b>빠르게 늘어나는 자원</b><span>국내 전기차 누적 등록이 2026년 4월 100만 대를 넘었고, 올해 세계 신차의 약 30%가 전기차로 전망됩니다(IEA).</span></li><li><b>가장 다루기 쉬운 유연 자원</b><span>차는 대부분 주차 중이고 배터리가 큽니다. 충전 시각과 속도만 바꿔도 부하를 옮길 수 있고, V2G면 움직이는 ESS가 됩니다.</span></li><li><b>분산에너지 거점</b><span>수전설비, 태양광 캐노피, ESS를 한 부지에 묶기 쉽습니다. 분산에너지법과 분산특구(제주 V2G 실증 등)로 제도도 열리고 있습니다.</span></li><li><b>바로 보이는 경제성</b><span>급속충전의 짧고 큰 피크가 기본요금을 키웁니다. 피크를 낮추는 EMS 효과가 곧바로 운영 수익으로 이어집니다.</span></li><li><b>표준화된 데이터</b><span>OCPP로 세션·출력·인증 데이터가 표준 형식으로 모입니다. 기기 단위 상태를 실시간으로 보며 자원 모델을 검증할 수 있습니다.</span></li><li><b>보안 실증의 최적지</b><span>공공장소의 네트워크 기기에 결제·인증과 원격 제어가 붙어 있어 물리·사이버 위협이 함께 존재합니다. ADS &amp; CPS Security를 시험하기 좋습니다.</span></li></ol>
       </div>
     </div>
     <p class="disclaim">이 도시와 숫자는 가상 시뮬레이션입니다. MRC-EMS, 융합 보안, 상위 계통 연계는 연구·개발 방향이며, SnapBIM의 시제품 수준과 현장 실증·상용 구현 수준은 구분해 제시합니다. 실제 납품 실적이나 검증된 제어 성능을 뜻하지 않습니다.</p>

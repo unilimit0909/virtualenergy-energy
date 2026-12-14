@@ -193,7 +193,14 @@ input[type=range]{width:100%;margin-top:10px;accent-color:var(--ink)}
 .prod p{font-size:15px;color:var(--ink-2);margin-top:10px}
 .prod .role{display:inline-block;margin-top:16px;font-size:13px;font-weight:600;color:var(--ink);background:var(--panel);padding:4px 10px;border-radius:999px}
 
-.why{margin-top:72px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:40px;align-items:center;background:#fff;border:1px solid var(--rule);border-radius:var(--r);padding:clamp(24px,4vw,48px)}
+.reasons{list-style:none;counter-reset:r;display:grid;grid-template-columns:1fr 1fr;gap:14px 22px;margin-top:20px}
+.reasons li{counter-increment:r;display:grid;grid-template-columns:26px 1fr;column-gap:10px;font-size:14px;color:var(--ink-2);line-height:1.6}
+.reasons li::before{content:counter(r);grid-column:1;grid-row:1 / 3;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700;margin-top:2px}
+.reasons b{grid-column:2;grid-row:1;color:var(--ink);font-size:15px;font-weight:680}
+.reasons span{grid-column:2;grid-row:2;align-self:start}
+.reasons li{align-content:start}
+@media (max-width:640px){.reasons{grid-template-columns:1fr}}
+.why{margin-top:72px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:40px;align-items:center;background:#fff;border:1px solid var(--rule);border-radius:var(--r);padding:clamp(24px,4vw,48px)}
 .why h3{font-size:clamp(24px,2.6vw,32px);letter-spacing:-.03em;line-height:1.3;font-weight:700}
 .why p{color:var(--ink-2);margin-top:14px;font-size:16px}
 .why svg{width:100%;height:auto}
@@ -490,7 +497,8 @@ footer{background:var(--ink);color:#B9C0C3;padding:56px 0 40px;font-size:14px}
     <div class="why">
       <div>
         <h3>왜 EV 충전소부터 시작하나요?</h3>
-        <p>충전기, 차량, 전력, 제어 명령, 사용자 인증이 한곳에 모여 있어 에너지 최적화와 물리·사이버 이상탐지를 함께 실험하기 좋습니다. 여기서 검증한 뒤 가정, 건물, 산업 설비로 넓혀 갑니다.</p>
+        <p>여기서 검증한 EMS와 보안 기술을 가정, 건물, 단지로 넓혀 갑니다.</p>
+        <ol class="reasons"><li><b>빠르게 늘어나는 자원</b><span>국내 전기차 누적 등록이 2026년 4월 100만 대를 넘었고, 올해 세계 신차의 약 30%가 전기차로 전망됩니다(IEA).</span></li><li><b>가장 다루기 쉬운 유연 자원</b><span>차는 대부분 주차 중이고 배터리가 큽니다. 충전 시각과 속도만 바꿔도 부하를 옮길 수 있고, V2G면 움직이는 ESS가 됩니다.</span></li><li><b>분산에너지 거점</b><span>수전설비, 태양광 캐노피, ESS를 한 부지에 묶기 쉽습니다. 분산에너지법과 분산특구(제주 V2G 실증 등)로 제도도 열리고 있습니다.</span></li><li><b>바로 보이는 경제성</b><span>급속충전의 짧고 큰 피크가 기본요금을 키웁니다. 피크를 낮추는 EMS 효과가 곧바로 운영 수익으로 이어집니다.</span></li><li><b>표준화된 데이터</b><span>OCPP로 세션·출력·인증 데이터가 표준 형식으로 모입니다. 기기 단위 상태를 실시간으로 보며 자원 모델을 검증할 수 있습니다.</span></li><li><b>보안 실증의 최적지</b><span>공공장소의 네트워크 기기에 결제·인증과 원격 제어가 붙어 있어 물리·사이버 위협이 함께 존재합니다. ADS &amp; CPS Security를 시험하기 좋습니다.</span></li></ol>
       </div>
       <svg viewBox="0 0 460 220" role="img" aria-label="충전소 한 곳에 차량, 충전기, 전력 계측, 제어 명령, 사용자 인증이 모이는 그림">
         <rect x="170" y="70" width="120" height="80" rx="10" fill="#1E2226"/>
