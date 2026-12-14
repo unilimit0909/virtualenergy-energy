@@ -325,7 +325,19 @@ ol.steps small{display:block;color:#9FB0DA;font-size:12px}
 footer{background:var(--navy);color:#C9D3EE;padding:36px 0;font-size:14px}
 footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 footer a{color:#fff;font-weight:600}
+
+html.embed .cbar,html.embed #codex,html.embed footer,html.embed .intro{display:none}
+html.embed .game{min-height:100vh}
+.more{margin-top:16px;padding-top:14px;border-top:2px dashed rgba(255,255,255,.2);display:flex;flex-wrap:wrap;gap:8px}
+.more .lbl{width:100%;font-size:12px;color:#C9D3EE}
+.more a{font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;color:#fff;border:1.5px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08)}
+.more a:hover{background:rgba(255,255,255,.2)}
+.cacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.cact{font:inherit;font-size:13px;font-weight:700;padding:7px 13px;border-radius:999px;border:2px solid var(--navy-2);background:#fff;color:var(--navy-2);cursor:pointer}
+.cact.pri{background:var(--navy-2);color:#fff}
+.cact:hover{transform:translateY(-1px)}
 </style>
+<script>if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add('embed')</script>
 </head>
 <body>
 
@@ -412,9 +424,9 @@ footer a{color:#fff;font-weight:600}
     <h2 id="cx-title">이 도시를 움직이는 기술 카드</h2>
     <p class="lead">입지를 고르고, 현장에 맞는 EMS를 설계·운영하고, 데이터와 설비를 지킵니다. 현장 하나가 만들어지는 순서대로 기술을 엮었습니다.</p>
     <div class="cards">
-      <article class="card"><div class="art"><svg style="color:#0F1836"><use href="#i-twin"/></svg></div><div class="body"><span class="type">1 · 계획</span><h3>입지분석 · 사업성평가</h3><p>태양광·ESS·EV 충전소를 어디에, 얼마나 놓을지 분석하고 편익과 투자 회수기간으로 사업성을 평가합니다. 공간·설비 모델링(SnapBIM 등)과 연계해 설계 정보를 운영 모델로 이어 줍니다. 위 도시의 ‘입지 분석’ 모드에서 설계 모델로 바꿔 볼 수 있습니다.</p></div></article>
-      <article class="card"><div class="art"><svg style="color:#0F1836"><use href="#i-core"/></svg></div><div class="body"><span class="type">2 · 구축 · 운영</span><h3>xEMS 설계 · 운영</h3><p>MRC-EMS 엔진으로 가정·건물·충전소·단지에 맞는 xEMS를 설계하고 운영합니다. 자원 모델링, 상황 인지, 예측, 물리 검증, 최적 제어를 하나의 흐름으로 다룹니다. 위 도시의 모든 레벨이 이 엔진으로 움직입니다.</p></div></article>
-      <article class="card"><div class="art"><svg style="color:#0F1836"><use href="#i-shield"/></svg></div><div class="body"><span class="type">3 · 보호</span><h3>ADS &amp; CPS 보안</h3><p>설비 고장과 계량 데이터 이상을 찾아내는 이상탐지(ADS)와, 에너지·물리·사이버 데이터를 대조해 비정상 접근과 제어를 잡아내는 CPS 보안입니다.</p></div></article>
+      <article class="card"><div class="art"><svg style="color:#0F1836"><use href="#i-twin"/></svg></div><div class="body"><span class="type">1 · 계획</span><h3>입지분석 · 사업성평가</h3><p>태양광·ESS·EV 충전소를 어디에, 얼마나 놓을지 분석하고 편익과 투자 회수기간으로 사업성을 평가합니다. 공간·설비 모델링(SnapBIM 등)과 연계해 설계 정보를 운영 모델로 이어 줍니다. 위 도시의 ‘입지 분석’ 모드에서 설계 모델로 바꿔 볼 수 있습니다.</p><div class="cacts"><button class="cact pri" data-go='{"mode":"site"}'>입지 분석 켜 보기</button><a class="cact" href="../v4-device-to-grid/#site">회사 소개에서 보기</a></div></div></article>
+      <article class="card"><div class="art"><svg style="color:#0F1836"><use href="#i-core"/></svg></div><div class="body"><span class="type">2 · 구축 · 운영</span><h3>xEMS 설계 · 운영</h3><p>MRC-EMS 엔진으로 가정·건물·충전소·단지에 맞는 xEMS를 설계하고 운영합니다. 자원 모델링, 상황 인지, 예측, 물리 검증, 최적 제어를 하나의 흐름으로 다룹니다. 위 도시의 모든 레벨이 이 엔진으로 움직입니다.</p><div class="cacts"><button class="cact pri" data-go='{"b":"tower"}'>관제 타워 보기</button><a class="cact" href="../v4-device-to-grid/#engine">회사 소개에서 보기</a></div></div></article>
+      <article class="card"><div class="art"><svg style="color:#0F1836"><use href="#i-shield"/></svg></div><div class="body"><span class="type">3 · 보호</span><h3>ADS &amp; CPS 보안</h3><p>설비 고장과 계량 데이터 이상을 찾아내는 이상탐지(ADS)와, 에너지·물리·사이버 데이터를 대조해 비정상 접근과 제어를 잡아내는 CPS 보안입니다.</p><div class="cacts"><button class="cact pri" data-go='{"sc":"cyber"}'>보안 데모 해 보기</button><a class="cact" href="../v4-device-to-grid/#secure">회사 소개에서 보기</a></div></div></article>
     </div>
 
     <h2 style="margin-top:80px">레벨 지도</h2>
@@ -876,6 +888,20 @@ var DATA={
 ['house1','house2','house3'].forEach(function(id){DATA[id]=DATA.houseA});
 markers.forEach(function(m){var g=mk.querySelector('[data-id="'+m.id+'"]');if(g&&DATA[m.id])g.setAttribute('aria-label',DATA[m.id].title)});
 
+var V4='../v4-device-to-grid/',MORE={
+  appliance:[['레벨별 EMS','#bottom-up'],['xEMS 설계 · 운영','#engine']],
+  houseA:[['레벨별 EMS','#bottom-up'],['xEMS 설계 · 운영','#engine']],
+  ev:[['왜 EV부터 시작하나','#why'],['xEMS 설계 · 운영','#engine']],
+  station:[['왜 EV 충전소부터','#why'],['ADS & CPS 보안','#secure'],['수행 실적','#history']],
+  office:[['xEMS 설계 · 운영','#engine'],['수행 실적','#history']],
+  factory:[['xEMS 설계 · 운영','#engine'],['수행 실적','#history']],
+  tower:[['MRC-EMS 엔진','#engine'],['기술 구성','#products']],
+  grid:[['개발 단계','#roadmap'],['협력 문의','#contact']],
+  apt:[['입지분석 · 사업성평가','#site'],['개발 단계','#roadmap']],
+  ind:[['입지분석 · 사업성평가','#site'],['개발 단계','#roadmap']],
+  community:[['입지분석 · 사업성평가','#site'],['개발 단계','#roadmap']]
+};
+['house1','house2','house3'].forEach(function(id){MORE[id]=MORE.houseA});
 var panel=document.getElementById('panel');
 var KIND={'부하':'load','발전':'gen','저장':'store','이동형':'mobile'};
 var SCEN={
@@ -914,6 +940,7 @@ function render(id){
     h+='<div class="box"><h3>상위 연계는 마지막 단계</h3><ol class="steps"><li><span>자원 모델<small>기기별 상태·제약·관계 정의</small></span></li><li><span>ADS & CPS 보안 실증<small>계측·제어·물리보안 데이터 융합</small></span></li><li><span>현장 확장<small>가정·건물·충전소·마이크로그리드</small></span></li><li><span>상위 연계<small>필요할 때 DR·VPP·계통 통합</small></span></li></ol></div>';
   }
   if(id==='houseA')h+='<button class="gbtn" id="lookIn" style="margin-top:14px;width:100%">집 안 기기 들여다보기 (Lv.1)</button>';
+  if(MORE[id])h+='<div class="more"><span class="lbl">회사 소개에서 더 보기</span>'+MORE[id].map(function(m){return '<a target="_top" href="'+V4+m[1]+'">'+m[0]+'</a>'}).join('')+'</div>';
   panel.innerHTML=h;
   panel.querySelectorAll('[data-gm]').forEach(function(b){b.addEventListener('click',function(){setGridMode(b.dataset.gm)})});if(id==='grid')paintGrid();
   var li=document.getElementById('lookIn');if(li)li.addEventListener('click',function(){document.querySelector('[data-level="1"]').click()});
@@ -946,7 +973,7 @@ function setScenario(sc){
 }
 
 /* selection */
-var selected=null;
+var selected=null,EMBED=document.documentElement.classList.contains('embed');
 function select(id){
   if(id==='appliance'){openRoom();return}
   closeRoom();
@@ -955,7 +982,7 @@ function select(id){
   svg.querySelectorAll('.bld[data-id="'+(id==='appliance'?'houseA':id)+'"]').forEach(function(g){g.classList.add('sel')});
   selected=key;render(key);
   document.getElementById('intro').classList.add('hide');
-  if(innerWidth<=1000)panel.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
+  if(innerWidth<=1000&&!EMBED)panel.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
 }
 svg.addEventListener('click',function(e){var t=e.target.closest('[data-id]');if(t)select(t.dataset.id)});
 svg.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){var t=e.target.closest('[data-id]');if(t){e.preventDefault();select(t.dataset.id)}}});
@@ -1220,6 +1247,26 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){
 });
 var sc=document.getElementById('scroller');if(sc.scrollWidth>sc.clientWidth)sc.scrollLeft=(sc.scrollWidth-sc.clientWidth)/2;
 render('tower');
+function go(o){
+  if(!o)return;
+  if(o.lv==null&&(o.b||o.sc||o.grid||o.mode))document.querySelector('[data-level="0"]').click();
+  if(o.lv!=null){var lb=document.querySelector('[data-level="'+o.lv+'"]');if(lb)lb.click()}
+  if(o.mode){toggle('mTwin',o.mode==='site');toggle('mGuard',o.mode==='guard');if(o.mode==='site')toast('<b>입지 분석</b>태양광·ESS·충전기를 놓을 수 있는 자리와 용량을 도시 위에 겹쳐 봅니다.')}
+  else{toggle('mTwin',false)}
+  if(!o.sc&&scenario!=='normal'){setScenario('normal');toggle('mGuard',false)}
+  if(!o.grid&&gridMode!=='normal')setGridMode('normal');
+  if(o.b)select(o.b);
+  if(o.grid){if(!o.b)select('grid');setGridMode(o.grid)}
+  if(o.sc){select('station');setScenario(o.sc)}
+  document.getElementById('intro').classList.add('hide');
+}
+var qs=new URLSearchParams(location.search),o0={},has=false;
+['lv','b','mode','grid','sc'].forEach(function(k){var v=qs.get(k);if(v){o0[k]=k==='lv'?+v:v;has=true}});
+if(has)go(o0);
+addEventListener('message',function(e){if(e.origin!==location.origin)return;var d=e.data;if(d&&d.ve==='go')go(d)});
+if(EMBED&&parent!==window)parent.postMessage({ve:'ready'},'/');
+document.querySelectorAll('[data-go]').forEach(function(b){b.addEventListener('click',function(){
+  game.scrollIntoView({behavior:reduce?'auto':'smooth'});go(JSON.parse(b.dataset.go))})});
 setTimeout(function(){if(innerWidth>1000)document.getElementById('intro').classList.add('hide')},14000);
 })();
 </script>
