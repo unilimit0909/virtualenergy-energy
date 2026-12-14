@@ -111,6 +111,11 @@ h2{font-size:clamp(30px,3.8vw,48px);line-height:1.22;letter-spacing:-.035em;font
 .step:nth-child(3){padding-bottom:56px}
 .step:nth-child(4){padding-bottom:84px}
 .step:nth-child(5){padding-bottom:112px}
+.step .xems{display:inline-block;margin-top:10px;font-size:12px;font-weight:600;color:var(--control);background:#E6EEFB;padding:2px 9px;border-radius:999px}
+.kinds-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:28px;font-size:13px}
+.kinds-row .kl{color:var(--ink-3)}
+.kinds-row .kt{padding:3px 10px;border-radius:999px;font-weight:600;border:1.5px solid}
+.kt.load{color:var(--power);border-color:var(--power)}.kt.gen{color:#7A6A00;border-color:var(--protect)}.kt.store{color:var(--ok);border-color:var(--ok)}.kt.mobile{color:var(--control);border-color:var(--control)}
 .stair-base{height:0;border-top:1px solid var(--ink);margin-top:0}
 @media (max-width:900px){.stair{grid-template-columns:1fr;gap:0}.step,.step:first-child{border-left:0;border-top:1px solid var(--rule);padding:22px 0 22px 64px!important}.step .ico{position:absolute;left:0;top:24px;width:40px;height:40px}.step .riser{display:none}.stair-base{display:none}}
 
@@ -232,6 +237,7 @@ footer{background:var(--ink);color:#B9C0C3;padding:56px 0 40px;font-size:14px}
     <symbol id="i-ev" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 20v-4l3-6h14l5 6h2v4z"/><circle cx="9.5" cy="21" r="2.6"/><circle cx="22.5" cy="21" r="2.6"/><path d="M14 11l-2 4h3l-2 4" stroke-linecap="round"/></g></symbol>
     <symbol id="i-charger" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="6" y="4" width="13" height="24" rx="2"/><rect x="9" y="8" width="7" height="5" rx="1"/><path d="M19 12h3a2 2 0 0 1 2 2v7a2 2 0 0 0 4 0v-9l-2-3"/><path d="M13 16l-2 4h3l-2 4" stroke-linecap="round"/></g></symbol>
     <symbol id="i-building" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M6 28V6h12v22M18 12h8v16M3 28h26"/><path d="M10 10h4M10 14h4M10 18h4M10 22h4M21 16h2M21 20h2M21 24h2"/></g></symbol>
+    <symbol id="i-community" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3 17l5-4 5 4v9H3zM13 15l6-5 6 5v11H13z"/><path d="M6.5 26v-4h3v4M17 26v-5h4v5"/><rect x="25.5" y="18" width="4" height="8" rx=".8"/><path d="M27.5 16.5v1.5"/><path d="M2 29h28" stroke-dasharray="2 2.5"/></g></symbol>
     <symbol id="i-grid" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M16 3 9 29M16 3l7 26M11 21h10M12.5 14h7M8 8h16M10 8v3M22 8v3"/></g></symbol>
     <symbol id="i-core" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="8" y="8" width="16" height="16" rx="2"/><path d="M12 4v4M16 4v4M20 4v4M12 24v4M16 24v4M20 24v4M4 12h4M4 16h4M4 20h4M24 12h4M24 16h4M24 20h4"/><path d="M12.5 16h2l1.5-3 2 6 1.5-3h2"/></g></symbol>
     <symbol id="i-shield" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M16 3 6 7v8c0 6.5 4.3 11.3 10 14 5.7-2.7 10-7.5 10-14V7z"/><path d="M11.5 16l3 3 6-6.5" stroke-linecap="round"/></g></symbol>
@@ -348,15 +354,16 @@ footer{background:var(--ink);color:#B9C0C3;padding:56px 0 40px;font-size:14px}
   <div class="wrap">
     <p class="sec-label">출발점</p>
     <h2 id="bu-title">에너지 관리는 발전소가 아니라 <br class="d">기기 하나에서 시작합니다</h2>
-    <p class="lead measure">자원을 모아 시장에 내놓기 전에, 자원 하나하나의 특성과 상황, 제약부터 이해해야 합니다. 그렇게 만든 EMS가 가전에서 가정, 전기차, 건물과 충전소를 거쳐 전력망까지 한 단계씩 넓어집니다.</p>
+    <p class="lead measure">자원을 모아 시장에 내놓기 전에, 자원 하나하나의 특성과 상황, 제약부터 이해해야 합니다. 그렇게 만든 EMS가 기기에서 가정, 건물·사업장, 단지를 거쳐 계통과 시장까지 한 단계씩 넓어집니다.</p>
     <div class="stair">
-      <div class="step"><svg class="ico"><use href="#i-appliance"/></svg><span class="lvl">Level 1</span><h3>가전 · 기기</h3><p>소비 패턴, 운전 상태, 이상 징후, 제어할 수 있는 범위</p><div class="riser"></div></div>
-      <div class="step"><svg class="ico"><use href="#i-home"/></svg><span class="lvl">Level 2</span><h3>가정 · 소규모 공간</h3><p>가전·태양광·ESS·실내 환경의 관계와 협조 운전</p><div class="riser"></div></div>
-      <div class="step"><svg class="ico"><use href="#i-ev"/></svg><span class="lvl">Level 3</span><h3>전기차 · 충전기</h3><p>충전 세션, 배터리 잔량, 요구 충전량, 출력 제어</p><div class="riser"></div></div>
-      <div class="step"><svg class="ico"><use href="#i-building"/></svg><span class="lvl">Level 4</span><h3>건물 · 충전소</h3><p>설비·공간·수전 용량·운영비, 물리·사이버 보안</p><div class="riser"></div></div>
-      <div class="step"><svg class="ico"><use href="#i-grid"/></svg><span class="lvl">Level 5</span><h3>마이크로그리드 · VPP</h3><p>현장 EMS에서 검증한 유연성을 상위 계통으로 연계</p><div class="riser"></div></div>
+      <div class="step"><svg class="ico"><use href="#i-appliance"/></svg><span class="lvl">Level 1</span><h3>기기</h3><p>가전, 전기차, 충전기, ESS, 태양광 인버터. 소비 패턴, 운전 상태, 이상 징후, 제어할 수 있는 범위</p><span class="xems">기기 제어</span><div class="riser"></div></div>
+      <div class="step"><svg class="ico"><use href="#i-home"/></svg><span class="lvl">Level 2</span><h3>가정 · 세대</h3><p>가전·태양광·ESS·전기차 충전과 실내 환경의 관계, 협조 운전</p><span class="xems">HEMS</span><div class="riser"></div></div>
+      <div class="step"><svg class="ico"><use href="#i-building"/></svg><span class="lvl">Level 3</span><h3>건물 · 사업장</h3><p>빌딩, 공장, EV 충전소. 설비·공간·수전 용량·운영비, 물리·사이버 보안</p><span class="xems">BEMS · FEMS · EVCS-EMS</span><div class="riser"></div></div>
+      <div class="step"><svg class="ico"><use href="#i-community"/></svg><span class="lvl">Level 4</span><h3>단지 · 마이크로그리드</h3><p>아파트 단지, 산업단지, 항만. 여러 건물과 분산전원을 묶은 단지 단위 운영</p><span class="xems">CEMS · MG EMS</span><div class="riser"></div></div>
+      <div class="step"><svg class="ico"><use href="#i-grid"/></svg><span class="lvl">Level 5</span><h3>계통 · 시장</h3><p>현장과 단지에서 검증한 유연성을 배전망과 전력시장에 연계</p><span class="xems">VPP · DR · DSO 연계</span><div class="riser"></div></div>
     </div>
     <div class="stair-base"></div>
+    <div class="kinds-row"><span class="kl">자원 종류는 단계마다 태그로 붙습니다</span><span class="kt load">부하</span><span class="kt gen">발전</span><span class="kt store">저장</span><span class="kt mobile">이동형 · 전기차</span><span class="kl">Secure EMS는 모든 단계에 적용됩니다</span></div>
   </div>
 </section>
 

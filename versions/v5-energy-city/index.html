@@ -81,6 +81,9 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .panel .tag.guard{background:var(--guard)}
 .panel h2{font-family:var(--game);font-weight:400;font-size:30px;line-height:1.15;margin:10px 0 6px}
 .panel > p{color:#D3DCF2;font-size:14px}
+.kinds{display:flex;gap:6px;margin:0 0 8px}
+.kinds span{font-family:var(--game);font-size:14px;padding:1px 9px;border-radius:7px;color:var(--navy-2)}
+.k-load{background:#FF9EB5}.k-gen{background:var(--power)}.k-store{background:var(--guard)}.k-mobile{background:var(--data)}
 .vars{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 4px}
 .vars span{font-size:12px;padding:4px 9px;border-radius:999px;background:var(--navy-3);color:#E3E9F8;border:1px solid #3E5088}
 .box{margin-top:16px;background:var(--navy-2);border-radius:12px;padding:14px}
@@ -225,6 +228,10 @@ ol.steps small{display:block;color:#9FB0DA;font-size:12px}
 @media (max-width:900px){.cards{grid-template-columns:1fr}}
 .quest{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:40px}
 .quest li{background:#fff;border:3px solid var(--navy-2);border-radius:16px;padding:16px 16px 18px;box-shadow:0 5px 0 var(--navy-2);position:relative}
+.quest.lv5{grid-template-columns:repeat(5,1fr)}
+.quest small{display:block;margin-top:8px;font-family:var(--game);font-size:15px;color:var(--navy)}
+@media (max-width:900px){.quest.lv5{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.quest.lv5{grid-template-columns:1fr}}
 .quest .st{font-family:var(--game);font-size:15px;display:inline-block;padding:1px 10px;border-radius:8px;background:var(--navy);color:#fff}
 .quest li:nth-child(1) .st{background:var(--power);color:var(--navy-2)}
 .quest h3{font-family:var(--game);font-weight:400;font-size:22px;margin:8px 0 4px;color:var(--navy)}
@@ -282,8 +289,8 @@ footer a{color:#fff;font-weight:600}
       <p class="panTip">도시를 좌우로 밀어서 둘러보세요</p>
       <div class="room chip" id="room" hidden aria-label="집 안 가전 보기">
         <div class="room-head">
-          <div><h2>집 안 들여다보기 · Lv.1 가전</h2><p>가전을 하나씩 눌러 보세요. EMS는 가전마다 다른 상태와 제약을 따로 봅니다.</p></div>
-          <button class="gbtn" id="roomClose">도시로 돌아가기</button>
+          <div><h2>집 안 들여다보기 · Lv.1 기기</h2><p>가전을 하나씩 눌러 보세요. EMS는 기기마다 다른 상태와 제약을 따로 봅니다. 전기차도 Lv.1 기기입니다.</p></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="gbtn" id="roomEv">전기차 보기</button><button class="gbtn" id="roomClose">도시로 돌아가기</button></div>
         </div>
         <div class="roomscroll"><svg class="roomsvg" id="roomSvg" viewBox="0 0 760 470" role="group" aria-label="아이소메트릭 거실·주방. 각 가전은 버튼입니다."></svg></div>
         <div class="stack" id="stack"></div>
@@ -296,11 +303,11 @@ footer a{color:#fff;font-weight:600}
   <div class="toolbar">
     <div class="levels chip" role="group" aria-label="레벨 선택">
       <button class="gbtn" data-level="0" aria-pressed="true">전체</button>
-      <button class="gbtn" data-level="1" aria-pressed="false">Lv.1 <small>가전</small></button>
+      <button class="gbtn" data-level="1" aria-pressed="false">Lv.1 <small>기기</small></button>
       <button class="gbtn" data-level="2" aria-pressed="false">Lv.2 <small>가정</small></button>
-      <button class="gbtn" data-level="3" aria-pressed="false">Lv.3 <small>전기차</small></button>
-      <button class="gbtn" data-level="4" aria-pressed="false">Lv.4 <small>건물·충전소</small></button>
-      <button class="gbtn" data-level="5" aria-pressed="false">Lv.5 <small>그리드·VPP</small></button>
+      <button class="gbtn" data-level="3" aria-pressed="false">Lv.3 <small>건물·사업장</small></button>
+      <button class="gbtn" data-level="4" aria-pressed="false">Lv.4 <small>단지·MG</small></button>
+      <button class="gbtn" data-level="5" aria-pressed="false">Lv.5 <small>계통·시장</small></button>
     </div>
     <div class="modes chip" role="group" aria-label="모드">
       <button class="gbtn" id="mEms" aria-pressed="true"><svg width="18" height="18"><use href="#i-core"/></svg>EMS 최적화</button>
@@ -321,6 +328,17 @@ footer a{color:#fff;font-weight:600}
       <article class="card"><div class="art"><svg style="color:#0F1836"><use href="#i-shield"/></svg></div><div class="body"><span class="type">융합 차별화 기술</span><h3>Secure EMS</h3><p>에너지·물리·사이버 데이터의 관계를 분석하고 신뢰도를 평가해 이상을 탐지하고, 보안을 고려해 운영합니다.</p></div></article>
       <article class="card"><div class="art"><svg style="color:#0F1836"><use href="#i-twin"/></svg></div><div class="body"><span class="type">설계·시각화 지원</span><h3>Site &amp; Digital Twin</h3><p>SnapBIM 같은 공간·설비 모델링과 연계해, 설계 정보를 운영용 자산 모델로 이어 줍니다. 위 도시의 트윈 모드가 그 모습입니다.</p></div></article>
     </div>
+
+    <h2 style="margin-top:80px">레벨 지도</h2>
+    <p class="lead">공간 규모 하나로 다섯 단계를 나누고, 자원 종류는 단계마다 태그로 붙입니다. Secure EMS는 모든 단계에 걸쳐 적용됩니다.</p>
+    <ol class="quest lv5">
+      <li><span class="st">Lv.1</span><h3>기기</h3><p>가전, 전기차, 충전기, ESS, 태양광 인버터</p><small>기기 제어</small></li>
+      <li><span class="st">Lv.2</span><h3>가정 · 세대</h3><p>집 한 채의 가전·태양광·ESS·전기차 충전</p><small>HEMS</small></li>
+      <li><span class="st">Lv.3</span><h3>건물 · 사업장</h3><p>빌딩, 공장, EV 충전소</p><small>BEMS · FEMS · EVCS-EMS</small></li>
+      <li><span class="st">Lv.4</span><h3>단지 · 마이크로그리드</h3><p>아파트 단지, 산업단지, 항만</p><small>CEMS · MG EMS</small></li>
+      <li><span class="st">Lv.5</span><h3>계통 · 시장</h3><p>배전망, 수요반응, 전력시장</p><small>VPP · DR · DSO 연계</small></li>
+    </ol>
+    <div class="kinds legend" style="margin-top:16px"><span class="k-load">부하</span><span class="k-gen">발전</span><span class="k-store">저장</span><span class="k-mobile">이동형</span><em style="font-style:normal;color:var(--ink-2);font-size:14px;align-self:center">자원 종류 태그</em></div>
 
     <h2 style="margin-top:80px">퀘스트 라인</h2>
     <p class="lead">현장에서 검증한 EMS를 한 단계씩 더 큰 시스템으로 넓혀 갑니다.</p>
@@ -425,7 +443,7 @@ function building(id,lvl,label,x,y,w,d,draw,mk){
     el('polygon',{points:pts([P(x-.15,y-.15),P(x+w+.15,y-.15),P(x+w+.15,y+d+.15),P(x-.15,y+d+.15)]),'class':'ring'},g);
     draw(g);
     B[id]=g;
-    if(mk){markerAt(id,lvl,mk[0],mk[1],mk[2])}
+    if(mk){markerAt(id,String(lvl).split(' ')[0],mk[0],mk[1],mk[2])}
   });
 }
 var markers=[];
@@ -435,7 +453,7 @@ function markerAt(id,lvl,x,y,z){markers.push({id:id,lvl:lvl,p:P(x,y,z)})}
 var houses=[[1,1,'#FFF4E2','#3E8E9E'],[4,1,'#FFE9EF','#E56B8A'],[1,3.6,'#EAF4FF','#4A6FD1'],[4,3.6,'#FFF4E2','#5C9E4E']];
 houses.forEach(function(h,idx){
   var id=idx===0?'houseA':'house'+idx;
-  building(id,2,'가정 '+(idx+1),h[0],h[1],2,1.8,function(g){
+  building(id,'2 4','가정 '+(idx+1),h[0],h[1],2,1.8,function(g){
     box(g,h[0],h[1],2,1.8,30,h[2]);
     windowsL(g,h[0],h[1],2,1.8,30,1,2);
     windowsR(g,h[0],h[1],2,1.8,30,1,2);
@@ -447,8 +465,19 @@ houses.forEach(function(h,idx){
 });
 markerAt('appliance',1,2,1.9,86);
 
-// Lv4 charging station (Secure EMS testbed)
-building('station',4,'EV 충전소',8.4,.6,4.4,3,function(g){
+// Lv4 community microgrid: boundary around the housing block + shared ESS
+add(-1,function(layer){
+  var g=el('g',{'class':'bld','data-id':'community','data-lvl':'4',tabindex:-1},layer);
+  el('polygon',{points:pts([P(.55,.55),P(6.95,.55),P(6.95,5.75),P(.55,5.75)]),fill:'rgba(79,227,255,.10)',stroke:'#1F56C4','stroke-width':2.4,'stroke-dasharray':'10 7'},g);
+});
+building('community',4,'주택 단지 공용 ESS · CEMS',6.05,.75,.75,1.5,function(g){
+  box(g,6.05,.75,.75,1.5,22,'#3FA36B');
+  el('polygon',{points:pts([P(6.8,1.0,8),P(6.8,1.4,8),P(6.8,1.4,16),P(6.8,1.0,16)]),fill:'#FFC93C'},g);
+  el('polygon',{points:pts([P(6.8,1.6,8),P(6.8,2.0,8),P(6.8,2.0,16),P(6.8,1.6,16)]),fill:'#FFC93C'},g);
+},[6.4,1.5,62]);
+
+// Lv3 charging station (Secure EMS testbed)
+building('station',3,'EV 충전소',8.4,.6,4.4,3,function(g){
   // charging pad + parking bays
   poly(g,[P(8.4,.6),P(12.8,.6),P(12.8,3.6),P(8.4,3.6)],'#D5DCE2');
   [8.75,10.15,11.55].forEach(function(bx){
@@ -500,7 +529,7 @@ function turbine(x,y){
 turbine(.3,12.2);turbine(2.2,13.6);
 
 // Lv4 factory (산업 설비)
-building('factory',4,'산업 설비',1,8.6,4,3,function(g){
+building('factory',3,'산업 설비',1,8.6,4,3,function(g){
   box(g,1,8.6,4,3,40,'#D9DEE3');
   // saw-tooth roof
   for(var s=0;s<4;s++){
@@ -527,7 +556,7 @@ building('tower','core','MRC-EMS 관제 타워',8.6,7.6,1.8,1.8,function(g){
 },[9.5,8.5,168]);
 
 // Lv4 office building
-building('office',4,'업무용 건물',11.3,7.8,2,2,function(g){
+building('office',3,'업무용 건물',11.3,7.8,2,2,function(g){
   box(g,11.3,7.8,2,2,150,'#9CC9E8');
   windowsL(g,11.3,7.8,2,2,150,9,3);
   windowsR(g,11.3,7.8,2,2,150,9,3);
@@ -547,7 +576,7 @@ add(26.5,function(layer){ // pylon
   var b1=P(13,12.6,0),b2=P(13.6,13.2,0),t=P(13.3,12.9,130);
   el('path',{d:'M'+b1[0]+' '+b1[1]+'L'+t[0]+' '+t[1]+'L'+b2[0]+' '+b2[1]+'M'+(t[0]-26)+' '+(t[1]+26)+'h52M'+(t[0]-18)+' '+(t[1]+52)+'h36',stroke:'#4B5570','stroke-width':2.4,fill:'none'},g);
 });
-treeAt(6.3,3.4,1);treeAt(.4,.4,.9);treeAt(6.4,.5,1.1);treeAt(12.8,.4,.8);
+treeAt(6.3,3.4,1);treeAt(.4,.4,.9);treeAt(12.8,.4,.8);
 
 /* draw objects back-to-front */
 var layerB=el('g',{},svg);
@@ -585,7 +614,7 @@ var routes=[
 ];
 var carColors=['#FF6B6B','#4FE3FF','#FFC93C','#FFFFFF'];
 var cars=routes.map(function(r,i){
-  var g=el('g',{'class':'bld car','data-id':'ev','data-lvl':3,tabindex:i===0?0:-1,role:'button','aria-label':'전기차'},carLayer);
+  var g=el('g',{'class':'bld car','data-id':'ev','data-lvl':1,tabindex:i===0?0:-1,role:'button','aria-label':'전기차'},carLayer);
   var horiz=i<2;
   var w=horiz?.7:.38,d=horiz?.38:.7;
   var inner=el('g',{},g);
@@ -595,12 +624,12 @@ var cars=routes.map(function(r,i){
   inner.setAttribute('transform','translate('+(-base[0])+','+(-base[1])+')');
   return {g:g,r:r,off:i*.27,speed:.035+i*.006};
 });
-markerAt('ev',3,2.6,6.5,40);
+markerAt('ev',1,2.6,6.5,40);
 
 /* markers */
 var mk=el('g',{},svg);
 var lvLabel={1:'Lv.1',2:'Lv.2',3:'Lv.3',4:'Lv.4',5:'Lv.5',core:'CORE'};
-var shortName={appliance:'가전',houseA:'가정',house1:'가정',house2:'가정',house3:'가정',ev:'전기차',station:'EV 충전소',factory:'공장',office:'빌딩',tower:'MRC-EMS',grid:'그리드'};
+var shortName={community:'단지',appliance:'가전',houseA:'가정',house1:'가정',house2:'가정',house3:'가정',ev:'전기차',station:'EV 충전소',factory:'공장',office:'빌딩',tower:'MRC-EMS',grid:'그리드'};
 markers.forEach(function(m){
   var g=el('g',{'class':'marker','data-id':m.id,'data-lvl':m.lvl,tabindex:0,role:'button','aria-label':m.id},mk);
   var pin=el('g',{'class':'pin'},g);
@@ -615,18 +644,20 @@ markers.forEach(function(m){
 /* ---------- content ---------- */
 var DATA={
   appliance:{lvl:'Lv.1',title:'가전 · 기기',desc:'에너지 관리는 기기 하나에서 시작합니다. 이 집 안의 에어컨·냉장고 같은 가전이 첫 번째 자원입니다.',vars:['소비 패턴','운전 상태','이상 징후','제어 가능 범위'],demo:{base:1.5,flex:.18,unit:'가전의 작동 모드와 기기 제약을 반영한 예시'}},
-  houseA:{lvl:'Lv.2',title:'가정 · 소규모 공간',desc:'가전, 지붕 태양광, ESS, 실내 환경이 서로 어떻게 맞물려 움직이는지 함께 봅니다.',vars:['가전','태양광','ESS','실내 환경','협조 운전'],demo:{base:4,flex:.25,unit:'가정의 가전·냉난방·분산자원을 반영한 예시'}},
-  ev:{lvl:'Lv.3',title:'전기차 · 충전기',desc:'도로를 달리는 전기차도 자원입니다. 언제, 얼마나, 어떤 속도로 충전할지가 조정 대상입니다.',vars:['충전 세션','배터리 잔량','요구 충전량','출력 제어'],demo:{base:11,flex:.32,unit:'요구 충전량, 배터리 잔량, 출차 시간을 더해야 하는 예시'}},
-  station:{lvl:'Lv.4',title:'EV 충전소',desc:'충전기·차량·전력·제어 명령·사용자 인증이 한곳에 모이는 첫 실증 현장입니다. 에너지 최적화와 이상탐지를 함께 시험합니다.',vars:['충전 세션','수전·계약전력','물리 접근','제어 명령','인증'],secure:true},
-  office:{lvl:'Lv.4',title:'업무용 건물',desc:'설비와 공간, 수전 용량, 운영비를 함께 고려하고 물리·사이버 보안까지 운영에 반영합니다.',vars:['설비','공간','수전 용량','운영비','물리·사이버 보안'],demo:{base:250,flex:.2,unit:'건물 부하를 단순화한 가상 예시'}},
-  factory:{lvl:'Lv.4',title:'산업 설비',desc:'공정 부하와 설비 가동 계획처럼 바꾸기 어려운 제약을 먼저 이해한 뒤, 조정할 수 있는 부분만 찾습니다.',vars:['공정 부하','가동 계획','설비 상태','피크 관리'],demo:{base:300,flex:.12,unit:'공정 제약이 큰 산업 부하의 가상 예시'}},
+  houseA:{lvl:'Lv.2',xems:'HEMS',kinds:['부하','발전','저장'],title:'가정 · 세대',desc:'가전, 지붕 태양광, ESS, 실내 환경이 서로 어떻게 맞물려 움직이는지 함께 봅니다.',vars:['가전','태양광','ESS','실내 환경','협조 운전'],demo:{base:4,flex:.25,unit:'가정의 가전·냉난방·분산자원을 반영한 예시'}},
+  ev:{lvl:'Lv.1',xems:'기기 제어 (EV-EMS)',kinds:['이동형','저장'],title:'전기차 · 이동형 기기',desc:'전기차는 가전처럼 하나의 기기이지만, 집(Lv.2)에서도 충전소(Lv.3)에서도 충전하는 이동형 자원입니다. 언제, 얼마나, 어떤 속도로 충전할지가 조정 대상입니다.',vars:['충전 세션','배터리 잔량','요구 충전량','출력 제어'],demo:{base:11,flex:.32,unit:'요구 충전량, 배터리 잔량, 출차 시간을 더해야 하는 예시'}},
+  station:{lvl:'Lv.3',xems:'EVCS-EMS',kinds:['부하','발전','이동형'],title:'EV 충전소 · 사업장',desc:'충전기·차량·전력·제어 명령·사용자 인증이 한곳에 모이는 첫 실증 현장입니다. 에너지 최적화와 이상탐지를 함께 시험합니다.',vars:['충전 세션','수전·계약전력','물리 접근','제어 명령','인증'],secure:true},
+  office:{lvl:'Lv.3',xems:'BEMS · HVAC EMS',kinds:['부하'],title:'업무용 건물',desc:'설비와 공간, 수전 용량, 운영비를 함께 고려하고 물리·사이버 보안까지 운영에 반영합니다.',vars:['설비','공간','수전 용량','운영비','물리·사이버 보안'],demo:{base:250,flex:.2,unit:'건물 부하를 단순화한 가상 예시'}},
+  factory:{lvl:'Lv.3',xems:'FEMS',kinds:['부하','저장'],title:'공장 · 산업 설비',desc:'공정 부하와 설비 가동 계획처럼 바꾸기 어려운 제약을 먼저 이해한 뒤, 조정할 수 있는 부분만 찾습니다.',vars:['공정 부하','가동 계획','설비 상태','피크 관리'],demo:{base:300,flex:.12,unit:'공정 제약이 큰 산업 부하의 가상 예시'}},
   tower:{lvl:'CORE',title:'MRC-EMS 관제 타워',core:true,desc:'대상은 달라도 핵심 엔진은 하나입니다. 자원 × 상황 × 관계를 함께 해석해 판단합니다.',pipeline:[['다차원 자원 모델','정격, 효율, 운전 한계 등 D1~D10 특성'],['관계 · 상황 모델','공간, 사용자, 요금, 계통 상태'],['데이터 신뢰도 평가','출처, 결측, 불확실성'],['물리 제약 검증','정격·배터리 잔량·전류·운전 한계'],['의사결정 · 최적화','스케줄과 제어량 계산'],['실행 · 피드백','현장 제어 후 결과를 다시 학습']]},
-  grid:{lvl:'Lv.5',title:'마이크로그리드 · VPP',desc:'현장 EMS에서 검증한 유연성을 필요할 때 상위 계통으로 연계합니다. 변전소와 ESS, 풍력, 송전탑이 도시를 전력망에 잇습니다.',vars:['ESS','풍력','변전소','DR','VPP'],road:true}
+  grid:{lvl:'Lv.5',xems:'VPP · DR · DSO 연계',kinds:['발전','저장'],title:'계통 · 시장',desc:'단지와 현장에서 검증한 유연성을 배전망(DSO)과 전력시장으로 연계합니다. 변전소와 대형 ESS, 풍력, 송전탑이 도시를 계통에 잇고, VPP가 자원을 모아 DR과 전력거래에 참여합니다.',vars:['배전망(DSO)','VPP','DR','전력거래','정산'],road:true},
+  community:{lvl:'Lv.4',xems:'CEMS · MG EMS',kinds:['부하','발전','저장'],title:'단지 · 마이크로그리드',desc:'여러 세대와 공용 ESS, 지붕 태양광을 하나의 단지로 묶어 운영합니다. 세대마다 HEMS가 돌고, 그 위에서 CEMS가 단지 전체의 피크와 자가소비를 조정합니다.',vars:['세대 HEMS','공용 ESS','지붕 태양광','단지 피크','자가소비'],demo:{base:20,flex:.3,unit:'주택 4세대와 공용 ESS를 단순화한 가상 예시'}}
 };
 ['house1','house2','house3'].forEach(function(id){DATA[id]=DATA.houseA});
 markers.forEach(function(m){var g=mk.querySelector('[data-id="'+m.id+'"]');if(g&&DATA[m.id])g.setAttribute('aria-label',DATA[m.id].title)});
 
 var panel=document.getElementById('panel');
+var KIND={'부하':'load','발전':'gen','저장':'store','이동형':'mobile'};
 var SCEN={
   normal:{v:['48 kW','50 kW','정상'],s:['ok','ok','ok'],verdict:'ok',t:'정상 운영',d:'계측 전력과 지시 출력, 이용자 인증 정보가 허용 오차 안에서 일치합니다.',hud:['정상','']},
   physical:{v:['24 kW','25 kW','외함 개방'],s:['ok','ok','alarm'],verdict:'warn',t:'현장 접근 확인 필요',d:'충전기 외함이 열렸습니다. 유지보수 일정, 출입 권한, 현장 센서를 함께 확인합니다.',hud:['확인 필요','warn']},
@@ -636,7 +667,7 @@ var scenario='normal';
 function fmt(v){return (v>=100?Math.round(v):v.toFixed(1))+' kW'}
 function render(id){
   var D=DATA[id];if(!D)return;
-  var h='<span class="tag'+(D.core?' core':'')+'">'+D.lvl+'</span><h2>'+D.title+'</h2><p>'+D.desc+'</p>';
+  var h='<span class="tag'+(D.core?' core':'')+'">'+D.lvl+(D.xems?' · '+D.xems:'')+'</span><h2>'+D.title+'</h2>'+(D.kinds?'<div class="kinds">'+D.kinds.map(function(k){return '<span class="k-'+KIND[k]+'">'+k+'</span>'}).join('')+'</div>':'')+'<p>'+D.desc+'</p>';
   if(D.vars)h+='<div class="vars">'+D.vars.map(function(v){return '<span>'+v+'</span>'}).join('')+'</div>';
   if(D.demo){
     h+='<div class="box"><h3>운전 강도를 바꿔 보세요</h3><div class="bars">'+
@@ -659,7 +690,7 @@ function render(id){
   if(D.road){
     h+='<div class="box"><h3>상위 연계는 마지막 단계</h3><ol class="steps"><li><span>자원 모델<small>기기별 상태·제약·관계 정의</small></span></li><li><span>Secure EMS 실증<small>계측·제어·물리보안 데이터 융합</small></span></li><li><span>현장 확장<small>가정·건물·충전소·마이크로그리드</small></span></li><li><span>상위 연계<small>필요할 때 DR·VPP·계통 통합</small></span></li></ol></div>';
   }
-  if(id==='houseA')h+='<button class="gbtn" id="lookIn" style="margin-top:14px;width:100%">집 안 가전 들여다보기 (Lv.1)</button>';
+  if(id==='houseA')h+='<button class="gbtn" id="lookIn" style="margin-top:14px;width:100%">집 안 기기 들여다보기 (Lv.1)</button>';
   panel.innerHTML=h;
   var li=document.getElementById('lookIn');if(li)li.addEventListener('click',function(){document.querySelector('[data-level="1"]').click()});
   if(D.demo){
@@ -771,7 +802,7 @@ function drawStack(){
 }
 function renderApp(k){
   var a=APP[k];
-  var h='<span class="tag'+(a.core?' core':'')+'">'+(a.core?'Lv.1 · 관측':'Lv.1 · 가전')+'</span><h2>'+a.name+(a.core?'':'<span class="badge '+CTL[a.ctl][1]+'">'+CTL[a.ctl][0]+'</span>')+'</h2><p>'+a.how+'</p>';
+  var h='<span class="tag'+(a.core?' core':'')+'">'+(a.core?'Lv.1 · 관측':'Lv.1 · 기기')+'</span><h2>'+a.name+(a.core?'':'<span class="badge '+CTL[a.ctl][1]+'">'+CTL[a.ctl][0]+'</span>')+'</h2><p>'+a.how+'</p>';
   h+='<div class="vars">'+a.vars.map(function(v){return '<span>'+v+'</span>'}).join('')+'</div>';
   if(!a.core){
     h+='<div class="box"><h3>사용 강도를 바꿔 보세요</h3><div class="bars">'+
@@ -783,7 +814,7 @@ function renderApp(k){
   }else{
     h+='<div class="note"><b>데이터가 먼저입니다.</b> 가전별 계측이 없으면 분전반 회로 데이터로 가전 상태를 추정합니다. 측정값이 비거나 튀면 신뢰도를 낮추고 자동 제어를 멈춥니다.</div>';
   }
-  h+='<div class="note" style="margin-top:12px">가전 하나하나의 특성을 모으면 <b>Lv.2 가정</b>이 됩니다. 도시로 돌아가 다른 레벨도 확인해 보세요.</div>';
+  h+='<div class="note" style="margin-top:12px">기기 하나하나의 특성을 모으면 <b>Lv.2 가정</b>이 됩니다. 도시로 돌아가 다른 레벨도 확인해 보세요.</div>';
   panel.innerHTML=h;
   if(!a.core){
     var r=document.getElementById('aRange');
@@ -807,6 +838,7 @@ function openRoom(){
   if(innerWidth<=1000)room.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
 }
 function closeRoom(){room.hidden=true}
+document.getElementById('roomEv').addEventListener('click',function(){select('ev')});
 document.getElementById('roomClose').addEventListener('click',function(){
   closeRoom();lvBtns.forEach(function(x){x.setAttribute('aria-pressed',x.dataset.level==='0')});
   svg.classList.remove('dim');select('houseA');
@@ -814,13 +846,13 @@ document.getElementById('roomClose').addEventListener('click',function(){
 
 /* levels */
 var lvBtns=document.querySelectorAll('[data-level]');
-var lvFirst={1:'appliance',2:'houseA',3:'ev',4:'station',5:'grid'};
+var lvFirst={1:'appliance',2:'houseA',3:'station',4:'community',5:'grid'};
 lvBtns.forEach(function(b){b.addEventListener('click',function(){
   lvBtns.forEach(function(x){x.setAttribute('aria-pressed',x===b)});
   var L=+b.dataset.level;
   svg.classList.toggle('dim',L>0);
   svg.querySelectorAll('.bld,.marker').forEach(function(g){
-    var l=g.dataset.lvl;var on=L===0||String(L)===l||(L===1&&g.dataset.id==='houseA')||(L===1&&g.dataset.id==='appliance');
+    var l=' '+(g.dataset.lvl||'')+' ';var on=L===0||l.indexOf(' '+L+' ')>=0||(L===1&&g.dataset.id==='houseA');
     g.classList.toggle('on',on);
   });
   if(L===1){openRoom()}else{closeRoom();if(L>0)select(lvFirst[L])}
