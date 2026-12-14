@@ -65,7 +65,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 
 .stage{position:relative;flex:1;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;padding:0 clamp(12px,2.5vw,28px) 16px}
 .map{position:relative;min-height:0;display:flex;align-items:center;justify-content:center}
-.map svg.city{width:100%;height:auto;max-height:calc(100svh - 210px);overflow:visible}
+.map svg.city{width:100%;height:auto;max-height:calc(100svh - 190px);overflow:visible;transition:filter .8s}
 .intro{position:absolute;left:0;top:0;max-width:320px;z-index:3;padding:16px 18px}
 .intro h1{font-family:var(--game);font-weight:400;font-size:clamp(24px,2.4vw,30px);line-height:1.2;padding-right:20px}
 .intro p{font-size:14px;color:#D3DCF2;margin-top:6px}
@@ -552,9 +552,6 @@ markers.forEach(function(m){
   el('text',{x:x,y:y-12,'text-anchor':'middle','font-size':15,fill:'#0F1836'},pin).textContent=lvLabel[m.lvl];
 });
 
-/* night veil */
-var veil=el('rect',{x:-200,y:-200,width:1400,height:1100,fill:'#1D2B53','class':'nightveil',opacity:0,style:'mix-blend-mode:multiply'},svg);
-svg.insertBefore(veil,beams);
 
 /* ---------- content ---------- */
 var DATA={
@@ -672,7 +669,7 @@ function toggle(id,force){
 ['mEms','mGuard','mTwin','mTime'].forEach(function(id){document.getElementById(id).addEventListener('click',function(){toggle(id)})});
 
 /* ---------- simulation loop ---------- */
-var hour=14,running=!reduce,last=performance.now(),acc=0,sparkT=0;
+var qh=parseFloat(new URLSearchParams(location.search).get('t'));var hour=(qh>=0&&qh<24)?qh:14,running=!reduce,last=performance.now(),acc=0,sparkT=0;
 if(reduce)document.getElementById('mTime').setAttribute('aria-pressed','false');
 var clock=document.getElementById('clock'),clockIco=document.getElementById('clockIco').querySelector('use');
 var game=document.getElementById('game');
@@ -687,7 +684,7 @@ function sim(){
   document.getElementById('sFlex').textContent=Math.round(flex)+' kW';
   var night=hour<6||hour>=19;
   var dusk=hour>=17&&hour<19?(hour-17)/2:hour>=5&&hour<7?1-(hour-5)/2:night?1:0;
-  veil.setAttribute('opacity',(dusk*.45).toFixed(2));
+  svg.style.filter=dusk>0?'brightness('+(1-.32*dusk).toFixed(2)+') saturate('+(1-.15*dusk).toFixed(2)+')':'';
   svg.classList.toggle('night',dusk>.5);game.classList.toggle('night',dusk>.6);
   clockIco.setAttribute('href',dusk>.5?'#i-moon':'#i-sun');
   var hh=Math.floor(hour),mm=Math.floor((hour-hh)*60/10)*10;
