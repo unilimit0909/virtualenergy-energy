@@ -8,7 +8,7 @@
 | v2 · MRC-EMS | [v2-mrc-ems/index.html](./v2-mrc-ems/index.html) | 기존 홈페이지 구조를 유지하며 MRC-EMS · xEMS · Secure EMS 중심으로 개편 |
 | v3 · EMS First | [v3-ems-first/index.html](./v3-ems-first/index.html) | 사용자가 제공한 Device-to-Grid 독립 HTML 시안 · 자원별 EMS/보안 데모 |
 | v4 · Device to Grid | [v4-device-to-grid/index.html](./v4-device-to-grid/index.html) | v3 내용을 다듬은 버전 · 단선결선도·배전반 모티프, Pretendard/Archivo 글꼴, 직접 그린 선 아이콘, 게이지·표시등 데모 |
-| v5 · Energy City | [v5-energy-city/index.html](./v5-energy-city/index.html) | v4 내용을 게임형 아이소메트릭 가상 도시로 표현 · 건물 클릭 시 자원별 EMS·이상탐지 데모, 레벨 필터, EMS·보안·디지털 트윈 모드, 낮밤 시간 흐름 |
+| v5 · Energy City | [v5-energy-city/index.html](./v5-energy-city/index.html) | v4 내용을 게임형 아이소메트릭 가상 도시로 표현 · 건물 클릭 시 자원별 EMS·이상탐지 데모, Lv.1 집 안 가전별 보기, 레벨 필터, EMS·보안·디지털 트윈 모드, 낮밤 시간 흐름 |
 
 ## 브라우저 미리보기 (GitHub Pages가 main 루트로 활성화된 경우)
 

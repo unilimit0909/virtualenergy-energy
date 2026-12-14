@@ -168,6 +168,32 @@ ol.steps small{display:block;color:#9FB0DA;font-size:12px}
   .panTip{display:block}
 }
 .scroller{width:100%;display:flex;justify-content:center}
+.room{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;padding:14px 16px 16px;overflow:auto}
+.room[hidden]{display:none}
+.room-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.room-head h2{font-family:var(--game);font-weight:400;font-size:26px;line-height:1.1}
+.room-head p{font-size:13px;color:#C9D3EE}
+.room-head .gbtn{font-size:16px}
+.room svg.roomsvg{width:100%;height:auto;flex:1;min-height:0;max-height:calc(100svh - 330px);display:block;margin:6px auto 0}
+.room .app{cursor:pointer}
+.room .app:hover polygon{filter:brightness(1.1)}
+.room .app.sel .ring{opacity:1}
+.room .app .ring{opacity:0;fill:none;stroke:var(--power);stroke-width:3;stroke-dasharray:8 6;animation:march 1s linear infinite}
+.stack{margin-top:10px}
+.stack .row{display:flex;justify-content:space-between;font-size:13px;color:#C9D3EE;margin-bottom:6px}
+.stack .row b{font-family:var(--game);font-weight:400;font-size:18px;color:#fff}
+.stack .bar{display:flex;height:22px;border-radius:8px;overflow:hidden;border:2px solid #0A1029;background:#25335F}
+.stack .bar button{height:100%;border-right:2px solid #0A1029;position:relative;min-width:6px}
+.stack .bar button:last-child{border-right:0}
+.stack .bar button i{position:absolute;left:0;top:0;bottom:0;background:repeating-linear-gradient(135deg,rgba(79,227,255,.95) 0 5px,rgba(79,227,255,.55) 5px 10px)}
+.stack .bar button.sel{outline:3px solid var(--power);outline-offset:-3px}
+.stack .keys{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:12px;color:#C9D3EE}
+.stack .keys span{display:inline-flex;align-items:center;gap:5px}
+.stack .keys em{width:10px;height:10px;border-radius:3px;display:inline-block}
+.badge{display:inline-block;font-family:var(--game);font-size:15px;padding:1px 10px;border-radius:8px;margin-left:6px;vertical-align:middle}
+.badge.yes{background:var(--ok);color:var(--navy-2)}.badge.lim{background:var(--warn);color:var(--navy-2)}.badge.no{background:#8E9BC4;color:var(--navy-2)}
+.roomscroll{flex:1;min-height:0;display:flex}
+@media (max-width:1000px){.room{position:relative;inset:auto;margin-bottom:10px}.roomscroll{display:block;overflow-x:auto;margin:0 -16px;padding:0 8px}.room svg.roomsvg{max-height:none;min-width:620px}}
 .panTip{display:none;font-size:12px;color:var(--ink-2);text-align:center;margin-top:4px}
 .game.night .panTip{color:#C9D3EE}
 @media (max-width:560px){
@@ -254,6 +280,14 @@ footer a{color:#fff;font-weight:600}
       </div>
       <div class="scroller" id="scroller"><svg class="city ems" id="city" viewBox="0 0 980 640" role="group" aria-label="아이소메트릭 가상 도시 지도. 각 건물은 버튼입니다."></svg></div>
       <p class="panTip">도시를 좌우로 밀어서 둘러보세요</p>
+      <div class="room chip" id="room" hidden aria-label="집 안 가전 보기">
+        <div class="room-head">
+          <div><h2>집 안 들여다보기 · Lv.1 가전</h2><p>가전을 하나씩 눌러 보세요. EMS는 가전마다 다른 상태와 제약을 따로 봅니다.</p></div>
+          <button class="gbtn" id="roomClose">도시로 돌아가기</button>
+        </div>
+        <div class="roomscroll"><svg class="roomsvg" id="roomSvg" viewBox="0 0 760 470" role="group" aria-label="아이소메트릭 거실·주방. 각 가전은 버튼입니다."></svg></div>
+        <div class="stack" id="stack"></div>
+      </div>
     </div>
 
     <aside class="panel chip" id="panel" aria-live="polite" aria-label="선택한 자원 정보"></aside>
@@ -600,7 +634,9 @@ function render(id){
   if(D.road){
     h+='<div class="box"><h3>상위 연계는 마지막 단계</h3><ol class="steps"><li><span>자원 모델<small>기기별 상태·제약·관계 정의</small></span></li><li><span>Secure EMS 실증<small>계측·제어·물리보안 데이터 융합</small></span></li><li><span>현장 확장<small>가정·건물·충전소·마이크로그리드</small></span></li><li><span>상위 연계<small>필요할 때 DR·VPP·계통 통합</small></span></li></ol></div>';
   }
+  if(id==='houseA')h+='<button class="gbtn" id="lookIn" style="margin-top:14px;width:100%">집 안 가전 들여다보기 (Lv.1)</button>';
   panel.innerHTML=h;
+  var li=document.getElementById('lookIn');if(li)li.addEventListener('click',function(){document.querySelector('[data-level="1"]').click()});
   if(D.demo){
     var r=document.getElementById('pRange');
     var upd=function(){var k=+r.value,now=D.demo.base*k/100,fl=now*D.demo.flex;
@@ -632,6 +668,8 @@ function setScenario(sc){
 /* selection */
 var selected=null;
 function select(id){
+  if(id==='appliance'){openRoom();return}
+  closeRoom();
   var key=(id==='house1'||id==='house2'||id==='house3')?id:id;
   svg.querySelectorAll('.bld.sel').forEach(function(g){g.classList.remove('sel')});
   svg.querySelectorAll('.bld[data-id="'+(id==='appliance'?'houseA':id)+'"]').forEach(function(g){g.classList.add('sel')});
@@ -642,6 +680,112 @@ function select(id){
 svg.addEventListener('click',function(e){var t=e.target.closest('[data-id]');if(t)select(t.dataset.id)});
 svg.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){var t=e.target.closest('[data-id]');if(t){e.preventDefault();select(t.dataset.id)}}});
 document.getElementById('introX').addEventListener('click',function(){document.getElementById('intro').classList.add('hide')});
+
+
+/* ---------- Lv.1: inside the house ---------- */
+var APP={
+  ac:{name:'에어컨',kw:1.8,flex:.35,ctl:'yes',col:'#4FE3FF',how:'설정온도를 1~2℃ 조정하거나 미리 냉방해 두는 방식으로 피크 시간 사용을 줄입니다.',vars:['실내 온도','설정 온도','운전 모드','재실 여부']},
+  hp:{name:'히트펌프 온수기',kw:2.5,flex:.6,ctl:'yes',col:'#FF9EB5',how:'온수를 미리 데워 두고(축열), 가동 시간을 요금이 낮거나 태양광이 남는 시간으로 옮깁니다.',vars:['탱크 온도','온수 사용 패턴','요금 시간대']},
+  washer:{name:'세탁기',kw:2.0,flex:.9,ctl:'yes',col:'#C4B5FD',how:'사용자가 정한 완료 시각은 지키면서 시작 시간만 옮깁니다.',vars:['예약 여부','코스','완료 희망 시각']},
+  fridge:{name:'냉장고',kw:.15,flex:.2,ctl:'lim',col:'#9FD484',how:'내부 온도가 최우선입니다. 제상 시간을 조금 늦추는 정도만 조정합니다.',vars:['내부 온도','제상 주기','문 열림']},
+  light:{name:'조명',kw:.2,flex:.3,ctl:'yes',col:'#FFE08A',how:'재실 여부와 밝기에 맞춰 디밍합니다.',vars:['재실','조도','디밍 단계']},
+  cook:{name:'인덕션',kw:3.0,flex:0,ctl:'no',col:'#FF8A65',how:'조리 중에는 제어하지 않습니다. 사용 패턴만 관측해 다른 가전의 계획에 반영합니다.',vars:['사용 시간대','출력 단계']},
+  tv:{name:'TV',kw:.15,flex:0,ctl:'no',col:'#8E9BC4',how:'사용자 편의가 우선입니다. 대기전력만 관리합니다.',vars:['사용 시간','대기전력']},
+  meter:{name:'스마트 분전반 · 계량기',short:'분전반·계량기',kw:null,core:true,how:'회로별 전력을 측정해 가전 단위의 상태와 이상 징후를 추정하는 관측 지점입니다. 측정값의 신뢰도도 함께 평가합니다.',vars:['회로별 전력','전압 · 전류','이상 징후','데이터 결측']}
+};
+var CTL={yes:['조정 가능','yes'],lim:['제한적','lim'],no:['제어 안 함','no']};
+var appOrder=['ac','hp','washer','cook','fridge','light','tv'];
+var appIntensity={};appOrder.forEach(function(k){appIntensity[k]=60});
+var roomSvg=document.getElementById('roomSvg'),room=document.getElementById('room'),roomDrawn=false,selApp=null;
+function drawRoom(){
+  var sv={TW:TW,TH:TH,X0:X0,Y0:Y0};TW=96;TH=48;X0=372;Y0=150;
+  var g0=el('g',{},roomSvg);
+  // floor + walls
+  poly(g0,[P(0,0),P(6,0),P(6,5),P(0,5)],'#E9D8BC');
+  for(var i=0;i<6;i++)for(var j=0;j<5;j++)if((i+j)%2)el('polygon',{points:pts([P(i,j),P(i+1,j),P(i+1,j+1),P(i,j+1)]),fill:'#DFC9A6'},g0);
+  poly(g0,[P(0,0,0),P(6,0,0),P(6,0,110),P(0,0,110)],'#F6EFE3');
+  poly(g0,[P(0,0,0),P(0,5,0),P(0,5,110),P(0,0,110)],'#EADFCC');
+  // window on back wall
+  el('polygon',{points:pts([P(1.9,0,48),P(3.2,0,48),P(3.2,0,92),P(1.9,0,92)]),fill:'#BFE3F5',stroke:STROKE,'stroke-width':1.4},g0);
+  // rug + sofa (decor)
+  el('polygon',{points:pts([P(1.6,2.4),P(3.8,2.4),P(3.8,4.2),P(1.6,4.2)]),fill:'#C9B8E8',opacity:.7},g0);
+  box(g0,1.8,3.7,1.9,.7,14,'#7A86C9');box(g0,1.8,4.2,1.9,.25,26,'#6873B8');
+  var items=[];
+  function app(id,depth,draw,mx,my,mz){items.push({id:id,d:depth,draw:draw,m:[mx,my,mz]})}
+  app('hp',1.6,function(g){box(g,.1,.1,.8,.8,66,'#F7F7F7');el('polygon',{points:pts([P(.9,.3,40),P(.9,.7,40),P(.9,.7,52),P(.9,.3,52)]),fill:'#FF9EB5'},g)},.75,.3,100);
+  app('ac',2.6,function(g){box(g,0,1.6,.3,1.3,20,'#FFFFFF',72);el('polygon',{points:pts([P(.3,1.75,75),P(.3,2.75,75),P(.3,2.75,78),P(.3,1.75,78)]),fill:'#4FE3FF'},g)},.15,2.3,118);
+  app('tv',3.6,function(g){box(g,3.6,0,1.3,.12,34,'#1D2B53',34);box(g,3.75,.12,1,.5,8,'#8A6A4A',0);box(g,4.1,.06,.3,.1,26,'#444C66',8)},3.9,.1,80);
+  app('cook',5.6,function(g){box(g,4.4,1.4,1.5,.9,32,'#F2E6D2');el('polygon',{points:pts([P(4.55,1.55,32),P(5.75,1.55,32),P(5.75,2.15,32),P(4.55,2.15,32)]),fill:'#1D2B53'},g);el('ellipse',{cx:P(4.9,1.85,32)[0],cy:P(4.9,1.85,32)[1],rx:10,ry:5,fill:'none',stroke:'#FF8A65','stroke-width':2},g);el('ellipse',{cx:P(5.4,1.85,32)[0],cy:P(5.4,1.85,32)[1],rx:10,ry:5,fill:'none',stroke:'#FF8A65','stroke-width':2},g)},5.15,1.85,58);
+  app('fridge',5.8,function(g){box(g,5,0,.95,.95,82,'#DCE6EE');el('line',{x1:P(5.95,.05,46)[0],y1:P(5.95,.05,46)[1],x2:P(5.95,.9,46)[0],y2:P(5.95,.9,46)[1],stroke:STROKE,'stroke-width':1.2},g);el('polygon',{points:pts([P(5.95,.15,56),P(5.95,.2,56),P(5.95,.2,70),P(5.95,.15,70)]),fill:'#8E9BC4'},g)},5.6,.6,120);
+  app('washer',4.6,function(g){box(g,.05,3.9,.95,.95,36,'#FFFFFF');var c=P(1,4.37,18);el('ellipse',{cx:c[0],cy:c[1],rx:11,ry:13,fill:'#BFE3F5',stroke:STROKE,'stroke-width':1.6},g);el('ellipse',{cx:c[0],cy:c[1],rx:6,ry:7,fill:'#C4B5FD'},g)},.5,4.35,60);
+  app('meter',3.2,function(g){box(g,0,3.0,.12,.6,34,'#C9D1D8',40);el('polygon',{points:pts([P(.12,3.1,52),P(.12,3.5,52),P(.12,3.5,66),P(.12,3.1,66)]),fill:'#2FD27A'},g)},.06,3.4,58);
+  app('light',9,function(g){var top=P(3,2.5,110),bot=P(3,2.5,84);el('line',{x1:top[0],y1:top[1],x2:bot[0],y2:bot[1],stroke:STROKE,'stroke-width':1.6},g);el('path',{d:'M'+(bot[0]-16)+' '+(bot[1]+10)+'Q'+bot[0]+' '+(bot[1]-12)+' '+(bot[0]+16)+' '+(bot[1]+10)+'z',fill:'#FFE08A',stroke:STROKE,'stroke-width':1.6},g);el('ellipse',{cx:bot[0],cy:bot[1]+12,rx:30,ry:10,fill:'#FFE08A',opacity:.35},g)},3,2.5,140);
+  items.sort(function(a,b){return a.d-b.d}).forEach(function(it){
+    var g=el('g',{'class':'app','data-app':it.id,tabindex:0,role:'button','aria-label':APP[it.id].name},roomSvg);
+    var b=it.m;el('ellipse',{cx:P(b[0],b[1])[0],cy:P(b[0],b[1])[1],rx:46,ry:23,'class':'ring'},g);
+    it.draw(g);
+  });
+  // name pins
+  items.forEach(function(it){
+    var a=APP[it.id],lab=a.short||a.name,p=P(it.m[0],it.m[1],it.m[2]),w=lab.length*14+22,g=el('g',{'class':'app marker','data-app':it.id},roomSvg);
+    var pin=el('g',{'class':'pin'},g),col=a.core?'#4FE3FF':(a.ctl==='no'?'#C9D3EE':'#FFC93C');
+    el('path',{d:'M'+(p[0]-w/2)+' '+(p[1]-30)+'h'+w+'a6 6 0 0 1 6 6v12a6 6 0 0 1-6 6h-'+(w/2-6)+'l-6 7-6-7h-'+(w/2-6)+'a6 6 0 0 1-6-6v-12a6 6 0 0 1 6-6z',fill:col,stroke:STROKE,'stroke-width':2},pin);
+    el('text',{x:p[0],y:p[1]-13,'text-anchor':'middle','font-size':15,fill:'#0F1836','font-family':'Do Hyeon, Pretendard Variable, sans-serif'},pin).textContent=lab;
+  });
+  roomSvg.addEventListener('click',function(e){var t=e.target.closest('[data-app]');if(t)selectApp(t.dataset.app)});
+  roomSvg.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){var t=e.target.closest('[data-app]');if(t){e.preventDefault();selectApp(t.dataset.app)}}});
+  TW=sv.TW;TH=sv.TH;X0=sv.X0;Y0=sv.Y0;roomDrawn=true;
+}
+function drawStack(){
+  var tot=0,fx=0;appOrder.forEach(function(k){var v=APP[k].kw*appIntensity[k]/100;tot+=v;fx+=v*APP[k].flex});
+  var h='<div class="row"><span>이 집의 가전별 소비 <small style="color:#8E9BC4">(빗금 = 조정 가능한 몫)</small></span><span><b>'+tot.toFixed(1)+' kW</b> 중 조정 가능 <b style="color:var(--data)">'+fx.toFixed(1)+' kW</b></span></div><div class="bar">';
+  appOrder.forEach(function(k){var a=APP[k],v=a.kw*appIntensity[k]/100;h+='<button style="width:'+(v/tot*100).toFixed(2)+'%;background:'+a.col+'" data-app="'+k+'" aria-label="'+a.name+' '+v.toFixed(2)+' kW"'+(selApp===k?' class="sel"':'')+'><i style="width:'+(a.flex*100)+'%"></i></button>'});
+  h+='</div><div class="keys">'+appOrder.map(function(k){return '<span><em style="background:'+APP[k].col+'"></em>'+APP[k].name+'</span>'}).join('')+'</div>';
+  var st=document.getElementById('stack');st.innerHTML=h;
+  st.querySelectorAll('[data-app]').forEach(function(b){b.addEventListener('click',function(){selectApp(b.dataset.app)})});
+}
+function renderApp(k){
+  var a=APP[k];
+  var h='<span class="tag'+(a.core?' core':'')+'">'+(a.core?'Lv.1 · 관측':'Lv.1 · 가전')+'</span><h2>'+a.name+(a.core?'':'<span class="badge '+CTL[a.ctl][1]+'">'+CTL[a.ctl][0]+'</span>')+'</h2><p>'+a.how+'</p>';
+  h+='<div class="vars">'+a.vars.map(function(v){return '<span>'+v+'</span>'}).join('')+'</div>';
+  if(!a.core){
+    h+='<div class="box"><h3>사용 강도를 바꿔 보세요</h3><div class="bars">'+
+      '<div class="bar"><label>현재 소비 <b id="aNow"></b></label><div class="meter"><i id="aNowBar"></i></div></div>'+
+      '<div class="bar"><label>조정 가능 <b id="aFlex"></b></label><div class="meter flex"><i id="aFlexBar"></i></div></div></div>'+
+      '<label class="fine" for="aRange" style="display:flex;justify-content:space-between;color:#C9D3EE;margin-top:14px">사용 강도 <b id="aPct" style="font-family:var(--game);font-weight:400;font-size:17px;color:#fff"></b></label>'+
+      '<input type="range" id="aRange" min="0" max="100" step="5" value="'+appIntensity[k]+'">'+
+      '<p class="fine">정격 약 '+a.kw+' kW를 가정한 가상 값입니다.</p></div>';
+  }else{
+    h+='<div class="note"><b>데이터가 먼저입니다.</b> 가전별 계측이 없으면 분전반 회로 데이터로 가전 상태를 추정합니다. 측정값이 비거나 튀면 신뢰도를 낮추고 자동 제어를 멈춥니다.</div>';
+  }
+  h+='<div class="note" style="margin-top:12px">가전 하나하나의 특성을 모으면 <b>Lv.2 가정</b>이 됩니다. 도시로 돌아가 다른 레벨도 확인해 보세요.</div>';
+  panel.innerHTML=h;
+  if(!a.core){
+    var r=document.getElementById('aRange');
+    var upd=function(){var k2=+r.value;appIntensity[k]=k2;var now=a.kw*k2/100,f=now*a.flex;
+      document.getElementById('aPct').textContent=k2+'%';
+      document.getElementById('aNow').textContent=now.toFixed(2)+' kW';document.getElementById('aFlex').textContent=f.toFixed(2)+' kW';
+      document.getElementById('aNowBar').style.width=k2+'%';document.getElementById('aFlexBar').style.width=(k2*a.flex)+'%';drawStack();};
+    r.addEventListener('input',upd);upd();
+  }else drawStack();
+}
+function selectApp(k){
+  selApp=k;
+  roomSvg.querySelectorAll('.app.sel').forEach(function(g){g.classList.remove('sel')});
+  roomSvg.querySelectorAll('.app[data-app="'+k+'"]').forEach(function(g){g.classList.add('sel')});
+  renderApp(k);
+}
+function openRoom(){
+  if(!roomDrawn)drawRoom();
+  room.hidden=false;document.getElementById('intro').classList.add('hide');
+  selectApp(selApp||'ac');
+  if(innerWidth<=1000)room.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
+}
+function closeRoom(){room.hidden=true}
+document.getElementById('roomClose').addEventListener('click',function(){
+  closeRoom();lvBtns.forEach(function(x){x.setAttribute('aria-pressed',x.dataset.level==='0')});
+  svg.classList.remove('dim');select('houseA');
+});
 
 /* levels */
 var lvBtns=document.querySelectorAll('[data-level]');
@@ -654,7 +798,7 @@ lvBtns.forEach(function(b){b.addEventListener('click',function(){
     var l=g.dataset.lvl;var on=L===0||String(L)===l||(L===1&&g.dataset.id==='houseA')||(L===1&&g.dataset.id==='appliance');
     g.classList.toggle('on',on);
   });
-  if(L>0)select(lvFirst[L]);
+  if(L===1){openRoom()}else{closeRoom();if(L>0)select(lvFirst[L])}
 })});
 
 /* modes */
