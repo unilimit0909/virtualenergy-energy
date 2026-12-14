@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Virtual Energy City | 가전에서 전력망까지, 플레이하며 보는 EMS</title>
-<meta name="description" content="버추얼에너지의 MRC-EMS와 Secure EMS를 게임처럼 둘러보는 가상 에너지 도시. 건물을 눌러 자원별 EMS와 이상탐지 데모를 확인하세요.">
+<meta name="description" content="버추얼에너지의 MRC-EMS와 ADS &amp; CPS Security를 게임처럼 둘러보는 가상 에너지 도시. 건물을 눌러 자원별 EMS와 이상탐지 데모를 확인하세요.">
 <meta name="theme-color" content="#BFE3F5">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -16,7 +16,7 @@
   v5 · Virtual Energy City
   A playable isometric town. Daylight toy-city palette; the UI is chunky
   "game chrome" (navy panels with a hard bottom edge). Yellow = power,
-  cyan = control/data, mint dome = Secure EMS, red = alarm.
+  cyan = control/data, mint dome = ADS &amp; CPS Security, red = alarm.
 */
 :root{
   --sky:#BFE3F5; --sky-2:#EAF6FB;
@@ -144,6 +144,22 @@ ol.steps small{display:block;color:#9FB0DA;font-size:12px}
 .city.ems .beam.data{opacity:.65}
 .beam.power{stroke:var(--power);stroke-width:3}
 .beam.data{stroke:var(--data);stroke-width:2;stroke-dasharray:4 6}
+.wire{fill:none;stroke:#3B4256;stroke-width:1.6}
+.wireflow{fill:none;stroke:var(--power);stroke-width:2.6;stroke-linecap:round;stroke-dasharray:2 16;animation:wflow 1.1s linear infinite}
+.city.export .wireflow{stroke:#6EF0A0;animation-direction:reverse}
+@keyframes wflow{to{stroke-dashoffset:-36}}
+.drpath{fill:none;stroke:var(--data);stroke-width:3;stroke-dasharray:6 10;opacity:0}
+.city.dr .drpath{opacity:1;animation:wflow .6s linear infinite reverse}
+.ess-glow{opacity:0;transition:opacity .4s}
+.city.dr .ess-glow,.city.surplus .ess-glow{opacity:1;animation:blink 1.2s infinite}
+.toast{position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:6;padding:10px 16px;font-size:14px;max-width:min(560px,90%);text-align:center;opacity:0;pointer-events:none;transition:opacity .3s}
+.toast.show{opacity:1}
+.toast b{font-family:var(--game);font-weight:400;font-size:17px;color:var(--power);margin-right:6px}
+.evtbtns{display:grid;gap:8px;margin-top:4px}
+.evtbtns .gbtn{justify-content:flex-start;font-size:16px}
+.flowread{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:10px 12px;border-radius:10px;background:#18234A;border:2px solid #0A1029}
+.flowread b{font-family:var(--game);font-weight:400;font-size:22px}
+@media (prefers-reduced-motion:reduce){.wireflow,.city.dr .drpath,.city.dr .ess-glow,.city.surplus .ess-glow{animation:none}}
 .spark{fill:#fff;opacity:0}
 .city.ems .spark{opacity:1}
 .spin{animation:spin 3s linear infinite}
@@ -272,6 +288,7 @@ footer a{color:#fff;font-weight:600}
       <div class="stat chip"><span class="dot" style="background:var(--power);color:var(--navy-2)"><svg><use href="#i-sun"/></svg></span><span><span>태양광 발전</span><strong id="sGen">0 kW</strong></span></div>
       <div class="stat chip"><span class="dot" style="background:#FF9EB5;color:var(--navy-2)"><svg><use href="#i-plug"/></svg></span><span><span>도시 소비</span><strong id="sLoad">0 kW</strong></span></div>
       <div class="stat chip"><span class="dot" style="background:var(--data);color:var(--navy-2)"><svg><use href="#i-flex"/></svg></span><span><span>조정 가능</span><strong id="sFlex">0 kW</strong></span></div>
+      <div class="stat chip"><span class="dot" style="background:#E9EEF2;color:var(--navy-2)"><svg viewBox="0 0 24 24"><path d="M12 2 8 22M12 2l4 20M9 15h6M10 9h4M6 5h12" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><span><span id="sGridL">계통 수전</span><strong id="sGrid">0 kW</strong></span></div>
       <div class="stat chip"><span class="dot" style="background:#25335F"><span class="lamp" id="sLamp"></span></span><span><span>보안 상태</span><strong id="sSec">정상</strong></span></div>
     </div>
     <div class="clock chip" aria-label="도시 시간"><svg id="clockIco"><use href="#i-sun"/></svg><span id="clock">14:00</span></div>
@@ -279,13 +296,14 @@ footer a{color:#fff;font-weight:600}
 
   <div class="stage">
     <div class="map">
+      <div class="toast chip" id="toast" role="status" aria-live="polite"></div>
       <div class="intro chip" id="intro">
         <button class="x" id="introX" aria-label="안내 닫기">×</button>
         <h1>가전에서 전력망까지,<br>도시 하나를 운영해 보세요</h1>
         <p>건물과 차를 누르면 자원마다 EMS가 무엇을 보고 어떻게 조정하는지 열립니다. 아래 버튼으로 레벨을 고르고 EMS·보안·트윈 모드를 켜 보세요.</p>
         <span class="hint"><svg width="16" height="16"><use href="#i-bolt"/></svg>노란 표식이 있는 곳을 눌러 시작</span>
       </div>
-      <div class="scroller" id="scroller"><svg class="city ems" id="city" viewBox="0 0 1140 730" role="group" aria-label="아이소메트릭 가상 도시 지도. 각 건물은 버튼입니다."></svg></div>
+      <div class="scroller" id="scroller"><svg class="city ems" id="city" viewBox="0 0 1210 800" role="group" aria-label="아이소메트릭 가상 도시 지도. 각 건물은 버튼입니다."></svg></div>
       <p class="panTip">도시를 좌우로 밀어서 둘러보세요</p>
       <div class="room chip" id="room" hidden aria-label="집 안 가전 보기">
         <div class="room-head">
@@ -303,16 +321,16 @@ footer a{color:#fff;font-weight:600}
   <div class="toolbar">
     <div class="levels chip" role="group" aria-label="레벨 선택">
       <button class="gbtn" data-level="0" aria-pressed="true">전체</button>
-      <button class="gbtn" data-level="1" aria-pressed="false">Lv.1 <small>기기</small></button>
-      <button class="gbtn" data-level="2" aria-pressed="false">Lv.2 <small>가정</small></button>
-      <button class="gbtn" data-level="3" aria-pressed="false">Lv.3 <small>건물·사업장</small></button>
-      <button class="gbtn" data-level="4" aria-pressed="false">Lv.4 <small>단지·MG</small></button>
-      <button class="gbtn" data-level="5" aria-pressed="false">Lv.5 <small>계통·시장</small></button>
+      <button class="gbtn" data-level="1" aria-pressed="false" title="기기 제어">Lv.1 <small>기기</small></button>
+      <button class="gbtn" data-level="2" aria-pressed="false" title="HEMS">Lv.2 <small>가정</small></button>
+      <button class="gbtn" data-level="3" aria-pressed="false" title="BEMS · FEMS · EVCS-EMS">Lv.3 <small>건물·사업장</small></button>
+      <button class="gbtn" data-level="4" aria-pressed="false" title="CEMS · MG EMS">Lv.4 <small>단지·MG</small></button>
+      <button class="gbtn" data-level="5" aria-pressed="false" title="VPP · DR · DSO 연계">Lv.5 <small>계통·시장</small></button>
     </div>
     <div class="modes chip" role="group" aria-label="모드">
       <button class="gbtn" id="mEms" aria-pressed="true"><svg width="18" height="18"><use href="#i-core"/></svg>EMS 최적화</button>
       <button class="gbtn alt" id="mGuard" aria-pressed="false"><svg width="18" height="18"><use href="#i-shield"/></svg>보안 감시</button>
-      <button class="gbtn cy" id="mTwin" aria-pressed="false"><svg width="18" height="18"><use href="#i-twin"/></svg>디지털 트윈</button>
+      <button class="gbtn cy" id="mTwin" aria-pressed="false"><svg width="18" height="18"><use href="#i-twin"/></svg>입지 분석</button>
       <button class="gbtn" id="mTime" aria-pressed="true" aria-label="시간 흐름 켜고 끄기"><svg width="18" height="18"><use href="#i-sun"/></svg>시간 흐름</button>
     </div>
   </div>
@@ -325,12 +343,12 @@ footer a{color:#fff;font-weight:600}
     <p class="lead">대상은 달라도 핵심 엔진은 하나입니다. 기술이 먼저이고, 서비스는 현장에 따라 넓어집니다.</p>
     <div class="cards">
       <article class="card"><div class="art"><svg style="color:#0F1836"><use href="#i-core"/></svg></div><div class="body"><span class="type">핵심 연구·개발 기술</span><h3>MRC-EMS Core</h3><p>자원 모델링, 상황 인지, 예측, 물리 검증, 최적 제어. 가정·가전·전기차·건물에 공통으로 쓰는 지능형 EMS 엔진입니다.</p></div></article>
-      <article class="card"><div class="art"><svg style="color:#0F1836"><use href="#i-shield"/></svg></div><div class="body"><span class="type">융합 차별화 기술</span><h3>Secure EMS</h3><p>에너지·물리·사이버 데이터의 관계를 분석하고 신뢰도를 평가해 이상을 탐지하고, 보안을 고려해 운영합니다.</p></div></article>
-      <article class="card"><div class="art"><svg style="color:#0F1836"><use href="#i-twin"/></svg></div><div class="body"><span class="type">설계·시각화 지원</span><h3>Site &amp; Digital Twin</h3><p>SnapBIM 같은 공간·설비 모델링과 연계해, 설계 정보를 운영용 자산 모델로 이어 줍니다. 위 도시의 트윈 모드가 그 모습입니다.</p></div></article>
+      <article class="card"><div class="art"><svg style="color:#0F1836"><use href="#i-shield"/></svg></div><div class="body"><span class="type">융합 차별화 기술</span><h3>ADS &amp; CPS Security</h3><p>설비 고장과 계량 데이터 이상을 찾아내는 이상탐지(ADS)와, 에너지·물리·사이버 데이터를 대조해 비정상 접근과 제어를 잡아내는 CPS 보안입니다.</p></div></article>
+      <article class="card"><div class="art"><svg style="color:#0F1836"><use href="#i-twin"/></svg></div><div class="body"><span class="type">사업 개발 지원</span><h3>입지분석 · 사업성평가</h3><p>태양광·ESS·EV 충전소를 어디에, 얼마나 놓을지 분석하고 편익과 투자 회수기간으로 사업성을 평가합니다. 공간·설비 모델링(SnapBIM 등)과 연계해 설계 정보를 운영 모델로 이어 줍니다. 위 도시의 ‘입지 분석’ 모드에서 설계 모델로 바꿔 볼 수 있습니다.</p></div></article>
     </div>
 
     <h2 style="margin-top:80px">레벨 지도</h2>
-    <p class="lead">공간 규모 하나로 다섯 단계를 나누고, 자원 종류는 단계마다 태그로 붙입니다. Secure EMS는 모든 단계에 걸쳐 적용됩니다.</p>
+    <p class="lead">공간 규모 하나로 다섯 단계를 나누고, 자원 종류는 단계마다 태그로 붙입니다. ADS &amp; CPS Security는 모든 단계에 걸쳐 적용됩니다.</p>
     <ol class="quest lv5">
       <li><span class="st">Lv.1</span><h3>기기</h3><p>가전, 전기차, 충전기, ESS, 태양광 인버터</p><small>기기 제어</small></li>
       <li><span class="st">Lv.2</span><h3>가정 · 세대</h3><p>집 한 채의 가전·태양광·ESS·전기차 충전</p><small>HEMS</small></li>
@@ -344,7 +362,7 @@ footer a{color:#fff;font-weight:600}
     <p class="lead">현장에서 검증한 EMS를 한 단계씩 더 큰 시스템으로 넓혀 갑니다.</p>
     <ol class="quest">
       <li><span class="st">Step 1</span><h3>자원 모델</h3><p>가전·전기차·ESS 등 기기별 상태와 제약, 관계를 정의합니다.</p></li>
-      <li><span class="st">Step 2</span><h3>Secure EMS 실증</h3><p>계측·제어·물리보안 데이터를 융합해 진단합니다.</p></li>
+      <li><span class="st">Step 2</span><h3>ADS &amp; CPS Security 실증</h3><p>계측·제어·물리보안 데이터를 융합해 진단합니다.</p></li>
       <li><span class="st">Step 3</span><h3>현장 확장</h3><p>가정·건물·충전소·마이크로그리드에서 검증합니다.</p></li>
       <li><span class="st">Step 4</span><h3>상위 연계</h3><p>필요할 때 DR·VPP·계통 자원 통합으로 연결합니다.</p></li>
     </ol>
@@ -376,7 +394,7 @@ var svg=document.getElementById('city');
 var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- isometric helpers ---------- */
-var TW=64,TH=32,X0=490,Y0=170,N=14,NX=19;
+var TW=64,TH=32,X0=554,Y0=170,N=14,NX=19,NY=16;
 function P(x,y,z){return [X0+(x-y)*TW/2, Y0+(x+y)*TH/2-(z||0)]}
 function pts(a){return a.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1)}).join(' ')}
 function el(tag,attrs,parent){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
@@ -419,9 +437,12 @@ function tree(g,x,y,s){
 function treeAt(x,y,sc){add(x+y,function(layer){tree(layer,x,y,sc)})}
 /* ---------- ground ---------- */
 var ground=el('g',{},svg);
-poly(ground,[P(0,0,0),P(NX,0,0),P(NX,N,0),P(0,N,0)],'#A9D98E');
-poly(ground,[P(0,N,0),P(NX,N,0),P(NX,N,-18),P(0,N,-18)],'#7E6A55');
-poly(ground,[P(NX,0,0),P(NX,N,0),P(NX,N,-18),P(NX,0,-18)],'#6A5948');
+poly(ground,[P(0,0,0),P(NX,0,0),P(NX,NY,0),P(0,NY,0)],'#A9D98E');
+poly(ground,[P(0,NY,0),P(NX,NY,0),P(NX,NY,-18),P(0,NY,-18)],'#7E6A55');
+poly(ground,[P(NX,0,0),P(NX,NY,0),P(NX,NY,-18),P(NX,0,-18)],'#6A5948');
+/* grid corridor strip along the front edge */
+poly(ground,[P(0,14.2),P(NX,14.2),P(NX,NY),P(0,NY)],'#C9D8B8');
+el('text',{x:P(4.5,15.3)[0],y:P(4.5,15.3)[1]+4,'font-size':14,fill:'#5B6B4E','text-anchor':'middle',transform:'rotate(26.6 '+P(4.5,15.3)[0]+' '+P(4.5,15.3)[1]+')'},ground).textContent='송전 선로 구간 · 154kV';
 for(var i=0;i<NX;i++)for(var j=0;j<N;j++){if((i+j)%2===0)el('polygon',{points:pts([P(i,j),P(i+1,j),P(i+1,j+1),P(i,j+1)]),fill:'#9FD484',opacity:.6},ground)}
 // roads: row y=6..7, column x=7..8
 poly(ground,[P(0,6),P(NX,6),P(NX,7),P(0,7)],'#69757E');
@@ -522,9 +543,9 @@ building('ind',4,'산업단지 마이크로그리드',15.3,7.5,3.4,6.1,function(
   var c=P(18.3,10.65,34);el('circle',{cx:c[0],cy:c[1],r:6,fill:'#4FE3FF',stroke:STROKE,'stroke-width':1.4,'class':'corepulse'},g);
   box(g,17.9,11.2,.8,.45,18,'#3FA36B');box(g,17.9,11.7,.8,.35,18,'#3FA36B');
 },[17,8.6,104]);
-treeAt(15.6,6.0,.8);treeAt(18.6,.2,.8);treeAt(18.7,13.8,.8);
+treeAt(15.6,6.0,.8);treeAt(18.6,.2,.8);
 
-// Lv3 charging station (Secure EMS testbed)
+// Lv3 charging station (ADS & CPS Security testbed)
 building('station',3,'EV 충전소',8.4,.6,4.4,3,function(g){
   // charging pad + parking bays
   poly(g,[P(8.4,.6),P(12.8,.6),P(12.8,3.6),P(8.4,3.6)],'#D5DCE2');
@@ -619,18 +640,30 @@ building('grid',5,'변전소·ESS·전력망',8.4,11,3.2,2.2,function(g){
   box(g,8.7,12.4,2.6,.6,20,'#3FA36B');
   el('text',{x:P(10,12.7,6)[0]-16,y:P(10,12.7,6)[1]+2,fill:'#fff','font-size':12},g).textContent='ESS';
 },[10,12,74]);
-add(26.5,function(layer){ // pylon
+function pylon(x,y){
+  add(x+y+.6,function(layer){
+    var g=el('g',{'class':'bld','data-id':'grid','data-lvl':5,tabindex:-1},layer);
+    var b1=P(x-.3,y-.3,0),b2=P(x+.3,y+.3,0),t=P(x,y,130);
+    el('path',{d:'M'+b1[0]+' '+b1[1]+'L'+t[0]+' '+t[1]+'L'+b2[0]+' '+b2[1]+'M'+(b1[0]+6)+' '+(b1[1]-40)+'L'+(b2[0]-6)+' '+(b2[1]-70)+'M'+(t[0]-26)+' '+(t[1]+26)+'h52M'+(t[0]-18)+' '+(t[1]+52)+'h36',stroke:'#4B5570','stroke-width':2.4,fill:'none'},g);
+  });
+}
+var PYL=[[11.6,15.1],[14.6,15.1]];
+add(17.6+15.1+2,function(layer){
   var g=el('g',{'class':'bld','data-id':'grid','data-lvl':5,tabindex:-1},layer);
-  var b1=P(13,12.6,0),b2=P(13.6,13.2,0),t=P(13.3,12.9,130);
-  el('path',{d:'M'+b1[0]+' '+b1[1]+'L'+t[0]+' '+t[1]+'L'+b2[0]+' '+b2[1]+'M'+(t[0]-26)+' '+(t[1]+26)+'h52M'+(t[0]-18)+' '+(t[1]+52)+'h36',stroke:'#4B5570','stroke-width':2.4,fill:'none'},g);
+  poly(g,[P(16.4,14.4),P(18.8,14.4),P(18.8,15.8),P(16.4,15.8)],'#B9C1C8');
+  box(g,16.6,14.6,.7,.7,30,'#A0A8AF');box(g,17.6,14.6,.7,.7,30,'#A0A8AF');
+  [16.75,17.75].forEach(function(xx){for(var f=0;f<3;f++)box(g,xx+f*.18,14.55,.07,.07,40,'#E9EEF2',30)});
+  box(g,18.5,14.7,.12,1.0,74,'#8E98A3');box(g,16.5,15.5,.12,.12,74,'#8E98A3');
+  var t=P(17.6,15.3,8);el('text',{x:t[0],y:t[1],'text-anchor':'middle','font-size':12,fill:'#1D2B53'},g).textContent='154kV 변전소';
 });
+PYL.forEach(function(q){pylon(q[0],q[1])});
 treeAt(6.3,3.4,1);treeAt(.4,.4,.9);treeAt(12.8,.4,.8);
 
 /* draw objects back-to-front */
 var layerB=el('g',{},svg);
 objects.sort(function(a,b){return a.d-b.d}).forEach(function(o){o.fn(layerB)});
 
-/* Secure EMS dome over station + tower */
+/* ADS & CPS Security dome over station + tower */
 var dome=el('g',{'class':'dome'},svg);
 var dc=P(10.6,2.1,0);
 el('ellipse',{cx:dc[0],cy:dc[1]-30,rx:150,ry:92,fill:'rgba(110,240,160,.16)',stroke:'#6EF0A0','stroke-width':3,'stroke-dasharray':'10 6'},dome);
@@ -651,6 +684,35 @@ var gtop=P(10,12,40);
 var gp=el('path',{d:'M'+core[0]+' '+core[1]+' Q'+(core[0]+40)+' '+(core[1]+60)+' '+gtop[0]+' '+gtop[1],'class':'beam power'},beams);
 paths.push(gp);
 var sparks=paths.map(function(){return el('circle',{r:4,'class':'spark'},beams)});
+
+/* transmission wires: substation -> pylons -> external grid */
+var wires=el('g',{},svg);
+function tips(x,y){var t=P(x,y,130);return [[t[0]-26,t[1]+26],[t[0]+26,t[1]+26],[t[0]-18,t[1]+52]]}
+var gantry=P(9.8,11.7,56);
+var hv=P(18.55,15.15,74);
+var ext=P(22.2,15.6,120);
+var chain=[[[gantry[0]-8,gantry[1]],[gantry[0]+8,gantry[1]],[gantry[0],gantry[1]+8]]].concat(PYL.map(function(q){return tips(q[0],q[1])})).concat([[[hv[0]-14,hv[1]],[hv[0]+14,hv[1]],[hv[0],hv[1]+12]],[[ext[0]-26,ext[1]+26],[ext[0]+26,ext[1]+26],[ext[0]-18,ext[1]+52]]]);
+var flowPaths=[];
+for(var w=0;w<3;w++){
+  var d='';
+  for(var c=0;c<chain.length-1;c++){
+    var a=chain[c][w],b=chain[c+1][w],sag=Math.min(40,Math.hypot(b[0]-a[0],b[1]-a[1])*.12);
+    d+=(c?' ':'M'+a[0].toFixed(1)+' '+a[1].toFixed(1))+' Q'+((a[0]+b[0])/2).toFixed(1)+' '+((a[1]+b[1])/2+sag).toFixed(1)+' '+b[0].toFixed(1)+' '+b[1].toFixed(1);
+  }
+  el('path',{d:d,'class':'wire'},wires);
+  flowPaths.push(el('path',{d:d,'class':'wireflow'},wires));
+}
+var lab=(function(){var e=P(22.2,15.6,120);return [e[0]+120,e[1]+60]})();
+(function(){var b=P(22.2,15.6,0),t=P(22.2,15.6,120);el('path',{d:'M'+(b[0]-12)+' '+(b[1]+40)+'L'+t[0]+' '+t[1]+'L'+(b[0]+12)+' '+(b[1]+40)+'M'+(t[0]-26)+' '+(t[1]+26)+'h52M'+(t[0]-18)+' '+(t[1]+52)+'h36',stroke:'#4B5570','stroke-width':2.4,fill:'none',opacity:.7},wires)})();
+var gl=el('g',{'class':'bld','data-id':'grid','data-lvl':5,tabindex:-1,role:'button','aria-label':'외부 전력계통'},wires);
+el('rect',{x:lab[0]-78,y:lab[1]-24,width:156,height:44,rx:10,fill:'#1D2B53',stroke:'#0F1836','stroke-width':2},gl);
+el('text',{x:lab[0],y:lab[1]-5,'text-anchor':'middle','font-size':15,fill:'#fff'},gl).textContent='전력계통 · 154kV';
+el('text',{x:lab[0],y:lab[1]+13,'text-anchor':'middle','font-size':12,fill:'#AFC0E8','font-family':'Pretendard Variable,sans-serif'},gl).textContent='계통 운영자 · 전력시장';
+/* DR signal path: grid -> MRC-EMS tower */
+el('path',{d:'M'+lab[0]+' '+(lab[1]-24)+' Q'+((lab[0]+core[0])/2)+' '+(Math.min(lab[1],core[1])-160)+' '+core[0]+' '+core[1],'class':'drpath'},wires);
+/* ESS glow markers (substation ESS, apartment ESS, community ESS) */
+[[10,12.7,20],[16.1,4.95,20],[6.4,1.5,22]].forEach(function(q){var c=P(q[0],q[1],q[2]);el('circle',{cx:c[0],cy:c[1],r:16,fill:'none',stroke:'#6EF0A0','stroke-width':3,'class':'ess-glow'},wires)});
+
 
 /* cars (Lv3) */
 var carLayer=el('g',{},svg);
@@ -678,15 +740,22 @@ markerAt('ev',1,2.6,6.5,40);
 /* markers */
 var mk=el('g',{},svg);
 var lvLabel={1:'Lv.1',2:'Lv.2',3:'Lv.3',4:'Lv.4',5:'Lv.5',core:'CORE'};
-var shortName={apt:'아파트 단지',ind:'산업단지',community:'주택 단지',appliance:'가전',houseA:'가정',house1:'가정',house2:'가정',house3:'가정',ev:'전기차',station:'EV 충전소',factory:'공장',office:'빌딩',tower:'MRC-EMS',grid:'그리드'};
+var shortName={apt:'아파트 단지',ind:'산업단지',community:'주택 단지',appliance:'가전',houseA:'가정',house1:'가정',house2:'가정',house3:'가정',ev:'전기차',station:'EV 충전소',factory:'공장',office:'빌딩',tower:'MRC-EMS',grid:'계통·시장'};
+var xemsTag={apt:'CEMS',ind:'MG EMS',community:'CEMS',appliance:'기기 제어',houseA:'HEMS',house1:'HEMS',house2:'HEMS',house3:'HEMS',ev:'EV-EMS',station:'EVCS-EMS',factory:'FEMS',office:'BEMS',grid:'VPP·DR·DSO'};
 markers.forEach(function(m){
   var g=el('g',{'class':'marker','data-id':m.id,'data-lvl':m.lvl,tabindex:0,role:'button','aria-label':m.id},mk);
   var pin=el('g',{'class':'pin'},g);
   var x=m.p[0],y=m.p[1];
   var col=m.lvl==='core'?'#4FE3FF':'#FFC93C';
-  var lab=lvLabel[m.lvl]+' '+(shortName[m.id]||''),hw=Math.round((lab.length*9+14)/2);
-  el('path',{d:'M'+(x-hw)+' '+(y-30)+'h'+(2*hw)+'a6 6 0 0 1 6 6v14a6 6 0 0 1-6 6h-'+(hw-6)+'l-6 8-6-8h-'+(hw-6)+'a6 6 0 0 1-6-6v-14a6 6 0 0 1 6-6z',fill:col,stroke:STROKE,'stroke-width':2},pin);
-  el('text',{x:x,y:y-12,'text-anchor':'middle','font-size':15,fill:'#0F1836'},pin).textContent=lab;
+  var lab=lvLabel[m.lvl]+' '+(shortName[m.id]||'');
+  var shape=el('path',{fill:col,stroke:STROKE,'stroke-width':2},pin);
+  var tx=el('text',{x:x,y:y-12,'text-anchor':'middle','font-size':15,fill:'#0F1836'},pin);
+  tx.textContent=lab;
+  if(xemsTag[m.id]){var ts=el('tspan',{fill:'#1F56C4','dx':5},tx);ts.textContent=xemsTag[m.id]}
+  var tw;try{tw=tx.getComputedTextLength()}catch(e){tw=0}
+  if(!tw)tw=(lab+(xemsTag[m.id]||'')).length*10;
+  var hw=Math.round(tw/2+10);
+  shape.setAttribute('d','M'+(x-hw)+' '+(y-30)+'h'+(2*hw)+'a6 6 0 0 1 6 6v14a6 6 0 0 1-6 6h-'+(hw-6)+'l-6 8-6-8h-'+(hw-6)+'a6 6 0 0 1-6-6v-14a6 6 0 0 1 6-6z');
 });
 
 
@@ -738,11 +807,15 @@ function render(id){
     h+='<div class="box"><h3>판단 순서</h3><ol class="steps">'+D.pipeline.map(function(p){return '<li><span>'+p[0]+'<small>'+p[1]+'</small></span></li>'}).join('')+'</ol></div>'+
       '<div class="note"><b>설계 원칙.</b> LLM은 모델 구성과 설명을 돕고, 정격·배터리 잔량·전류·운전 한계 검증은 결정적 계산 엔진이 맡습니다. 신뢰할 수 없는 데이터로는 자동 제어하지 않습니다.</div>';
   }
+  if(id==='grid'){
+    h+='<div class="box"><h3>계통과 주고받기</h3><p class="fine" style="margin:0 0 10px">전력계통에서 오는 신호를 골라 보세요. 도시가 어떻게 응답하는지 송전선의 흐름과 HUD로 보여 줍니다.</p><div class="evtbtns" role="group" aria-label="계통 이벤트"><button class="gbtn" data-gm="normal">평상시 · 계통에서 전기 받기</button><button class="gbtn" data-gm="dr">DR 요청 · 피크 시간 감축</button><button class="gbtn" data-gm="surplus">재생에너지 과잉 · 역송과 흡수</button></div><div class="flowread"><span id="gfL">계통 수전</span><b id="gfV">–</b></div><p class="fine" id="gfNote"></p></div>';
+  }
   if(D.road){
-    h+='<div class="box"><h3>상위 연계는 마지막 단계</h3><ol class="steps"><li><span>자원 모델<small>기기별 상태·제약·관계 정의</small></span></li><li><span>Secure EMS 실증<small>계측·제어·물리보안 데이터 융합</small></span></li><li><span>현장 확장<small>가정·건물·충전소·마이크로그리드</small></span></li><li><span>상위 연계<small>필요할 때 DR·VPP·계통 통합</small></span></li></ol></div>';
+    h+='<div class="box"><h3>상위 연계는 마지막 단계</h3><ol class="steps"><li><span>자원 모델<small>기기별 상태·제약·관계 정의</small></span></li><li><span>ADS & CPS Security 실증<small>계측·제어·물리보안 데이터 융합</small></span></li><li><span>현장 확장<small>가정·건물·충전소·마이크로그리드</small></span></li><li><span>상위 연계<small>필요할 때 DR·VPP·계통 통합</small></span></li></ol></div>';
   }
   if(id==='houseA')h+='<button class="gbtn" id="lookIn" style="margin-top:14px;width:100%">집 안 기기 들여다보기 (Lv.1)</button>';
   panel.innerHTML=h;
+  panel.querySelectorAll('[data-gm]').forEach(function(b){b.addEventListener('click',function(){setGridMode(b.dataset.gm)})});if(id==='grid')paintGrid();
   var li=document.getElementById('lookIn');if(li)li.addEventListener('click',function(){document.querySelector('[data-level="1"]').click()});
   if(D.demo){
     var r=document.getElementById('pRange');
@@ -925,12 +998,42 @@ var qh=parseFloat(new URLSearchParams(location.search).get('t'));var hour=(qh>=0
 if(reduce)document.getElementById('mTime').setAttribute('aria-pressed','false');
 var clock=document.getElementById('clock'),clockIco=document.getElementById('clockIco').querySelector('use');
 var game=document.getElementById('game');
+var gridMode='normal',lastNet=0,toastT=null;
+var GM={
+  normal:{t:'평상시',n:'도시가 쓰고 남은 부족분을 계통에서 받습니다. 송전선의 노란 흐름이 도시 쪽으로 들어옵니다.'},
+  dr:{t:'DR 요청',n:'계통 운영자가 피크 감축을 요청했습니다. MRC-EMS가 ESS 방전, EV 충전 늦추기, 공조 조정으로 조정 가능 용량만큼 수전을 줄입니다.'},
+  surplus:{t:'재생에너지 과잉',n:'햇빛과 바람이 많아 도시의 발전이 소비보다 큽니다. 남는 전기는 계통으로 역송하고, ESS 충전과 EV 충전 앞당기기로 일부를 흡수합니다.'}
+};
+function toast(html){var t=document.getElementById('toast');t.innerHTML=html;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('show')},4200)}
+function setGridMode(m){
+  gridMode=m;svg.classList.toggle('dr',m==='dr');svg.classList.toggle('surplus',m==='surplus');
+  var ems=svg.classList.contains('ems');
+  if(m==='dr')toast(ems?'<b>DR 요청</b>계통 운영자 신호 수신 → MRC-EMS가 단지·건물·충전소에 감축량을 나눠 보냈습니다.':'<b>DR 요청</b>EMS 최적화가 꺼져 있어 응동하지 못합니다. 아래에서 EMS 최적화를 켜 보세요.');
+  if(m==='surplus')toast('<b>재생에너지 과잉</b>남는 전기를 계통으로 역송하고, ESS와 EV 충전으로 일부를 흡수합니다.');
+  if(m==='normal')toast('<b>평상시</b>필요한 만큼 계통에서 전기를 받습니다.');
+  sim();paintGrid();
+}
+function paintGrid(){
+  panel.querySelectorAll('[data-gm]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.gm===gridMode)});
+  var v=document.getElementById('gfV');if(!v)return;
+  document.getElementById('gfL').textContent=lastNet>=0?'계통 수전':'계통 역송';
+  v.textContent=Math.abs(Math.round(lastNet))+' kW';v.style.color=lastNet>=0?'var(--power)':'var(--guard)';
+  document.getElementById('gfNote').textContent=GM[gridMode].n+' 모두 가상 값입니다.';
+}
 function sim(){
   var sun=Math.max(0,Math.sin(Math.PI*(hour-6)/12));
   var gen=4*5*sun+30*sun;
   var evening=Math.exp(-Math.pow((hour-20)/3,2)),work=(hour>=8&&hour<19)?1:.35;
   var load=4*(1.6+3*evening)+250*work*.8+300*.7+100*(.3+.6*Math.exp(-Math.pow((hour-18)/3,2)))+40*.5;
   var flex=svg.classList.contains('ems')?(4*1+250*work*.16+300*.08+100*.35+40*.3):0;
+  var bigGen=0,absorb=0,cut=0;
+  if(gridMode==='surplus'){bigGen=780;absorb=svg.classList.contains('ems')?140:0;gen+=bigGen}
+  if(gridMode==='dr'){cut=flex}
+  var net=load-gen+absorb-cut;lastNet=net;
+  svg.classList.toggle('export',net<0);
+  document.getElementById('sGridL').textContent=net>=0?'계통 수전':'계통 역송';
+  var sg=document.getElementById('sGrid');sg.textContent=Math.abs(Math.round(net))+' kW';sg.style.color=net>=0?'':'#6EF0A0';
+  if(document.getElementById('gfV'))paintGrid();
   document.getElementById('sGen').textContent=Math.round(gen)+' kW';
   document.getElementById('sLoad').textContent=Math.round(load)+' kW';
   document.getElementById('sFlex').textContent=Math.round(flex)+' kW';
@@ -955,6 +1058,11 @@ function frame(now){
 }
 if(reduce){cars.forEach(function(c){var q=c.r(c.off),s=P(q[0],q[1],0);c.g.setAttribute('transform','translate('+s[0]+','+s[1]+')')})}
 sim();requestAnimationFrame(frame);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){
+  mk.querySelectorAll('.marker').forEach(function(g){var tx=g.querySelector('text'),sh=g.querySelector('path');if(!tx||!sh)return;
+    var tw=tx.getComputedTextLength(),x=+tx.getAttribute('x'),y=+tx.getAttribute('y')+12,hw=Math.round(tw/2+10);
+    sh.setAttribute('d','M'+(x-hw)+' '+(y-30)+'h'+(2*hw)+'a6 6 0 0 1 6 6v14a6 6 0 0 1-6 6h-'+(hw-6)+'l-6 8-6-8h-'+(hw-6)+'a6 6 0 0 1-6-6v-14a6 6 0 0 1 6-6z')});
+});
 var sc=document.getElementById('scroller');if(sc.scrollWidth>sc.clientWidth)sc.scrollLeft=(sc.scrollWidth-sc.clientWidth)/2;
 render('tower');
 setTimeout(function(){if(innerWidth>1000)document.getElementById('intro').classList.add('hide')},14000);
