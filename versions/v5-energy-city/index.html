@@ -1,0 +1,713 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Virtual Energy City | 가전에서 전력망까지, 플레이하며 보는 EMS</title>
+<meta name="description" content="버추얼에너지의 MRC-EMS와 Secure EMS를 게임처럼 둘러보는 가상 에너지 도시. 건물을 눌러 자원별 EMS와 이상탐지 데모를 확인하세요.">
+<meta name="theme-color" content="#BFE3F5">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&display=swap" rel="stylesheet">
+<style>
+/*
+  v5 · Virtual Energy City
+  A playable isometric town. Daylight toy-city palette; the UI is chunky
+  "game chrome" (navy panels with a hard bottom edge). Yellow = power,
+  cyan = control/data, mint dome = Secure EMS, red = alarm.
+*/
+:root{
+  --sky:#BFE3F5; --sky-2:#EAF6FB;
+  --grass:#A9D98E; --grass-2:#93CB78; --road:#69757E; --lane:#F4F1E8;
+  --navy:#1D2B53; --navy-2:#0F1836; --navy-3:#2C3C6E;
+  --cream:#FFF7EA; --ink:#1B2236; --ink-2:#4B5570;
+  --power:#FFC93C; --data:#4FE3FF; --guard:#6EF0A0; --alarm:#FF5252; --warn:#FFB020; --ok:#2FD27A;
+  --game:"Do Hyeon","Pretendard Variable",sans-serif;
+  --sans:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);color:var(--ink);background:var(--sky-2);font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased;word-break:keep-all}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+:focus-visible{outline:3px solid var(--power);outline-offset:2px;border-radius:6px}
+
+/* chunky game chrome */
+.chip{background:var(--navy);color:#fff;border-radius:14px;box-shadow:0 4px 0 var(--navy-2);border:2px solid var(--navy-2)}
+.gbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 16px;border-radius:12px;font-family:var(--game);font-size:18px;letter-spacing:.01em;background:var(--navy-3);color:#fff;border:2px solid var(--navy-2);box-shadow:0 4px 0 var(--navy-2);transition:transform .08s,box-shadow .08s,background .15s}
+.gbtn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--navy-2)}
+.gbtn[aria-pressed=true]{background:var(--power);color:var(--navy-2)}
+.gbtn.alt[aria-pressed=true]{background:var(--guard)}
+.gbtn.cy[aria-pressed=true]{background:var(--data)}
+
+/* ===== GAME SCREEN ===== */
+.game{position:relative;min-height:100svh;display:flex;flex-direction:column;background:linear-gradient(180deg,var(--sky) 0%,var(--sky-2) 70%);overflow:hidden}
+.game.night{background:linear-gradient(180deg,#24305E 0%,#3B4A7A 70%)}
+.hud{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px clamp(12px,2.5vw,28px);flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;padding:8px 14px}
+.logo svg{width:30px;height:30px}
+.logo b{font-family:var(--game);font-size:22px;font-weight:400;line-height:1}
+.logo small{display:block;font-size:11px;color:#AFC0E8;line-height:1.2}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.stat{display:flex;align-items:center;gap:10px;padding:6px 12px 6px 8px}
+.stat .dot{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;flex:none}
+.stat .dot svg{width:18px;height:18px}
+.stat span{display:block;font-size:11px;color:#AFC0E8;line-height:1.2}
+.stat strong{display:block;font-family:var(--game);font-size:20px;font-weight:400;line-height:1.1;font-variant-numeric:tabular-nums;min-width:64px}
+.stat .lamp{width:14px;height:14px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok)}
+.stat .lamp.warn{background:var(--warn);box-shadow:0 0 10px var(--warn)}
+.stat .lamp.alarm{background:var(--alarm);box-shadow:0 0 12px var(--alarm);animation:blink .7s infinite}
+@keyframes blink{50%{opacity:.35}}
+.clock{font-family:var(--game);font-size:22px;padding:8px 14px;display:flex;align-items:center;gap:8px}
+.clock svg{width:20px;height:20px}
+
+.stage{position:relative;flex:1;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;padding:0 clamp(12px,2.5vw,28px) 16px}
+.map{position:relative;min-height:0;display:flex;align-items:center;justify-content:center}
+.map svg.city{width:100%;height:auto;max-height:calc(100svh - 210px);overflow:visible}
+.intro{position:absolute;right:0;top:4px;max-width:360px;z-index:3;padding:16px 18px}
+.intro h1{font-family:var(--game);font-weight:400;font-size:clamp(24px,2.4vw,30px);line-height:1.2;padding-right:20px}
+.intro p{font-size:14px;color:#D3DCF2;margin-top:6px}
+.intro .hint svg{width:16px;height:16px}
+.intro .hint{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:13px;color:var(--power)}
+.intro .x{position:absolute;right:10px;top:8px;width:28px;height:28px;border-radius:8px;color:#AFC0E8;font-size:18px}
+.intro.hide{display:none}
+
+/* side panel */
+.panel{align-self:start;max-height:calc(100svh - 120px);overflow:auto;padding:18px;position:sticky;top:12px}
+.panel .tag{display:inline-flex;gap:6px;align-items:center;font-family:var(--game);font-size:15px;color:var(--navy-2);background:var(--power);padding:2px 10px;border-radius:8px}
+.panel .tag.core{background:var(--data)}
+.panel .tag.guard{background:var(--guard)}
+.panel h2{font-family:var(--game);font-weight:400;font-size:30px;line-height:1.15;margin:10px 0 6px}
+.panel > p{color:#D3DCF2;font-size:14px}
+.vars{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 4px}
+.vars span{font-size:12px;padding:4px 9px;border-radius:999px;background:var(--navy-3);color:#E3E9F8;border:1px solid #3E5088}
+.box{margin-top:16px;background:var(--navy-2);border-radius:12px;padding:14px}
+.box h3{font-family:var(--game);font-weight:400;font-size:19px;margin-bottom:8px}
+.bars{display:grid;gap:10px}
+.bar label{display:flex;justify-content:space-between;font-size:13px;color:#C9D3EE}
+.bar label b{font-family:var(--game);font-weight:400;font-size:18px;color:#fff;font-variant-numeric:tabular-nums}
+.meter{height:14px;border-radius:7px;background:#25335F;overflow:hidden;margin-top:4px;border:2px solid #0A1029}
+.meter i{display:block;height:100%;background:var(--power);border-radius:5px;transition:width .3s}
+.meter.flex i{background:var(--data)}
+input[type=range]{width:100%;accent-color:var(--power);margin-top:6px}
+.fine{font-size:12px;color:#8E9BC4;margin-top:10px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg .gbtn{font-size:15px;min-height:34px;padding:0 10px}
+.lamps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.lampbox{background:#18234A;border-radius:10px;padding:10px;border:2px solid #0A1029}
+.lampbox i{display:block;width:14px;height:14px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok)}
+.lampbox[data-s=warn] i{background:var(--warn);box-shadow:0 0 10px var(--warn)}
+.lampbox[data-s=alarm] i{background:var(--alarm);box-shadow:0 0 12px var(--alarm)}
+.lampbox small{display:block;font-size:11px;color:#9FB0DA;margin-top:6px}
+.lampbox b{font-family:var(--game);font-weight:400;font-size:17px}
+.verdict{margin-top:10px;border-left:4px solid var(--ok);padding:8px 12px;background:#18234A;border-radius:8px}
+.verdict[data-s=warn]{border-color:var(--warn)} .verdict[data-s=alarm]{border-color:var(--alarm)}
+.verdict b{font-family:var(--game);font-weight:400;font-size:18px}
+.verdict p{font-size:13px;color:#C9D3EE}
+ol.steps{list-style:none;counter-reset:s;display:grid;gap:6px}
+ol.steps li{display:grid;grid-template-columns:26px 1fr;gap:8px;font-size:14px;align-items:start}
+ol.steps li::before{counter-increment:s;content:counter(s);font-family:var(--game);width:24px;height:24px;border-radius:7px;background:var(--data);color:var(--navy-2);display:grid;place-items:center;font-size:15px}
+ol.steps small{display:block;color:#9FB0DA;font-size:12px}
+.note{margin-top:12px;font-size:13px;color:#D3DCF2;background:#18234A;border-left:4px solid var(--data);padding:8px 12px;border-radius:8px}
+
+/* bottom toolbar */
+.toolbar{position:relative;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:0 clamp(12px,2.5vw,28px) 18px}
+.levels{display:flex;gap:6px;padding:6px;flex-wrap:wrap}
+.levels .gbtn{min-width:52px;font-size:16px}
+.levels .gbtn small{font-family:var(--sans);font-size:11px;opacity:.85}
+.modes{display:flex;gap:8px;padding:6px;flex-wrap:wrap}
+
+/* ===== SVG CITY ===== */
+.city text{font-family:var(--game)}
+.bld{cursor:pointer;transition:opacity .25s}
+.bld:hover .face-top{filter:brightness(1.08)}
+.bld:focus{outline:none}
+.bld:focus-visible .ring,.bld.sel .ring{opacity:1}
+.ring{opacity:0;fill:none;stroke:var(--power);stroke-width:3;stroke-dasharray:8 6;animation:march 1s linear infinite}
+@keyframes march{to{stroke-dashoffset:-28}}
+.city.dim .bld:not(.on){opacity:.22}
+.city.dim .marker:not(.on){opacity:.15}
+.marker{cursor:pointer}
+.marker .pin{animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.win{fill:#CDEBFA;transition:fill .6s}
+.city.night .win{fill:#FFE08A}
+.city.night .win.off{fill:#5A6A8E}
+.nightveil{pointer-events:none;transition:opacity .8s}
+.beam{fill:none;stroke-linecap:round;opacity:.0;transition:opacity .4s}
+.city.ems .beam.power{opacity:.55}
+.city.ems .beam.data{opacity:.65}
+.beam.power{stroke:var(--power);stroke-width:3}
+.beam.data{stroke:var(--data);stroke-width:2;stroke-dasharray:4 6}
+.spark{fill:#fff;opacity:0}
+.city.ems .spark{opacity:1}
+.spin{animation:spin 3s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.dome{opacity:0;transition:opacity .4s;pointer-events:none}
+.city.guard .dome{opacity:1}
+.city.alarm .dome ellipse{stroke:var(--alarm)}
+.alarmring{opacity:0}
+.city.alarm .alarmring{opacity:1;animation:blink .7s infinite}
+.city.twin .bld polygon,.city.twin .bld rect,.city.twin .bld ellipse{fill:rgba(79,227,255,.06)!important;stroke:#4FE3FF!important;stroke-width:1.2}
+.city.twin .tree{opacity:.2}
+.corepulse{animation:pulse 1.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{50%{opacity:.45;transform:scale(1.25)}}
+
+@media (max-width:1000px){
+  .stage{grid-template-columns:minmax(0,1fr)}
+  .stage>*{min-width:0}
+  .panel{position:relative;max-height:none;top:0}
+  .map{display:block}
+  .scroller{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 calc(-1*clamp(12px,2.5vw,28px));padding:0 8px}
+  .map svg.city{max-height:none;min-width:760px}
+  .intro{position:relative;max-width:none;margin-bottom:8px;right:auto}
+  .toolbar{position:sticky;bottom:0;padding-top:10px;background:linear-gradient(180deg,rgba(234,246,251,0),var(--sky-2) 30%)}
+  .game.night .toolbar{background:linear-gradient(180deg,rgba(59,74,122,0),#3B4A7A 30%)}
+  .panTip{display:block}
+}
+.panTip{display:none;font-size:12px;color:var(--ink-2);text-align:center;margin-top:4px}
+.game.night .panTip{color:#C9D3EE}
+@media (max-width:560px){
+  .stats{width:100%;display:grid;grid-template-columns:1fr 1fr}
+  .stat strong{min-width:0}
+  .clock{font-size:18px}
+  .logo b{font-size:19px}
+}
+@media (prefers-reduced-motion:reduce){
+  .ring,.marker .pin,.spin,.corepulse,.stat .lamp.alarm,.city.alarm .alarmring{animation:none}
+}
+
+/* ===== BELOW THE FOLD: codex ===== */
+.codex{background:var(--cream);padding:clamp(64px,8vw,104px) 0;border-top:4px solid var(--navy-2)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 clamp(18px,4vw,40px)}
+.codex h2{font-family:var(--game);font-weight:400;font-size:clamp(30px,4vw,46px);line-height:1.15;color:var(--navy)}
+.codex .lead{color:var(--ink-2);max-width:38em;margin-top:12px;font-size:17px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:40px}
+.card{background:#fff;border:3px solid var(--navy-2);border-radius:18px;box-shadow:0 6px 0 var(--navy-2);overflow:hidden;display:flex;flex-direction:column}
+.card .art{height:120px;display:grid;place-items:center}
+.card .art svg{width:76px;height:76px}
+.card:nth-child(1) .art{background:#FFE7A3}
+.card:nth-child(2) .art{background:#C8F7DA}
+.card:nth-child(3) .art{background:#CDEFFC}
+.card .body{padding:18px 20px 22px;border-top:3px solid var(--navy-2);flex:1}
+.card .type{font-family:var(--game);font-size:15px;color:var(--ink-2)}
+.card h3{font-family:var(--game);font-weight:400;font-size:26px;line-height:1.1;margin:2px 0 8px;color:var(--navy)}
+.card p{font-size:14px;color:var(--ink-2)}
+@media (max-width:900px){.cards{grid-template-columns:1fr}}
+.quest{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:40px}
+.quest li{background:#fff;border:3px solid var(--navy-2);border-radius:16px;padding:16px 16px 18px;box-shadow:0 5px 0 var(--navy-2);position:relative}
+.quest .st{font-family:var(--game);font-size:15px;display:inline-block;padding:1px 10px;border-radius:8px;background:var(--navy);color:#fff}
+.quest li:nth-child(1) .st{background:var(--power);color:var(--navy-2)}
+.quest h3{font-family:var(--game);font-weight:400;font-size:22px;margin:8px 0 4px;color:var(--navy)}
+.quest p{font-size:14px;color:var(--ink-2)}
+@media (max-width:900px){.quest{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.quest{grid-template-columns:1fr}}
+.tip{margin-top:48px;display:grid;grid-template-columns:64px 1fr;gap:16px;align-items:start;background:var(--navy);color:#fff;border-radius:18px;padding:22px 24px;border:3px solid var(--navy-2);box-shadow:0 6px 0 var(--navy-2)}
+.tip svg{width:56px;height:56px}
+.tip h3{font-family:var(--game);font-weight:400;font-size:24px}
+.tip p{color:#D3DCF2;font-size:15px;margin-top:4px}
+.disclaim{margin-top:36px;font-size:13px;color:#7A8299}
+footer{background:var(--navy);color:#C9D3EE;padding:36px 0;font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer a{color:#fff;font-weight:600}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="currentColor"/></symbol>
+    <symbol id="i-plug" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/></g></symbol>
+    <symbol id="i-flex" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 8h12l-3-3M20 16H8l3 3"/></g></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></g></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="currentColor"/></symbol>
+    <symbol id="i-core" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="8" y="8" width="16" height="16" rx="3"/><path d="M12 4v4M16 4v4M20 4v4M12 24v4M16 24v4M20 24v4M4 12h4M4 16h4M4 20h4M24 12h4M24 16h4M24 20h4"/><path d="M12 16h2l1.5-3 2 6 1.5-3h1"/></g></symbol>
+    <symbol id="i-shield" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M16 3 6 7v8c0 6.5 4.3 11.3 10 14 5.7-2.7 10-7.5 10-14V7z"/><path d="M11.5 16l3 3 6-6.5" stroke-linecap="round"/></g></symbol>
+    <symbol id="i-twin" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 11 16 5l12 6-12 6z"/><path d="M4 11v10l12 6 12-6V11M16 17v10"/></g></symbol>
+    <symbol id="i-city" viewBox="0 0 30 30"><path d="M3 26h24" stroke="#0F1836" stroke-width="2.4"/><path d="M5 26V14l5-3 5 3v12z" fill="#FFC93C" stroke="#0F1836" stroke-width="2"/><path d="M15 26V6h10v20z" fill="#4FE3FF" stroke="#0F1836" stroke-width="2"/><path d="M18 10h4M18 14h4M18 18h4" stroke="#0F1836" stroke-width="1.8"/><path d="M11 2 8 8h3l-1 4 4-6h-3z" fill="#fff" stroke="#0F1836" stroke-width="1.2"/></symbol>
+  </defs>
+</svg>
+
+<main>
+<section class="game" id="game" aria-label="버추얼 에너지 시티">
+  <div class="hud">
+    <a class="logo chip" href="#game" aria-label="Virtual Energy City"><svg><use href="#i-city"/></svg><span><b>버추얼 에너지 시티</b><small>Virtual Energy · MRC-EMS</small></span></a>
+    <div class="stats" aria-live="off">
+      <div class="stat chip"><span class="dot" style="background:var(--power);color:var(--navy-2)"><svg><use href="#i-sun"/></svg></span><span><span>태양광 발전</span><strong id="sGen">0 kW</strong></span></div>
+      <div class="stat chip"><span class="dot" style="background:#FF9EB5;color:var(--navy-2)"><svg><use href="#i-plug"/></svg></span><span><span>도시 소비</span><strong id="sLoad">0 kW</strong></span></div>
+      <div class="stat chip"><span class="dot" style="background:var(--data);color:var(--navy-2)"><svg><use href="#i-flex"/></svg></span><span><span>조정 가능</span><strong id="sFlex">0 kW</strong></span></div>
+      <div class="stat chip"><span class="dot" style="background:#25335F"><span class="lamp" id="sLamp"></span></span><span><span>보안 상태</span><strong id="sSec">정상</strong></span></div>
+    </div>
+    <div class="clock chip" aria-label="도시 시간"><svg id="clockIco"><use href="#i-sun"/></svg><span id="clock">14:00</span></div>
+  </div>
+
+  <div class="stage">
+    <div class="map">
+      <div class="intro chip" id="intro">
+        <button class="x" id="introX" aria-label="안내 닫기">×</button>
+        <h1>가전에서 전력망까지,<br>도시 하나를 운영해 보세요</h1>
+        <p>건물과 차를 누르면 자원마다 EMS가 무엇을 보고 어떻게 조정하는지 열립니다. 아래 버튼으로 레벨을 고르고 EMS·보안·트윈 모드를 켜 보세요.</p>
+        <span class="hint"><svg width="16" height="16"><use href="#i-bolt"/></svg>노란 표식이 있는 곳을 눌러 시작</span>
+      </div>
+      <div class="scroller" id="scroller"><svg class="city ems" id="city" viewBox="0 0 980 640" role="group" aria-label="아이소메트릭 가상 도시 지도. 각 건물은 버튼입니다."></svg></div>
+      <p class="panTip">도시를 좌우로 밀어서 둘러보세요</p>
+    </div>
+
+    <aside class="panel chip" id="panel" aria-live="polite" aria-label="선택한 자원 정보"></aside>
+  </div>
+
+  <div class="toolbar">
+    <div class="levels chip" role="group" aria-label="레벨 선택">
+      <button class="gbtn" data-level="0" aria-pressed="true">전체</button>
+      <button class="gbtn" data-level="1" aria-pressed="false">Lv.1 <small>가전</small></button>
+      <button class="gbtn" data-level="2" aria-pressed="false">Lv.2 <small>가정</small></button>
+      <button class="gbtn" data-level="3" aria-pressed="false">Lv.3 <small>전기차</small></button>
+      <button class="gbtn" data-level="4" aria-pressed="false">Lv.4 <small>건물·충전소</small></button>
+      <button class="gbtn" data-level="5" aria-pressed="false">Lv.5 <small>그리드·VPP</small></button>
+    </div>
+    <div class="modes chip" role="group" aria-label="모드">
+      <button class="gbtn" id="mEms" aria-pressed="true"><svg width="18" height="18"><use href="#i-core"/></svg>EMS 최적화</button>
+      <button class="gbtn alt" id="mGuard" aria-pressed="false"><svg width="18" height="18"><use href="#i-shield"/></svg>보안 감시</button>
+      <button class="gbtn cy" id="mTwin" aria-pressed="false"><svg width="18" height="18"><use href="#i-twin"/></svg>디지털 트윈</button>
+      <button class="gbtn" id="mTime" aria-pressed="true" aria-label="시간 흐름 켜고 끄기"><svg width="18" height="18"><use href="#i-sun"/></svg>시간 흐름</button>
+    </div>
+  </div>
+</section>
+
+<!-- CODEX -->
+<section class="codex" id="codex" aria-labelledby="cx-title">
+  <div class="wrap">
+    <h2 id="cx-title">이 도시를 움직이는 기술 카드</h2>
+    <p class="lead">대상은 달라도 핵심 엔진은 하나입니다. 기술이 먼저이고, 서비스는 현장에 따라 넓어집니다.</p>
+    <div class="cards">
+      <article class="card"><div class="art"><svg style="color:#0F1836"><use href="#i-core"/></svg></div><div class="body"><span class="type">핵심 연구·개발 기술</span><h3>MRC-EMS Core</h3><p>자원 모델링, 상황 인지, 예측, 물리 검증, 최적 제어. 가정·가전·전기차·건물에 공통으로 쓰는 지능형 EMS 엔진입니다.</p></div></article>
+      <article class="card"><div class="art"><svg style="color:#0F1836"><use href="#i-shield"/></svg></div><div class="body"><span class="type">융합 차별화 기술</span><h3>Secure EMS</h3><p>에너지·물리·사이버 데이터의 관계를 분석하고 신뢰도를 평가해 이상을 탐지하고, 보안을 고려해 운영합니다.</p></div></article>
+      <article class="card"><div class="art"><svg style="color:#0F1836"><use href="#i-twin"/></svg></div><div class="body"><span class="type">설계·시각화 지원</span><h3>Site &amp; Digital Twin</h3><p>SnapBIM 같은 공간·설비 모델링과 연계해, 설계 정보를 운영용 자산 모델로 이어 줍니다. 위 도시의 트윈 모드가 그 모습입니다.</p></div></article>
+    </div>
+
+    <h2 style="margin-top:80px">퀘스트 라인</h2>
+    <p class="lead">현장에서 검증한 EMS를 한 단계씩 더 큰 시스템으로 넓혀 갑니다.</p>
+    <ol class="quest">
+      <li><span class="st">Step 1</span><h3>자원 모델</h3><p>가전·전기차·ESS 등 기기별 상태와 제약, 관계를 정의합니다.</p></li>
+      <li><span class="st">Step 2</span><h3>Secure EMS 실증</h3><p>계측·제어·물리보안 데이터를 융합해 진단합니다.</p></li>
+      <li><span class="st">Step 3</span><h3>현장 확장</h3><p>가정·건물·충전소·마이크로그리드에서 검증합니다.</p></li>
+      <li><span class="st">Step 4</span><h3>상위 연계</h3><p>필요할 때 DR·VPP·계통 자원 통합으로 연결합니다.</p></li>
+    </ol>
+
+    <div class="tip">
+      <svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="#FFC93C" stroke="#0F1836" stroke-width="3"/><path d="M28 14v18" stroke="#0F1836" stroke-width="5" stroke-linecap="round"/><circle cx="28" cy="41" r="3.5" fill="#0F1836"/></svg>
+      <div>
+        <h3>왜 EV 충전소부터 시작하나요?</h3>
+        <p>충전기, 차량, 전력, 제어 명령, 사용자 인증이 한곳에 모여 있어 에너지 최적화와 물리·사이버 이상탐지를 함께 실험하기 좋습니다. 여기서 검증한 뒤 가정, 건물, 산업 설비로 넓혀 갑니다.</p>
+      </div>
+    </div>
+    <p class="disclaim">이 도시와 숫자는 가상 시뮬레이션입니다. MRC-EMS, 융합 보안, 상위 계통 연계는 연구·개발 방향이며, SnapBIM의 시제품 수준과 현장 실증·상용 구현 수준은 구분해 제시합니다. 실제 납품 실적이나 검증된 제어 성능을 뜻하지 않습니다.</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>버추얼에너지 주식회사 · 기술 개념 시안 v5 (Virtual Energy City)</span>
+    <span>기술 협력·실증 문의 <a href="mailto:hi-ems@virtualenergy.kr">hi-ems@virtualenergy.kr</a></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+'use strict';
+var NS='http://www.w3.org/2000/svg';
+var svg=document.getElementById('city');
+var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- isometric helpers ---------- */
+var TW=64,TH=32,X0=490,Y0=170,N=14;
+function P(x,y,z){return [X0+(x-y)*TW/2, Y0+(x+y)*TH/2-(z||0)]}
+function pts(a){return a.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1)}).join(' ')}
+function el(tag,attrs,parent){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function shade(hex,f){var n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;r=Math.round(Math.min(255,r*f));g=Math.round(Math.min(255,g*f));b=Math.round(Math.min(255,b*f));return '#'+((1<<24)|(r<<16)|(g<<8)|b).toString(16).slice(1)}
+var STROKE='#0F1836';
+function poly(g,a,fill,cls){return el('polygon',{points:pts(a),fill:fill,stroke:STROKE,'stroke-width':1.4,'stroke-linejoin':'round','class':cls||''},g)}
+function box(g,x,y,w,d,h,c,z0){
+  z0=z0||0;
+  poly(g,[P(x,y+d,z0),P(x+w,y+d,z0),P(x+w,y+d,z0+h),P(x,y+d,z0+h)],shade(c,.88),'face-l');
+  poly(g,[P(x+w,y,z0),P(x+w,y+d,z0),P(x+w,y+d,z0+h),P(x+w,y,z0+h)],shade(c,.72),'face-r');
+  poly(g,[P(x,y,z0+h),P(x+w,y,z0+h),P(x+w,y+d,z0+h),P(x,y+d,z0+h)],c,'face-top');
+}
+/* windows on the two visible faces */
+function windowsL(g,x,y,w,d,h,rows,cols,z0){ // face y=y+d
+  z0=z0||0;var mh=h/rows,mw=w/cols;
+  for(var r=0;r<rows;r++)for(var c=0;c<cols;c++){
+    var x1=x+c*mw+mw*.25,x2=x+(c+1)*mw-mw*.25,z1=z0+r*mh+mh*.3,z2=z0+(r+1)*mh-mh*.2;
+    el('polygon',{points:pts([P(x1,y+d,z1),P(x2,y+d,z1),P(x2,y+d,z2),P(x1,y+d,z2)]),'class':'win'+(Math.random()<.3?' off':''),stroke:'none'},g);
+  }
+}
+function windowsR(g,x,y,w,d,h,rows,cols,z0){ // face x=x+w
+  z0=z0||0;var mh=h/rows,md=d/cols;
+  for(var r=0;r<rows;r++)for(var c=0;c<cols;c++){
+    var y1=y+c*md+md*.25,y2=y+(c+1)*md-md*.25,z1=z0+r*mh+mh*.3,z2=z0+(r+1)*mh-mh*.2;
+    el('polygon',{points:pts([P(x+w,y1,z1),P(x+w,y2,z1),P(x+w,y2,z2),P(x+w,y1,z2)]),'class':'win'+(Math.random()<.3?' off':''),stroke:'none',opacity:.85},g);
+  }
+}
+function pyramidRoof(g,x,y,w,d,h,r,c){
+  var apex=P(x+w/2,y+d/2,h+r);
+  poly(g,[P(x,y+d,h),P(x+w,y+d,h),apex],shade(c,.95));
+  poly(g,[P(x+w,y,h),P(x+w,y+d,h),apex],shade(c,.75));
+}
+function tree(g,x,y,s){
+  s=s||1;var b=P(x,y,0),t=el('g',{'class':'tree'},g);
+  el('rect',{x:b[0]-2,y:b[1]-14*s,width:4,height:14*s,fill:'#8A5A3B',stroke:STROKE,'stroke-width':1},t);
+  el('ellipse',{cx:b[0],cy:b[1]-22*s,rx:11*s,ry:13*s,fill:'#4FB06A',stroke:STROKE,'stroke-width':1.4},t);
+  el('ellipse',{cx:b[0]-3*s,cy:b[1]-26*s,rx:4*s,ry:4*s,fill:'#7DD38E'},t);
+}
+
+function treeAt(x,y,sc){add(x+y,function(layer){tree(layer,x,y,sc)})}
+/* ---------- ground ---------- */
+var ground=el('g',{},svg);
+poly(ground,[P(0,0,0),P(N,0,0),P(N,N,0),P(0,N,0)],'#A9D98E');
+poly(ground,[P(0,N,0),P(N,N,0),P(N,N,-18),P(0,N,-18)],'#7E6A55');
+poly(ground,[P(N,0,0),P(N,N,0),P(N,N,-18),P(N,0,-18)],'#6A5948');
+for(var i=0;i<N;i++)for(var j=0;j<N;j++){if((i+j)%2===0)el('polygon',{points:pts([P(i,j),P(i+1,j),P(i+1,j+1),P(i,j+1)]),fill:'#9FD484',opacity:.6},ground)}
+// roads: row y=6..7, column x=7..8
+poly(ground,[P(0,6),P(N,6),P(N,7),P(0,7)],'#69757E');
+poly(ground,[P(7,0),P(8,0),P(8,N),P(7,N)],'#69757E');
+for(var k=0;k<N;k++){if(k===7)continue;el('polygon',{points:pts([P(k+.3,6.47),P(k+.7,6.47),P(k+.7,6.53),P(k+.3,6.53)]),fill:'#F4F1E8'},ground)}
+for(k=0;k<N;k++){if(k===6)continue;el('polygon',{points:pts([P(7.47,k+.3),P(7.53,k+.3),P(7.53,k+.7),P(7.47,k+.7)]),fill:'#F4F1E8'},ground)}
+// plaza under tower
+poly(ground,[P(8.2,7.2),P(10.8,7.2),P(10.8,9.8),P(8.2,9.8)],'#E9E2D0');
+// cable trench to substation
+el('polyline',{points:pts([P(9.5,9.8),P(9.5,11)]),stroke:'#555',fill:'none','stroke-width':2,'stroke-dasharray':'3 4'},ground);
+
+/* ---------- objects (painter's order by depth) ---------- */
+var objects=[];
+function add(depth,fn){objects.push({d:depth,fn:fn})}
+var B={}; // building groups by id
+function building(id,lvl,label,x,y,w,d,draw,mk){
+  add(x+w+y+d,function(layer){
+    var g=el('g',{'class':'bld','data-id':id,'data-lvl':lvl,tabindex:0,role:'button','aria-label':label},layer);
+    el('polygon',{points:pts([P(x-.15,y-.15),P(x+w+.15,y-.15),P(x+w+.15,y+d+.15),P(x-.15,y+d+.15)]),'class':'ring'},g);
+    draw(g);
+    B[id]=g;
+    if(mk){markerAt(id,lvl,mk[0],mk[1],mk[2])}
+  });
+}
+var markers=[];
+function markerAt(id,lvl,x,y,z){markers.push({id:id,lvl:lvl,p:P(x,y,z)})}
+
+// Lv2 houses (Lv1 appliance inside house A)
+var houses=[[1,1,'#FFF4E2','#3E8E9E'],[4,1,'#FFE9EF','#E56B8A'],[1,3.6,'#EAF4FF','#4A6FD1'],[4,3.6,'#FFF4E2','#5C9E4E']];
+houses.forEach(function(h,idx){
+  var id=idx===0?'houseA':'house'+idx;
+  building(id,2,'가정 '+(idx+1),h[0],h[1],2,1.8,function(g){
+    box(g,h[0],h[1],2,1.8,30,h[2]);
+    windowsL(g,h[0],h[1],2,1.8,30,1,2);
+    windowsR(g,h[0],h[1],2,1.8,30,1,2);
+    pyramidRoof(g,h[0],h[1],2,1.8,30,22,h[3]);
+    // solar panel on right slope
+    var a=P(h[0]+2,h[1]+.25,33),b=P(h[0]+2,h[1]+1.55,33),c=P(h[0]+1.25,h[1]+1.2,47),dd=P(h[0]+1.25,h[1]+.6,47);
+    el('polygon',{points:pts([a,b,c,dd]),fill:'#22356F',stroke:'#9FB7FF','stroke-width':1},g);
+  },idx===0?null:[h[0]+1,h[1]+.9,70]);
+});
+markerAt('appliance',1,2,1.9,86);
+
+// Lv4 charging station (Secure EMS testbed)
+building('station',4,'EV 충전소',8.6,1,4,2.4,function(g){
+  // pad
+  poly(g,[P(8.6,1),P(12.6,1),P(12.6,3.4),P(8.6,3.4)],'#DDE3E8');
+  // chargers
+  [9.2,10.4,11.6].forEach(function(cx){box(g,cx,1.3,.4,.4,26,'#F7FAFC');el('polygon',{points:pts([P(cx+.4,1.38,12),P(cx+.4,1.62,12),P(cx+.4,1.62,22),P(cx+.4,1.38,22)]),fill:'#2FD27A'},g)});
+  // canopy with PV
+  [P(8.6,1,46),P(12.6,1,46),P(12.6,2.2,46),P(8.6,2.2,46)];
+  box(g,8.6,.9,4,1.2,5,'#FFFFFF',44);
+  el('polygon',{points:pts([P(8.75,1,49.5),P(12.45,1,49.5),P(12.45,2,49.5),P(8.75,2,49.5)]),fill:'#22356F',stroke:'#9FB7FF','stroke-width':1},g);
+  [8.7,12.4].forEach(function(px){box(g,px,1.95,.15,.15,44,'#C9D1D8')});
+  // alarm ring
+  el('ellipse',{cx:P(10.6,2.2)[0],cy:P(10.6,2.2)[1],rx:120,ry:60,fill:'none',stroke:'#FF5252','stroke-width':4,'class':'alarmring'},g);
+},[10.6,1.6,78]);
+
+// Lv5 wind turbines
+function turbine(x,y){
+  add(x+y+.2,function(layer){
+    var g=el('g',{'class':'bld','data-id':'grid','data-lvl':5,tabindex:-1},layer);
+    var b=P(x,y,0),t=P(x,y,120);
+    el('path',{d:'M'+(b[0]-3)+' '+b[1]+'L'+(t[0]-1.5)+' '+t[1]+'L'+(t[0]+1.5)+' '+t[1]+'L'+(b[0]+3)+' '+b[1]+'z',fill:'#F2F5F7',stroke:STROKE,'stroke-width':1.2},g);
+    var hub=el('g',{transform:'translate('+t[0]+','+t[1]+')'},g);
+    var s=el('g',{'class':'spin'},hub);
+    for(var a=0;a<3;a++){el('path',{d:'M0 0 L-3 -6 L0 -44 L3 -6z',fill:'#fff',stroke:STROKE,'stroke-width':1.2,transform:'rotate('+(a*120)+')'},s)}
+    el('circle',{r:4,fill:'#fff',stroke:STROKE,'stroke-width':1.4},hub);
+  });
+}
+turbine(13.3,4.2);turbine(12.2,5.2);
+
+// Lv4 factory (산업 설비)
+building('factory',4,'산업 설비',1,8.6,4,3,function(g){
+  box(g,1,8.6,4,3,40,'#D9DEE3');
+  // saw-tooth roof
+  for(var s=0;s<4;s++){
+    var x=1+s;poly(g,[P(x,11.6,40),P(x+1,11.6,40),P(x+1,11.6,56)],'#AEB8C2');
+    poly(g,[P(x+1,8.6,40),P(x+1,11.6,40),P(x+1,11.6,56),P(x+1,8.6,56)],'#8D98A4');
+  }
+  windowsL(g,1,8.6,4,3,40,1,5);
+  box(g,4.2,9,.5,.5,80,'#C25B4A');
+  // ESS-like transformer box
+  box(g,1.3,12,1.4,.8,18,'#3FA36B');
+},[3,10,92]);
+treeAt(.5,13.2,1.1);treeAt(5.8,12.8,.9);treeAt(6.2,9.6,1);
+
+// core: MRC-EMS tower
+building('tower','core','MRC-EMS 관제 타워',8.6,7.6,1.8,1.8,function(g){
+  box(g,8.6,7.6,1.8,1.8,24,'#E6EBF2');
+  box(g,8.9,7.9,1.2,1.2,96,'#2B3A67',24);
+  windowsL(g,8.9,7.9,1.2,1.2,96,6,2,24);
+  windowsR(g,8.9,7.9,1.2,1.2,96,6,2,24);
+  var c=P(9.5,8.5,140);
+  el('circle',{cx:c[0],cy:c[1],r:14,fill:'#4FE3FF',opacity:.35,'class':'corepulse'},g);
+  el('circle',{cx:c[0],cy:c[1],r:9,fill:'#4FE3FF',stroke:STROKE,'stroke-width':1.6},g);
+  var an=P(9.5,8.5,120);el('line',{x1:an[0],y1:an[1],x2:c[0],y2:c[1],stroke:STROKE,'stroke-width':2},g);
+},[9.5,8.5,168]);
+
+// Lv4 office building
+building('office',4,'업무용 건물',11.3,7.8,2,2,function(g){
+  box(g,11.3,7.8,2,2,150,'#9CC9E8');
+  windowsL(g,11.3,7.8,2,2,150,9,3);
+  windowsR(g,11.3,7.8,2,2,150,9,3);
+  box(g,11.7,8.2,1.2,1.2,10,'#E9EEF2',150);
+},[12.3,8.8,182]);
+
+// Lv5 substation + ESS
+building('grid',5,'변전소·ESS·전력망',8.4,11,3.2,2.2,function(g){
+  poly(g,[P(8.4,11),P(11.6,11),P(11.6,13.2),P(8.4,13.2)],'#C9CED3');
+  box(g,8.7,11.3,.9,.9,26,'#A0A8AF');box(g,9.9,11.3,.9,.9,26,'#A0A8AF');
+  [8.9,10.1].forEach(function(xx){for(var f=0;f<3;f++){box(g,xx+f*.22,11.25,.08,.08,34,'#E9EEF2',26)}});
+  box(g,8.7,12.4,2.6,.6,20,'#3FA36B');
+  el('text',{x:P(10,12.7,6)[0]-16,y:P(10,12.7,6)[1]+2,fill:'#fff','font-size':12},g).textContent='ESS';
+},[10,12,74]);
+add(26.5,function(layer){ // pylon
+  var g=el('g',{'class':'bld','data-id':'grid','data-lvl':5,tabindex:-1},layer);
+  var b1=P(13,12.6,0),b2=P(13.6,13.2,0),t=P(13.3,12.9,130);
+  el('path',{d:'M'+b1[0]+' '+b1[1]+'L'+t[0]+' '+t[1]+'L'+b2[0]+' '+b2[1]+'M'+(t[0]-26)+' '+(t[1]+26)+'h52M'+(t[0]-18)+' '+(t[1]+52)+'h36',stroke:'#4B5570','stroke-width':2.4,fill:'none'},g);
+});
+treeAt(13.4,10.6,.9);treeAt(6.3,3.4,1);treeAt(.4,.4,.9);treeAt(6.4,.5,1.1);treeAt(12.8,.4,.8);
+
+/* draw objects back-to-front */
+var layerB=el('g',{},svg);
+objects.sort(function(a,b){return a.d-b.d}).forEach(function(o){o.fn(layerB)});
+
+/* Secure EMS dome over station + tower */
+var dome=el('g',{'class':'dome'},svg);
+var dc=P(10.6,2.2,0);
+el('ellipse',{cx:dc[0],cy:dc[1]-30,rx:150,ry:92,fill:'rgba(110,240,160,.16)',stroke:'#6EF0A0','stroke-width':3,'stroke-dasharray':'10 6'},dome);
+
+/* energy (power) and control (data) beams */
+var beams=el('g',{},svg);
+var core=P(9.5,8.5,140);
+function centerTop(id){var r=B[id].getBBox();return [r.x+r.width/2,r.y+8]}
+var sources=['houseA','house1','house2','house3','station','factory','office'];
+var paths=[];
+sources.forEach(function(id){
+  var s=centerTop(id),mx=(s[0]+core[0])/2,my=Math.min(s[1],core[1])-60;
+  var d='M'+s[0]+' '+s[1]+' Q'+mx+' '+my+' '+core[0]+' '+core[1];
+  el('path',{d:d,'class':'beam data'},beams);
+  paths.push(el('path',{d:d,'class':'beam power',style:'stroke-width:0'},beams));
+});
+var gtop=P(10,12,40);
+var gp=el('path',{d:'M'+core[0]+' '+core[1]+' Q'+(core[0]+40)+' '+(core[1]+60)+' '+gtop[0]+' '+gtop[1],'class':'beam power'},beams);
+paths.push(gp);
+var sparks=paths.map(function(){return el('circle',{r:4,'class':'spark'},beams)});
+
+/* cars (Lv3) */
+var carLayer=el('g',{},svg);
+var routes=[
+  function(t){return [ -0.5+t*(N+1), 6.3 ]},
+  function(t){return [ N+.5-t*(N+1), 6.75 ]},
+  function(t){return [ 7.3, -0.5+t*(N+1) ]},
+  function(t){return [ 7.75, N+.5-t*(N+1) ]}
+];
+var carColors=['#FF6B6B','#4FE3FF','#FFC93C','#FFFFFF'];
+var cars=routes.map(function(r,i){
+  var g=el('g',{'class':'bld car','data-id':'ev','data-lvl':3,tabindex:i===0?0:-1,role:'button','aria-label':'전기차'},carLayer);
+  var horiz=i<2;
+  var w=horiz?.7:.38,d=horiz?.38:.7;
+  var inner=el('g',{},g);
+  box(inner,-w/2,-d/2,w,d,10,carColors[i]);
+  box(inner,-w/4,-d/4,w/2,d/2,7,'#CDEBFA',10);
+  var base=P(0,0,0);
+  inner.setAttribute('transform','translate('+(-base[0])+','+(-base[1])+')');
+  return {g:g,r:r,off:i*.27,speed:.035+i*.006};
+});
+markerAt('ev',3,2.6,6.5,40);
+
+/* markers */
+var mk=el('g',{},svg);
+var lvLabel={1:'Lv.1',2:'Lv.2',3:'Lv.3',4:'Lv.4',5:'Lv.5',core:'CORE'};
+markers.forEach(function(m){
+  var g=el('g',{'class':'marker','data-id':m.id,'data-lvl':m.lvl,tabindex:0,role:'button','aria-label':m.id},mk);
+  var pin=el('g',{'class':'pin'},g);
+  var x=m.p[0],y=m.p[1];
+  var col=m.lvl==='core'?'#4FE3FF':'#FFC93C';
+  el('path',{d:'M'+(x-24)+' '+(y-30)+'h48a6 6 0 0 1 6 6v14a6 6 0 0 1-6 6h-18l-6 8-6-8h-18a6 6 0 0 1-6-6v-14a6 6 0 0 1 6-6z',fill:col,stroke:STROKE,'stroke-width':2},pin);
+  el('text',{x:x,y:y-12,'text-anchor':'middle','font-size':15,fill:'#0F1836'},pin).textContent=lvLabel[m.lvl];
+});
+
+/* night veil */
+var veil=el('rect',{x:-200,y:-200,width:1400,height:1100,fill:'#1D2B53','class':'nightveil',opacity:0,style:'mix-blend-mode:multiply'},svg);
+svg.insertBefore(veil,beams);
+
+/* ---------- content ---------- */
+var DATA={
+  appliance:{lvl:'Lv.1',title:'가전 · 기기',desc:'에너지 관리는 기기 하나에서 시작합니다. 이 집 안의 에어컨·냉장고 같은 가전이 첫 번째 자원입니다.',vars:['소비 패턴','운전 상태','이상 징후','제어 가능 범위'],demo:{base:1.5,flex:.18,unit:'가전의 작동 모드와 기기 제약을 반영한 예시'}},
+  houseA:{lvl:'Lv.2',title:'가정 · 소규모 공간',desc:'가전, 지붕 태양광, ESS, 실내 환경이 서로 어떻게 맞물려 움직이는지 함께 봅니다.',vars:['가전','태양광','ESS','실내 환경','협조 운전'],demo:{base:4,flex:.25,unit:'가정의 가전·냉난방·분산자원을 반영한 예시'}},
+  ev:{lvl:'Lv.3',title:'전기차 · 충전기',desc:'도로를 달리는 전기차도 자원입니다. 언제, 얼마나, 어떤 속도로 충전할지가 조정 대상입니다.',vars:['충전 세션','배터리 잔량','요구 충전량','출력 제어'],demo:{base:11,flex:.32,unit:'요구 충전량, 배터리 잔량, 출차 시간을 더해야 하는 예시'}},
+  station:{lvl:'Lv.4',title:'EV 충전소',desc:'충전기·차량·전력·제어 명령·사용자 인증이 한곳에 모이는 첫 실증 현장입니다. 에너지 최적화와 이상탐지를 함께 시험합니다.',vars:['충전 세션','수전·계약전력','물리 접근','제어 명령','인증'],secure:true},
+  office:{lvl:'Lv.4',title:'업무용 건물',desc:'설비와 공간, 수전 용량, 운영비를 함께 고려하고 물리·사이버 보안까지 운영에 반영합니다.',vars:['설비','공간','수전 용량','운영비','물리·사이버 보안'],demo:{base:250,flex:.2,unit:'건물 부하를 단순화한 가상 예시'}},
+  factory:{lvl:'Lv.4',title:'산업 설비',desc:'공정 부하와 설비 가동 계획처럼 바꾸기 어려운 제약을 먼저 이해한 뒤, 조정할 수 있는 부분만 찾습니다.',vars:['공정 부하','가동 계획','설비 상태','피크 관리'],demo:{base:300,flex:.12,unit:'공정 제약이 큰 산업 부하의 가상 예시'}},
+  tower:{lvl:'CORE',title:'MRC-EMS 관제 타워',core:true,desc:'대상은 달라도 핵심 엔진은 하나입니다. 자원 × 상황 × 관계를 함께 해석해 판단합니다.',pipeline:[['다차원 자원 모델','정격, 효율, 운전 한계 등 D1~D10 특성'],['관계 · 상황 모델','공간, 사용자, 요금, 계통 상태'],['데이터 신뢰도 평가','출처, 결측, 불확실성'],['물리 제약 검증','정격·배터리 잔량·전류·운전 한계'],['의사결정 · 최적화','스케줄과 제어량 계산'],['실행 · 피드백','현장 제어 후 결과를 다시 학습']]},
+  grid:{lvl:'Lv.5',title:'마이크로그리드 · VPP',desc:'현장 EMS에서 검증한 유연성을 필요할 때 상위 계통으로 연계합니다. 변전소와 ESS, 풍력, 송전탑이 도시를 전력망에 잇습니다.',vars:['ESS','풍력','변전소','DR','VPP'],road:true}
+};
+['house1','house2','house3'].forEach(function(id){DATA[id]=DATA.houseA});
+markers.forEach(function(m){var g=mk.querySelector('[data-id="'+m.id+'"]');if(g&&DATA[m.id])g.setAttribute('aria-label',DATA[m.id].title)});
+
+var panel=document.getElementById('panel');
+var SCEN={
+  normal:{v:['48 kW','50 kW','정상'],s:['ok','ok','ok'],verdict:'ok',t:'정상 운영',d:'계측 전력과 지시 출력, 이용자 인증 정보가 허용 오차 안에서 일치합니다.',hud:['정상','']},
+  physical:{v:['24 kW','25 kW','외함 개방'],s:['ok','ok','alarm'],verdict:'warn',t:'현장 접근 확인 필요',d:'충전기 외함이 열렸습니다. 유지보수 일정, 출입 권한, 현장 센서를 함께 확인합니다.',hud:['확인 필요','warn']},
+  cyber:{v:['78 kW','30 kW','정상'],s:['alarm','warn','ok'],verdict:'alarm',t:'계측과 명령 불일치',d:'계측값과 명령값이 크게 다릅니다. 장비 오류, 수동 제어, 통신 장애, 비인가 제어 가능성을 나눠 확인합니다.',hud:['경보','alarm']}
+};
+var scenario='normal';
+function fmt(v){return (v>=100?Math.round(v):v.toFixed(1))+' kW'}
+function render(id){
+  var D=DATA[id];if(!D)return;
+  var h='<span class="tag'+(D.core?' core':'')+'">'+D.lvl+'</span><h2>'+D.title+'</h2><p>'+D.desc+'</p>';
+  if(D.vars)h+='<div class="vars">'+D.vars.map(function(v){return '<span>'+v+'</span>'}).join('')+'</div>';
+  if(D.demo){
+    h+='<div class="box"><h3>운전 강도를 바꿔 보세요</h3><div class="bars">'+
+      '<div class="bar"><label>현재 부하 <b id="pNow"></b></label><div class="meter"><i id="pNowBar"></i></div></div>'+
+      '<div class="bar"><label>조정 가능 <b id="pFlex"></b></label><div class="meter flex"><i id="pFlexBar"></i></div></div></div>'+
+      '<label class="fine" for="pRange" style="display:flex;justify-content:space-between;color:#C9D3EE;margin-top:14px">수요 · 운전 강도 <b id="pPct" style="font-family:var(--game);font-weight:400;font-size:17px;color:#fff"></b></label>'+
+      '<input type="range" id="pRange" min="10" max="100" step="5" value="60">'+
+      '<p class="fine">기준 부하 '+fmt(D.demo.base)+' · '+D.demo.unit+'. 가상 계산값입니다.</p></div>';
+  }
+  if(D.secure){
+    h+='<div class="box"><h3>융합 이상탐지 데모</h3><div class="seg" role="group" aria-label="충전기 상황">'+
+      '<button class="gbtn" data-sc="normal">정상 충전</button><button class="gbtn" data-sc="physical">무단 접근 의심</button><button class="gbtn" data-sc="cyber">제어 불일치</button></div>'+
+      '<div class="lamps"><div class="lampbox" id="lb0"><i></i><small>계측 전력</small><b></b></div><div class="lampbox" id="lb1"><i></i><small>명령 출력</small><b></b></div><div class="lampbox" id="lb2"><i></i><small>접근 이벤트</small><b></b></div></div>'+
+      '<div class="verdict" id="vd"><b></b><p></p></div><p class="fine">이상 신호만으로 침입이나 해킹을 확정하지 않습니다. 보안 이벤트 검증과 운영자 판단이 함께 필요합니다.</p></div>';
+  }
+  if(D.pipeline){
+    h+='<div class="box"><h3>판단 순서</h3><ol class="steps">'+D.pipeline.map(function(p){return '<li><span>'+p[0]+'<small>'+p[1]+'</small></span></li>'}).join('')+'</ol></div>'+
+      '<div class="note"><b>설계 원칙.</b> LLM은 모델 구성과 설명을 돕고, 정격·배터리 잔량·전류·운전 한계 검증은 결정적 계산 엔진이 맡습니다. 신뢰할 수 없는 데이터로는 자동 제어하지 않습니다.</div>';
+  }
+  if(D.road){
+    h+='<div class="box"><h3>상위 연계는 마지막 단계</h3><ol class="steps"><li><span>자원 모델<small>기기별 상태·제약·관계 정의</small></span></li><li><span>Secure EMS 실증<small>계측·제어·물리보안 데이터 융합</small></span></li><li><span>현장 확장<small>가정·건물·충전소·마이크로그리드</small></span></li><li><span>상위 연계<small>필요할 때 DR·VPP·계통 통합</small></span></li></ol></div>';
+  }
+  panel.innerHTML=h;
+  if(D.demo){
+    var r=document.getElementById('pRange');
+    var upd=function(){var k=+r.value,now=D.demo.base*k/100,fl=now*D.demo.flex;
+      document.getElementById('pPct').textContent=k+'%';
+      document.getElementById('pNow').textContent=fmt(now);document.getElementById('pFlex').textContent=fmt(fl);
+      document.getElementById('pNowBar').style.width=k+'%';document.getElementById('pFlexBar').style.width=(k*D.demo.flex)+'%';};
+    r.addEventListener('input',upd);upd();
+  }
+  if(D.secure){
+    panel.querySelectorAll('[data-sc]').forEach(function(b){b.addEventListener('click',function(){setScenario(b.dataset.sc)})});
+    paintScenario();
+  }
+}
+function paintScenario(){
+  var s=SCEN[scenario];
+  panel.querySelectorAll('[data-sc]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.sc===scenario)});
+  for(var i=0;i<3;i++){var lb=document.getElementById('lb'+i);if(!lb)return;lb.dataset.s=s.s[i];lb.querySelector('b').textContent=s.v[i]}
+  var vd=document.getElementById('vd');vd.dataset.s=s.verdict;vd.querySelector('b').textContent=s.t;vd.querySelector('p').textContent=s.d;
+}
+function setScenario(sc){
+  scenario=sc;paintScenario();
+  var s=SCEN[sc];
+  document.getElementById('sSec').textContent=s.hud[0];
+  var lamp=document.getElementById('sLamp');lamp.className='lamp '+s.hud[1];
+  svg.classList.toggle('alarm',sc!=='normal');
+  if(sc!=='normal'&&!svg.classList.contains('guard')){toggle('mGuard',true)}
+}
+
+/* selection */
+var selected=null;
+function select(id){
+  var key=(id==='house1'||id==='house2'||id==='house3')?id:id;
+  svg.querySelectorAll('.bld.sel').forEach(function(g){g.classList.remove('sel')});
+  svg.querySelectorAll('.bld[data-id="'+(id==='appliance'?'houseA':id)+'"]').forEach(function(g){g.classList.add('sel')});
+  selected=key;render(key);
+  document.getElementById('intro').classList.add('hide');
+  if(innerWidth<=1000)panel.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
+}
+svg.addEventListener('click',function(e){var t=e.target.closest('[data-id]');if(t)select(t.dataset.id)});
+svg.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){var t=e.target.closest('[data-id]');if(t){e.preventDefault();select(t.dataset.id)}}});
+document.getElementById('introX').addEventListener('click',function(){document.getElementById('intro').classList.add('hide')});
+
+/* levels */
+var lvBtns=document.querySelectorAll('[data-level]');
+var lvFirst={1:'appliance',2:'houseA',3:'ev',4:'station',5:'grid'};
+lvBtns.forEach(function(b){b.addEventListener('click',function(){
+  lvBtns.forEach(function(x){x.setAttribute('aria-pressed',x===b)});
+  var L=+b.dataset.level;
+  svg.classList.toggle('dim',L>0);
+  svg.querySelectorAll('.bld,.marker').forEach(function(g){
+    var l=g.dataset.lvl;var on=L===0||String(L)===l||(L===1&&g.dataset.id==='houseA')||(L===1&&g.dataset.id==='appliance');
+    g.classList.toggle('on',on);
+  });
+  if(L>0)select(lvFirst[L]);
+})});
+
+/* modes */
+function toggle(id,force){
+  var b=document.getElementById(id),on=force===undefined?b.getAttribute('aria-pressed')!=='true':force;
+  b.setAttribute('aria-pressed',on);
+  if(id==='mEms')svg.classList.toggle('ems',on);
+  if(id==='mGuard')svg.classList.toggle('guard',on);
+  if(id==='mTwin')svg.classList.toggle('twin',on);
+  if(id==='mTime')running=on;
+}
+['mEms','mGuard','mTwin','mTime'].forEach(function(id){document.getElementById(id).addEventListener('click',function(){toggle(id)})});
+
+/* ---------- simulation loop ---------- */
+var hour=14,running=!reduce,last=performance.now(),acc=0,sparkT=0;
+if(reduce)document.getElementById('mTime').setAttribute('aria-pressed','false');
+var clock=document.getElementById('clock'),clockIco=document.getElementById('clockIco').querySelector('use');
+var game=document.getElementById('game');
+function sim(){
+  var sun=Math.max(0,Math.sin(Math.PI*(hour-6)/12));
+  var gen=4*5*sun+30*sun;
+  var evening=Math.exp(-Math.pow((hour-20)/3,2)),work=(hour>=8&&hour<19)?1:.35;
+  var load=4*(1.6+3*evening)+250*work*.8+300*.7+100*(.3+.6*Math.exp(-Math.pow((hour-18)/3,2)))+40*.5;
+  var flex=svg.classList.contains('ems')?(4*1+250*work*.16+300*.08+100*.35+40*.3):0;
+  document.getElementById('sGen').textContent=Math.round(gen)+' kW';
+  document.getElementById('sLoad').textContent=Math.round(load)+' kW';
+  document.getElementById('sFlex').textContent=Math.round(flex)+' kW';
+  var night=hour<6||hour>=19;
+  var dusk=hour>=17&&hour<19?(hour-17)/2:hour>=5&&hour<7?1-(hour-5)/2:night?1:0;
+  veil.setAttribute('opacity',(dusk*.45).toFixed(2));
+  svg.classList.toggle('night',dusk>.5);game.classList.toggle('night',dusk>.6);
+  clockIco.setAttribute('href',dusk>.5?'#i-moon':'#i-sun');
+  var hh=Math.floor(hour),mm=Math.floor((hour-hh)*60/10)*10;
+  clock.textContent=(hh<10?'0':'')+hh+':'+(mm<10?'0':'')+mm;
+}
+function frame(now){
+  var dt=Math.min(.1,(now-last)/1000);last=now;
+  if(running){hour=(hour+dt*0.5)%24}
+  acc+=dt;if(acc>.25){acc=0;sim()}
+  if(!reduce){
+    sparkT+=dt;
+    paths.forEach(function(p,i){var L=p.getTotalLength(),f=((sparkT*.35+i*.13)%1);var pt=p.getPointAtLength(L*f);sparks[i].setAttribute('cx',pt.x);sparks[i].setAttribute('cy',pt.y)});
+    cars.forEach(function(c){c.off=(c.off+dt*c.speed)%1;var q=c.r(c.off),s=P(q[0],q[1],0);c.g.setAttribute('transform','translate('+s[0].toFixed(1)+','+s[1].toFixed(1)+')')});
+  }
+  requestAnimationFrame(frame);
+}
+if(reduce){cars.forEach(function(c){var q=c.r(c.off),s=P(q[0],q[1],0);c.g.setAttribute('transform','translate('+s[0]+','+s[1]+')')})}
+sim();requestAnimationFrame(frame);
+var sc=document.getElementById('scroller');if(sc.scrollWidth>sc.clientWidth)sc.scrollLeft=(sc.scrollWidth-sc.clientWidth)/2;
+render('tower');
+})();
+</script>
+</body>
+</html>

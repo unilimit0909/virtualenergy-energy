@@ -8,6 +8,7 @@
 | v2 · MRC-EMS | [v2-mrc-ems/index.html](./v2-mrc-ems/index.html) | 기존 홈페이지 구조를 유지하며 MRC-EMS · xEMS · Secure EMS 중심으로 개편 |
 | v3 · EMS First | [v3-ems-first/index.html](./v3-ems-first/index.html) | 사용자가 제공한 Device-to-Grid 독립 HTML 시안 · 자원별 EMS/보안 데모 |
 | v4 · Device to Grid | [v4-device-to-grid/index.html](./v4-device-to-grid/index.html) | v3 내용을 다듬은 버전 · 단선결선도·배전반 모티프, Pretendard/Archivo 글꼴, 직접 그린 선 아이콘, 게이지·표시등 데모 |
+| v5 · Energy City | [v5-energy-city/index.html](./v5-energy-city/index.html) | v4 내용을 게임형 아이소메트릭 가상 도시로 표현 · 건물 클릭 시 자원별 EMS·이상탐지 데모, 레벨 필터, EMS·보안·디지털 트윈 모드, 낮밤 시간 흐름 |
 
 ## 브라우저 미리보기 (GitHub Pages가 main 루트로 활성화된 경우)
 
@@ -15,6 +16,7 @@
 - v2: https://unilimit0909.github.io/virtualenergy-energy/versions/v2-mrc-ems/
 - v3: https://unilimit0909.github.io/virtualenergy-energy/versions/v3-ems-first/
 - v4: https://unilimit0909.github.io/virtualenergy-energy/versions/v4-device-to-grid/
+- v5: https://unilimit0909.github.io/virtualenergy-energy/versions/v5-energy-city/
 
 ## 운영 파일과의 관계
 
@@ -24,5 +26,6 @@
 - `/versions/v2-mrc-ems/index.html`: v2 별도 복제본.
 - `/versions/v3-ems-first/index.html`: 사용자가 업로드한 V3 원본을 별도 보관 (기존 파일 미변경).
 - `/versions/v4-device-to-grid/index.html`: v3를 바탕으로 문구와 디자인을 다듬은 v4 (v3 파일은 변경하지 않음).
+- `/versions/v5-energy-city/index.html`: v4 내용을 게임형 가상 도시(메타버스풍)로 표현한 v5 (v4 파일은 변경하지 않음).
 
 **주의:** 이 문서는 저장소 내부의 버전 분리를 설명합니다. 실제 https://virtualenergy.kr/energy/ 배포에는 별도 작업이 필요합니다. GitHub Pages 공개 여부 및 주소의 정상 작동은 설정에 따릅니다.
