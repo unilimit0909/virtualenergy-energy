@@ -18,6 +18,7 @@
 - v4: https://unilimit0909.github.io/virtualenergy-energy/versions/v4-device-to-grid/
 - v4 (English): https://unilimit0909.github.io/virtualenergy-energy/versions/v4-device-to-grid/en/
 - v5: https://unilimit0909.github.io/virtualenergy-energy/versions/v5-energy-city/
+- v5 (English): https://unilimit0909.github.io/virtualenergy-energy/versions/v5-energy-city/en/
 - 준비 중 안내(에너지플라자 · Virtual Labs 연구소): https://unilimit0909.github.io/virtualenergy-energy/versions/coming-soon/?s=plaza
 
 ## 운영 파일과의 관계
@@ -30,6 +31,7 @@
 - `/versions/v4-device-to-grid/index.html`: v3를 바탕으로 문구와 디자인을 다듬은 v4 (v3 파일은 변경하지 않음).
 - `/versions/v5-energy-city/index.html`: 버추얼 에너지 시티(Virtual City의 에너지 지구). 폴더 이름은 링크 유지를 위해 그대로 둠.
 - `/versions/v4-device-to-grid/en/index.html`: v4 영문판. 헤더의 KO | EN으로 전환. 한글판 문구를 바꾸면 `en/translations_ko_en.py`의 번역표도 함께 고쳐야 함.
+- `/versions/v5-energy-city/en/index.html`: v5 영문판. 영문 홈페이지(v4/en)에 내장됨. 번역표는 `en/translations_ko_en.py` (v4 번역표 위에 덧붙여 사용).
 - `/versions/coming-soon/index.html`: 에너지플라자와 Virtual Labs 연구소 링크가 향하는 준비 중 안내 페이지 (`?s=plaza|labs|ct|data|chain|ai`).
 
 **주의:** 이 문서는 저장소 내부의 버전 분리를 설명합니다. 실제 https://virtualenergy.kr/energy/ 배포에는 별도 작업이 필요합니다. GitHub Pages 공개 여부 및 주소의 정상 작동은 설정에 따릅니다.

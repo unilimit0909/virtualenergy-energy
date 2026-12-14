@@ -1,0 +1,1291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Virtual Energy City | Virtual Energy · EMS you can play, from appliances to the grid</title>
+<meta name="description" content="Explore Virtual Energy's MRC-EMS and ADS &amp; CPS Security like a game in Virtual Energy City, the energy district of the Virtual City. Tap buildings to try the EMS and anomaly detection demos for each resource.">
+<meta name="theme-color" content="#BFE3F5">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&display=swap" rel="stylesheet">
+<style>
+/*
+  v5 · Virtual Energy City
+  A playable isometric town. Daylight toy-city palette; the UI is chunky
+  "game chrome" (navy panels with a hard bottom edge). Yellow = power,
+  cyan = control/data, mint dome = ADS &amp; CPS 보안, red = alarm.
+*/
+:root{
+  --sky:#BFE3F5; --sky-2:#EAF6FB;
+  --grass:#A9D98E; --grass-2:#93CB78; --road:#69757E; --lane:#F4F1E8;
+  --navy:#1D2B53; --navy-2:#0F1836; --navy-3:#2C3C6E;
+  --cream:#FFF7EA; --ink:#1B2236; --ink-2:#4B5570;
+  --power:#FFC93C; --data:#4FE3FF; --guard:#6EF0A0; --alarm:#FF5252; --warn:#FFB020; --ok:#2FD27A;
+  --game:"Do Hyeon","Pretendard Variable",sans-serif;
+  --sans:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);color:var(--ink);background:var(--sky-2);font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased;word-break:keep-all}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+:focus-visible{outline:3px solid var(--power);outline-offset:2px;border-radius:6px}
+
+/* chunky game chrome */
+.chip{background:var(--navy);color:#fff;border-radius:14px;box-shadow:0 4px 0 var(--navy-2);border:2px solid var(--navy-2)}
+.gbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 16px;border-radius:12px;font-family:var(--game);font-size:18px;letter-spacing:.01em;background:var(--navy-3);color:#fff;border:2px solid var(--navy-2);box-shadow:0 4px 0 var(--navy-2);transition:transform .08s,box-shadow .08s,background .15s}
+.gbtn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--navy-2)}
+.gbtn[aria-pressed=true]{background:var(--power);color:var(--navy-2)}
+.gbtn.alt[aria-pressed=true]{background:var(--guard)}
+.gbtn.cy[aria-pressed=true]{background:var(--data)}
+
+/* ===== GAME SCREEN ===== */
+.game{position:relative;min-height:100svh;display:flex;flex-direction:column;background:linear-gradient(180deg,var(--sky) 0%,var(--sky-2) 70%);overflow:hidden}
+.game.night{background:linear-gradient(180deg,#24305E 0%,#3B4A7A 70%)}
+.cbar{position:relative;z-index:6;display:flex;align-items:center;gap:18px;padding:10px clamp(12px,2.5vw,28px);background:rgba(29,43,83,.92);color:#fff}
+.cbrand{font-weight:800;font-size:14px;letter-spacing:.04em;white-space:nowrap}
+.clinks{display:flex;gap:4px;margin:0 auto;overflow-x:auto;scrollbar-width:none}
+.clinks::-webkit-scrollbar{display:none}
+.clinks a{padding:6px 12px;border-radius:999px;font-size:14px;color:#C9D3EE;white-space:nowrap}
+.clinks a:hover{color:#fff;background:rgba(255,255,255,.08)}
+.clinks a[aria-current=page]{background:var(--power);color:var(--navy-2);font-weight:700}
+.ccta{font-size:13px;font-weight:700;padding:6px 14px;border-radius:999px;background:#fff;color:var(--navy-2);white-space:nowrap}
+.cbrand small{display:block;font-size:10px;font-weight:600;letter-spacing:0;color:#AFC0EE}
+.cplaza{font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;border:1.5px solid rgba(255,255,255,.45);white-space:nowrap}
+.cplaza:hover{background:rgba(255,255,255,.12)}
+@media (max-width:700px){.cbrand,.ccta,.cplaza{display:none}.clinks{margin:0}}
+.hud{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px clamp(12px,2.5vw,28px);flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;padding:8px 14px}
+.logo svg{width:30px;height:30px}
+.logo b{font-family:var(--game);font-size:22px;font-weight:400;line-height:1}
+.logo small{display:block;font-size:11px;color:#AFC0E8;line-height:1.2}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.stat{display:flex;align-items:center;gap:10px;padding:6px 12px 6px 8px}
+.stat .dot{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;flex:none}
+.stat .dot svg{width:18px;height:18px}
+.stat span{display:block;font-size:11px;color:#AFC0E8;line-height:1.2}
+.stat strong{display:block;font-family:var(--game);font-size:20px;font-weight:400;line-height:1.1;font-variant-numeric:tabular-nums;min-width:64px}
+.stat .lamp{width:14px;height:14px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok)}
+.stat .lamp.warn{background:var(--warn);box-shadow:0 0 10px var(--warn)}
+.stat .lamp.alarm{background:var(--alarm);box-shadow:0 0 12px var(--alarm);animation:blink .7s infinite}
+@keyframes blink{50%{opacity:.35}}
+.clock{font-family:var(--game);font-size:22px;padding:8px 14px;display:flex;align-items:center;gap:8px}
+.clock svg{width:20px;height:20px}
+
+.stage{position:relative;flex:1;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;padding:0 clamp(12px,2.5vw,28px) 16px}
+.map{position:relative;min-height:0;display:flex;align-items:center;justify-content:center}
+.map svg.city{width:100%;height:auto;max-height:calc(100svh - 236px);overflow:visible;transition:filter .8s}
+.intro{position:absolute;left:0;top:0;max-width:320px;z-index:3;padding:16px 18px}
+.intro h1{font-family:var(--game);font-weight:400;font-size:clamp(24px,2.4vw,30px);line-height:1.2;padding-right:20px}
+.intro p{font-size:14px;color:#D3DCF2;margin-top:6px}
+.intro .hint svg{width:16px;height:16px}
+.intro .hint{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:13px;color:var(--power)}
+.intro .x{position:absolute;right:10px;top:8px;width:28px;height:28px;border-radius:8px;color:#AFC0E8;font-size:18px}
+.intro.hide{display:none}
+
+/* side panel */
+.panel{align-self:start;max-height:calc(100svh - 250px);overflow:auto;padding:18px;position:sticky;top:12px}
+.panel .tag{display:inline-flex;gap:6px;align-items:center;font-family:var(--game);font-size:15px;color:var(--navy-2);background:var(--power);padding:2px 10px;border-radius:8px}
+.panel .tag.core{background:var(--data)}
+.panel .tag.guard{background:var(--guard)}
+.panel h2{font-family:var(--game);font-weight:400;font-size:30px;line-height:1.15;margin:10px 0 6px}
+.panel > p{color:#D3DCF2;font-size:14px}
+.kinds{display:flex;gap:6px;margin:0 0 8px}
+.kinds span{font-family:var(--game);font-size:14px;padding:1px 9px;border-radius:7px;color:var(--navy-2)}
+.k-load{background:#FFB199;color:#7A2E1B!important}.k-gen{background:#FFE27A;color:#6B5200!important}.k-store{background:#CDB8FF;color:#3E2A84!important}.k-mobile{background:#B5C8FF;color:#1E3A8A!important}.k-load::before,.k-gen::before,.k-store::before,.k-mobile::before{content:'';display:inline-block;width:13px;height:13px;margin-right:4px;vertical-align:-1px;background:currentColor;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}.k-load::before,.kt.load::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M9%203v5M15%203v5M6%208h12v3a6%206%200%200%201-12%200zM12%2017v4%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M9%203v5M15%203v5M6%208h12v3a6%206%200%200%201-12%200zM12%2017v4%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E")}.k-gen::before,.kt.gen::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%224%22/%3E%3Cpath%20d%3D%22M12%202v2M12%2020v2M2%2012h2M20%2012h2M5%205l1.5%201.5M17.5%2017.5%2019%2019M5%2019l1.5-1.5M17.5%206.5%2019%205%22/%3E%3C/g%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%224%22/%3E%3Cpath%20d%3D%22M12%202v2M12%2020v2M2%2012h2M20%2012h2M5%205l1.5%201.5M17.5%2017.5%2019%2019M5%2019l1.5-1.5M17.5%206.5%2019%205%22/%3E%3C/g%3E%3C/svg%3E")}.k-store::before,.kt.store::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222.4%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%223%22%20y%3D%227%22%20width%3D%2216%22%20height%3D%2210%22%20rx%3D%222%22/%3E%3Cpath%20d%3D%22M21%2010v4%22/%3E%3Cpath%20d%3D%22M6%2010v4M9.5%2010v4M13%2010v4%22%20stroke-linecap%3D%22round%22/%3E%3C/g%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222.4%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%223%22%20y%3D%227%22%20width%3D%2216%22%20height%3D%2210%22%20rx%3D%222%22/%3E%3Cpath%20d%3D%22M21%2010v4%22/%3E%3Cpath%20d%3D%22M6%2010v4M9.5%2010v4M13%2010v4%22%20stroke-linecap%3D%22round%22/%3E%3C/g%3E%3C/svg%3E")}.k-mobile::before,.kt.mobile::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222.4%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%2016v-3l2.5-5h11l4%205H22v3z%22/%3E%3Ccircle%20cx%3D%227.5%22%20cy%3D%2217%22%20r%3D%222%22/%3E%3Ccircle%20cx%3D%2217.5%22%20cy%3D%2217%22%20r%3D%222%22/%3E%3C/g%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222.4%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%2016v-3l2.5-5h11l4%205H22v3z%22/%3E%3Ccircle%20cx%3D%227.5%22%20cy%3D%2217%22%20r%3D%222%22/%3E%3Ccircle%20cx%3D%2217.5%22%20cy%3D%2217%22%20r%3D%222%22/%3E%3C/g%3E%3C/svg%3E")}
+.vars{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 4px}
+.vars span{font-size:12px;padding:4px 9px;border-radius:999px;background:var(--navy-3);color:#E3E9F8;border:1px solid #3E5088}
+.box{margin-top:16px;background:var(--navy-2);border-radius:12px;padding:14px}
+.box h3{font-family:var(--game);font-weight:400;font-size:19px;margin-bottom:8px}
+.bars{display:grid;gap:10px}
+.bar label{display:flex;justify-content:space-between;font-size:13px;color:#C9D3EE}
+.bar label b{font-family:var(--game);font-weight:400;font-size:18px;color:#fff;font-variant-numeric:tabular-nums}
+.meter{height:14px;border-radius:7px;background:#25335F;overflow:hidden;margin-top:4px;border:2px solid #0A1029}
+.meter i{display:block;height:100%;background:var(--power);border-radius:5px;transition:width .3s}
+.meter.flex i{background:var(--data)}
+input[type=range]{width:100%;accent-color:var(--power);margin-top:6px}
+.fine{font-size:12px;color:#8E9BC4;margin-top:10px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg .gbtn{font-size:15px;min-height:34px;padding:0 10px}
+.lamps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.lampbox{background:#18234A;border-radius:10px;padding:10px;border:2px solid #0A1029}
+.lampbox i{display:block;width:14px;height:14px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok)}
+.lampbox[data-s=warn] i{background:var(--warn);box-shadow:0 0 10px var(--warn)}
+.lampbox[data-s=alarm] i{background:var(--alarm);box-shadow:0 0 12px var(--alarm)}
+.lampbox small{display:block;font-size:11px;color:#9FB0DA;margin-top:6px}
+.lampbox b{font-family:var(--game);font-weight:400;font-size:17px}
+.verdict{margin-top:10px;border-left:4px solid var(--ok);padding:8px 12px;background:#18234A;border-radius:8px}
+.verdict[data-s=warn]{border-color:var(--warn)} .verdict[data-s=alarm]{border-color:var(--alarm)}
+.verdict b{font-family:var(--game);font-weight:400;font-size:18px}
+.verdict p{font-size:13px;color:#C9D3EE}
+ol.steps{list-style:none;counter-reset:s;display:grid;gap:6px}
+ol.steps li{display:grid;grid-template-columns:26px 1fr;gap:8px;font-size:14px;align-items:start}
+ol.steps li::before{counter-increment:s;content:counter(s);font-family:var(--game);width:24px;height:24px;border-radius:7px;background:var(--data);color:var(--navy-2);display:grid;place-items:center;font-size:15px}
+ol.steps small{display:block;color:#9FB0DA;font-size:12px}
+.note{margin-top:12px;font-size:13px;color:#D3DCF2;background:#18234A;border-left:4px solid var(--data);padding:8px 12px;border-radius:8px}
+
+/* bottom toolbar */
+.toolbar{position:relative;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:0 clamp(12px,2.5vw,28px) 18px}
+.levels{display:flex;gap:6px;padding:6px;flex-wrap:wrap}
+.levels .gbtn{min-width:52px;font-size:16px}
+.levels .gbtn small{font-family:var(--sans);font-size:11px;opacity:.85}
+.modes{display:flex;gap:8px;padding:6px;flex-wrap:wrap}
+
+/* ===== SVG CITY ===== */
+.city text{font-family:var(--game)}
+.bld{cursor:pointer;transition:opacity .25s}
+.bld:hover .face-top{filter:brightness(1.08)}
+.bld:focus{outline:none}
+.bld:focus-visible .ring,.bld.sel .ring{opacity:1}
+.ring{opacity:0;fill:none;stroke:var(--power);stroke-width:3;stroke-dasharray:8 6;animation:march 1s linear infinite}
+@keyframes march{to{stroke-dashoffset:-28}}
+.city.dim .bld:not(.on){opacity:.22}
+.city.dim .marker:not(.on){opacity:.15}
+.marker{cursor:pointer}
+.marker .pin{animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.win{fill:#CDEBFA;transition:fill .6s}
+.city.night .win{fill:#FFE08A}
+.city.night .win.off{fill:#5A6A8E}
+.nightveil{pointer-events:none;transition:opacity .8s}
+.beam{fill:none;stroke-linecap:round;opacity:.0;transition:opacity .4s}
+.city.ems .beam.power{opacity:.55}
+.city.ems .beam.data{opacity:.65}
+.beam.power{stroke:var(--power);stroke-width:3}
+.beam.data{stroke:var(--data);stroke-width:2;stroke-dasharray:4 6}
+.wire{fill:none;stroke:#3B4256;stroke-width:1.6}
+.wireflow{fill:none;stroke:var(--power);stroke-width:2.6;stroke-linecap:round;stroke-dasharray:2 16;animation:wflow 1.1s linear infinite}
+.city.export .wireflow{stroke:#6EF0A0;animation-direction:reverse}
+@keyframes wflow{to{stroke-dashoffset:-36}}
+.drpath{fill:none;stroke:var(--data);stroke-width:3;stroke-dasharray:6 10;opacity:0}
+.city.dr .drpath{opacity:1;animation:wflow .6s linear infinite reverse}
+.ess-glow{opacity:0;transition:opacity .4s}
+.city.dr .ess-glow,.city.surplus .ess-glow{opacity:1;animation:blink 1.2s infinite}
+.toast{position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:6;padding:10px 16px;font-size:14px;max-width:min(560px,90%);text-align:center;opacity:0;pointer-events:none;transition:opacity .3s}
+.toast.show{opacity:1}
+.toast b{font-family:var(--game);font-weight:400;font-size:17px;color:var(--power);margin-right:6px}
+.evtbtns{display:grid;gap:8px;margin-top:4px}
+.evtbtns .gbtn{justify-content:flex-start;font-size:16px}
+.flowread{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:10px 12px;border-radius:10px;background:#18234A;border:2px solid #0A1029}
+.flowread b{font-family:var(--game);font-weight:400;font-size:22px}
+@media (prefers-reduced-motion:reduce){.wireflow,.city.dr .drpath,.city.dr .ess-glow,.city.surplus .ess-glow{animation:none}}
+.spark{fill:#fff;opacity:0}
+.city.ems .spark{opacity:1}
+.spin{animation:spin 3s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.dome{opacity:0;transition:opacity .4s;pointer-events:none}
+.city.guard .dome{opacity:1}
+.city.alarm .dome ellipse{stroke:var(--alarm)}
+.alarmring{opacity:0}
+.city.alarm .alarmring{opacity:1;animation:blink .7s infinite}
+.city.twin .bld polygon,.city.twin .bld rect,.city.twin .bld ellipse{fill:rgba(79,227,255,.06)!important;stroke:#4FE3FF!important;stroke-width:1.2}
+.city.twin .tree{opacity:.2}
+.corepulse{animation:pulse 1.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{50%{opacity:.45;transform:scale(1.25)}}
+
+@media (max-width:1000px){
+  .stage{grid-template-columns:minmax(0,1fr)}
+  .stage>*{min-width:0}
+  .panel{position:relative;max-height:none;top:0}
+  .map{display:block}
+  .scroller{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 calc(-1*clamp(12px,2.5vw,28px));padding:0 8px}
+  .map svg.city{max-height:none;min-width:760px}
+  .intro{position:relative;max-width:none;margin-bottom:8px;right:auto;bottom:auto}
+  .toolbar{position:sticky;bottom:0;padding-top:10px;background:linear-gradient(180deg,rgba(234,246,251,0),var(--sky-2) 30%)}
+  .game.night .toolbar{background:linear-gradient(180deg,rgba(59,74,122,0),#3B4A7A 30%)}
+  .panTip{display:block}
+}
+.scroller{width:100%;display:flex;justify-content:center}
+.room{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;padding:14px 16px 16px;overflow:auto}
+.room[hidden]{display:none}
+.room-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.room-head h2{font-family:var(--game);font-weight:400;font-size:26px;line-height:1.1}
+.room-head p{font-size:13px;color:#C9D3EE}
+.room-head .gbtn{font-size:16px}
+.room svg.roomsvg{width:100%;height:auto;flex:1;min-height:0;max-height:calc(100svh - 330px);display:block;margin:6px auto 0}
+.room .app{cursor:pointer}
+.app .fx{opacity:0;transition:opacity .35s}
+.app.on .fx{opacity:1}
+.fx-air path{fill:none;stroke:#7FD8FF;stroke-width:2.4;stroke-linecap:round;stroke-dasharray:5 7;animation:air 1s linear infinite}
+@keyframes air{to{stroke-dashoffset:-24}}
+.fx-spin{animation:spin .7s linear infinite}
+.fx-steam circle{fill:#FFFFFF;stroke:#C9D3EE;stroke-width:1;animation:steam 1.8s ease-out infinite;transform-box:fill-box;transform-origin:center}
+.fx-steam circle:nth-child(2){animation-delay:.6s}.fx-steam circle:nth-child(3){animation-delay:1.2s}
+@keyframes steam{0%{transform:translateY(0) scale(.6);opacity:.9}100%{transform:translateY(-26px) scale(1.3);opacity:0}}
+.fx-heat path{fill:none;stroke:#FF7A45;stroke-width:2.2;stroke-linecap:round;animation:heat 1.2s ease-in-out infinite}
+@keyframes heat{50%{transform:translateY(-4px);opacity:.4}}
+.fx-burner{fill:#FF5A2E;filter:drop-shadow(0 0 4px #FF7A45)}
+.fx-screen{animation:tv 1.6s steps(3) infinite}
+@keyframes tv{0%{fill:#7FD3FF}33%{fill:#B7E86F}66%{fill:#FFB86B}}
+.fx-glow{fill:#FFE08A;filter:blur(6px)}
+.fx-led{animation:blink 1s infinite}
+.room-off .lampshade{fill:#C9C2A8}
+.kwb rect{fill:#0F1836}
+.kwb text{font-family:'Do Hyeon',sans-serif;font-size:13px;fill:#6EF0A0}
+.kwb.off text{fill:#8E9BC4}
+.state-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding:10px 12px;border-radius:10px;background:#18234A;border:2px solid #0A1029}
+.state-row b{font-family:var(--game);font-weight:400;font-size:20px}
+.state-row b.on{color:var(--ok)}.state-row b.off{color:#8E9BC4}
+@media (prefers-reduced-motion:reduce){.fx-air path,.fx-spin,.fx-steam circle,.fx-heat path,.fx-screen,.fx-led{animation:none}}
+.room .app:hover polygon{filter:brightness(1.1)}
+.room .app.sel .ring{opacity:1}
+.room .app .ring{opacity:0;fill:none;stroke:var(--power);stroke-width:3;stroke-dasharray:8 6;animation:march 1s linear infinite}
+.stack{margin-top:10px}
+.stack .row{display:flex;justify-content:space-between;font-size:13px;color:#C9D3EE;margin-bottom:6px}
+.stack .row b{font-family:var(--game);font-weight:400;font-size:18px;color:#fff}
+.stack .bar{display:flex;height:22px;border-radius:8px;overflow:hidden;border:2px solid #0A1029;background:#25335F}
+.stack .bar button{height:100%;border-right:2px solid #0A1029;position:relative;min-width:6px}
+.stack .bar button:last-child{border-right:0}
+.stack .bar button i{position:absolute;left:0;top:0;bottom:0;background:repeating-linear-gradient(135deg,rgba(79,227,255,.95) 0 5px,rgba(79,227,255,.55) 5px 10px)}
+.stack .bar button.sel{outline:3px solid var(--power);outline-offset:-3px}
+.stack .keys{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:12px;color:#C9D3EE}
+.stack .keys span{display:inline-flex;align-items:center;gap:5px}
+.stack .keys em{width:10px;height:10px;border-radius:3px;display:inline-block}
+.badge{display:inline-block;font-family:var(--game);font-size:15px;padding:1px 10px;border-radius:8px;margin-left:6px;vertical-align:middle}
+.badge.yes{background:var(--ok);color:var(--navy-2)}.badge.lim{background:var(--warn);color:var(--navy-2)}.badge.no{background:#8E9BC4;color:var(--navy-2)}
+.roomscroll{flex:1;min-height:0;display:flex}
+@media (max-width:1000px){.room{position:relative;inset:auto;margin-bottom:10px}.roomscroll{display:block;overflow-x:auto;margin:0 -16px;padding:0 8px}.room svg.roomsvg{max-height:none;min-width:620px}}
+.panTip{display:none;font-size:12px;color:var(--ink-2);text-align:center;margin-top:4px}
+.game.night .panTip{color:#C9D3EE}
+@media (max-width:560px){
+  .stats{width:100%;display:grid;grid-template-columns:1fr 1fr}
+  .stat strong{min-width:0}
+  .clock{font-size:18px}
+  .logo b{font-size:19px}
+}
+@media (prefers-reduced-motion:reduce){
+  .ring,.marker .pin,.spin,.corepulse,.stat .lamp.alarm,.city.alarm .alarmring{animation:none}
+}
+
+/* ===== BELOW THE FOLD: codex ===== */
+.codex{background:var(--cream);padding:clamp(64px,8vw,104px) 0;border-top:4px solid var(--navy-2)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 clamp(18px,4vw,40px)}
+.codex h2{font-family:var(--game);font-weight:400;font-size:clamp(30px,4vw,46px);line-height:1.15;color:var(--navy)}
+.codex .lead{color:var(--ink-2);max-width:38em;margin-top:12px;font-size:17px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:40px}
+.card{background:#fff;border:3px solid var(--navy-2);border-radius:18px;box-shadow:0 6px 0 var(--navy-2);overflow:hidden;display:flex;flex-direction:column}
+.card .art{height:120px;display:grid;place-items:center}
+.card .art svg{width:76px;height:76px}
+.card:nth-child(1) .art{background:#CDEFFC}
+.card:nth-child(2) .art{background:#FFE7A3}
+.card:nth-child(3) .art{background:#C8F7DA}
+.card .body{padding:18px 20px 22px;border-top:3px solid var(--navy-2);flex:1}
+.card .type{font-family:var(--game);font-size:15px;color:var(--ink-2)}
+.card h3{font-family:var(--game);font-weight:400;font-size:26px;line-height:1.1;margin:2px 0 8px;color:var(--navy)}
+.card p{font-size:14px;color:var(--ink-2)}
+@media (max-width:900px){.cards{grid-template-columns:1fr}}
+.quest{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:40px}
+.quest li{background:#fff;border:3px solid var(--navy-2);border-radius:16px;padding:16px 16px 18px;box-shadow:0 5px 0 var(--navy-2);position:relative}
+
+/* level map */
+.lvmap{margin-top:36px}
+.lvscale{display:flex;align-items:center;gap:12px;font-family:var(--game);font-size:16px;color:var(--ink-2);margin-bottom:12px}
+.lvscale i{flex:1;height:6px;border-radius:3px;background:linear-gradient(90deg,#FFD86B,#7FB5FF 50%,#1D2B53);position:relative}
+.lvscale i::after{content:"";position:absolute;right:-2px;top:50%;transform:translateY(-50%);border:8px solid transparent;border-left:12px solid #1D2B53;border-right:0}
+.lvrow{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:auto auto auto auto;gap:14px}
+.lvc{display:grid;grid-row:span 4;grid-template-rows:subgrid;row-gap:0;background:#fff;border:3px solid var(--navy-2);border-radius:16px;box-shadow:0 5px 0 var(--navy-2);overflow:hidden}
+.lvh{padding:14px 16px 12px;border-bottom:3px solid var(--navy-2)}
+.lvh span{font-family:var(--game);font-size:15px;opacity:.85}
+.lvh h3{font-family:var(--game);font-weight:400;font-size:21px;line-height:1.2;margin-top:2px;word-break:keep-all}
+.lvx{padding:12px 16px 4px;font-size:14px;color:var(--ink-2);line-height:1.6}
+.lvs,.lvk{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 16px;align-content:start}
+.lvk{padding-bottom:16px;border-top:1px dashed #D7DCE6}
+.lvs b{font-family:var(--game);font-weight:400;font-size:15px;white-space:nowrap;padding:2px 9px;border-radius:7px;background:#E6EEFB;color:#1F56C4}
+.lvk i{font-style:normal;font-family:var(--game);font-size:14px;padding:1px 8px;border-radius:7px;color:var(--navy-2)}
+.lvmap .lbl{width:100%;font-size:11px;color:#8A93A8;letter-spacing:.02em}
+.lvband{display:flex;gap:14px;align-items:center;margin-top:12px;padding:12px 18px;border-radius:14px;border:3px solid var(--navy-2);box-shadow:0 4px 0 var(--navy-2)}
+.lvband b{font-family:var(--game);font-weight:400;font-size:19px;white-space:nowrap}
+.lvband span{font-size:14px}
+.lvband.core{background:var(--data);color:var(--navy-2)}
+.lvband.guard{background:var(--guard);color:var(--navy-2)}
+@media (max-width:980px){.lvrow{grid-template-columns:1fr 1fr}.lvc{grid-template-rows:auto auto auto auto}}
+@media (max-width:560px){.lvrow{grid-template-columns:1fr}.lvband{flex-direction:column;align-items:flex-start;gap:2px}}
+.quest.lv5{grid-template-columns:repeat(5,1fr)}
+.quest small{display:block;margin-top:8px;font-family:var(--game);font-size:15px;color:var(--navy)}
+@media (max-width:900px){.quest.lv5{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.quest.lv5{grid-template-columns:1fr}}
+.quest .st{font-family:var(--game);font-size:15px;display:inline-block;padding:1px 10px;border-radius:8px;background:var(--navy);color:#fff}
+.quest li:nth-child(1) .st{background:var(--power);color:var(--navy-2)}
+.quest h3{font-family:var(--game);font-weight:400;font-size:22px;margin:8px 0 4px;color:var(--navy)}
+.quest p{font-size:14px;color:var(--ink-2)}
+@media (max-width:900px){.quest{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.quest{grid-template-columns:1fr}}
+.tip{margin-top:48px;display:grid;grid-template-columns:64px 1fr;gap:16px;align-items:start;background:var(--navy);color:#fff;border-radius:18px;padding:22px 24px;border:3px solid var(--navy-2);box-shadow:0 6px 0 var(--navy-2)}
+.tip svg{width:56px;height:56px}
+.tip h3{font-family:var(--game);font-weight:400;font-size:24px}
+.tip p{color:#D3DCF2;font-size:15px;margin-top:4px}
+.reasons{list-style:none;counter-reset:r;display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:16px}
+.reasons li{counter-increment:r;background:#25335F;border:2px solid #0A1029;border-radius:12px;padding:12px 14px;font-size:14px;color:#C9D3EE;line-height:1.55}
+.reasons li::before{content:counter(r);display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;background:var(--power);color:var(--navy-2);font-family:var(--game);font-size:15px;margin-right:8px;vertical-align:1px}
+.reasons b{font-family:var(--game);font-weight:400;font-size:18px;color:#fff}
+.reasons span{display:block;margin-top:6px}
+@media (max-width:900px){.reasons{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.reasons{grid-template-columns:1fr}}
+.disclaim{margin-top:36px;font-size:13px;color:#7A8299}
+footer{background:var(--navy);color:#C9D3EE;padding:36px 0;font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer a{color:#fff;font-weight:600}
+
+html.embed .cbar,html.embed #codex,html.embed footer,html.embed .intro{display:none}
+html.embed .game{min-height:100vh}
+.more{margin-top:16px;padding-top:14px;border-top:2px dashed rgba(255,255,255,.2);display:flex;flex-wrap:wrap;gap:8px}
+.more .lbl{width:100%;font-size:12px;color:#C9D3EE}
+.more a{font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;color:#fff;border:1.5px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08)}
+.more a:hover{background:rgba(255,255,255,.2)}
+.cacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.cact{font:inherit;font-size:13px;font-weight:700;padding:7px 13px;border-radius:999px;border:2px solid var(--navy-2);background:#fff;color:var(--navy-2);cursor:pointer}
+.cact.pri{background:var(--navy-2);color:#fff}
+.cact:hover{transform:translateY(-1px)}
+
+.p2m{margin-top:14px;padding:14px 16px;background:#25335F;border:2px solid #0A1029;border-radius:12px;color:#C9D3EE;font-size:14px;line-height:1.55}
+.p2m b{font-family:var(--game);font-weight:400;font-size:18px;color:#fff}
+.p2m p{margin:4px 0 10px}
+.p2m ol{list-style:none;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:0;margin:0}
+.p2m li{font-size:13px;font-weight:700;padding:4px 11px;border-radius:999px;background:#fff;color:#0F1836}
+.p2m li+li::before{content:"↔";margin:0 8px 0 -2px;color:#FFC93C}
+.p2m li.to{background:#FFC93C}
+.p2m li.to::before{content:"→";color:#fff}
+.clang{display:flex;gap:2px;font-size:12px;font-weight:700}
+.clang a{padding:4px 8px;border-radius:999px;color:#AFC0EE}
+.clang [aria-current]{color:#fff;background:rgba(255,255,255,.16)}
+@media (max-width:700px){.clang{margin-left:auto}}
+</style>
+<script>if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add('embed')</script>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="currentColor"/></symbol>
+    <symbol id="i-plug" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/></g></symbol>
+    <symbol id="i-flex" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 8h12l-3-3M20 16H8l3 3"/></g></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></g></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="currentColor"/></symbol>
+    <symbol id="i-core" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="8" y="8" width="16" height="16" rx="3"/><path d="M12 4v4M16 4v4M20 4v4M12 24v4M16 24v4M20 24v4M4 12h4M4 16h4M4 20h4M24 12h4M24 16h4M24 20h4"/><path d="M12 16h2l1.5-3 2 6 1.5-3h1"/></g></symbol>
+    <symbol id="i-shield" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M16 3 6 7v8c0 6.5 4.3 11.3 10 14 5.7-2.7 10-7.5 10-14V7z"/><path d="M11.5 16l3 3 6-6.5" stroke-linecap="round"/></g></symbol>
+    <symbol id="i-twin" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 11 16 5l12 6-12 6z"/><path d="M4 11v10l12 6 12-6V11M16 17v10"/></g></symbol>
+    <symbol id="i-city" viewBox="0 0 30 30"><path d="M3 26h24" stroke="#0F1836" stroke-width="2.4"/><path d="M5 26V14l5-3 5 3v12z" fill="#FFC93C" stroke="#0F1836" stroke-width="2"/><path d="M15 26V6h10v20z" fill="#4FE3FF" stroke="#0F1836" stroke-width="2"/><path d="M18 10h4M18 14h4M18 18h4" stroke="#0F1836" stroke-width="1.8"/><path d="M11 2 8 8h3l-1 4 4-6h-3z" fill="#fff" stroke="#0F1836" stroke-width="1.2"/></symbol>
+  </defs>
+</svg>
+
+<main>
+<section class="game" id="game" aria-label="Virtual Energy City">
+  <nav class="cbar" aria-label="Company menu">
+    <a class="cbrand" href="../../v4-device-to-grid/en/">VIRTUAL ENERGY<small>Energy Lab · Virtual Labs</small></a>
+    <div class="clinks">
+      <a href="../../v4-device-to-grid/en/#company">Company</a><a href="../../v4-device-to-grid/en/#products">Technology</a><a href="../../v4-device-to-grid/en/#bottom-up">Business</a><a href="#game" aria-current="page">Virtual Energy City</a><a href="../../v4-device-to-grid/en/#contact">Contact</a>
+    </div>
+    <nav class="clang" aria-label="Language"><a href="../" hreflang="ko">KO</a><a href="./" aria-current="page">EN</a></nav><a class="cplaza" href="../../coming-soon/?s=plaza">Energy Plaza ↗</a><a class="ccta" href="../../v4-device-to-grid/en/#contact">Contact us</a>
+  </nav>
+  <div class="hud">
+    <a class="logo chip" href="#game" aria-label="Virtual Energy City"><svg><use href="#i-city"/></svg><span><b>Virtual Energy City</b><small>Energy district of the Virtual City</small></span></a>
+    <div class="stats" aria-live="off">
+      <div class="stat chip"><span class="dot" style="background:var(--power);color:var(--navy-2)"><svg><use href="#i-sun"/></svg></span><span><span>Solar output</span><strong id="sGen">0 kW</strong></span></div>
+      <div class="stat chip"><span class="dot" style="background:#FF9EB5;color:var(--navy-2)"><svg><use href="#i-plug"/></svg></span><span><span>Total demand</span><strong id="sLoad">0 kW</strong></span></div>
+      <div class="stat chip"><span class="dot" style="background:var(--data);color:var(--navy-2)"><svg><use href="#i-flex"/></svg></span><span><span>Flexible</span><strong id="sFlex">0 kW</strong></span></div>
+      <div class="stat chip"><span class="dot" style="background:#E9EEF2;color:var(--navy-2)"><svg viewBox="0 0 24 24"><path d="M12 2 8 22M12 2l4 20M9 15h6M10 9h4M6 5h12" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><span><span id="sGridL">Grid import</span><strong id="sGrid">0 kW</strong></span></div>
+      <div class="stat chip"><span class="dot" style="background:#25335F"><span class="lamp" id="sLamp"></span></span><span><span>Security</span><strong id="sSec">Normal</strong></span></div>
+    </div>
+    <div class="clock chip" aria-label="City time"><svg id="clockIco"><use href="#i-sun"/></svg><span id="clock">14:00</span></div>
+  </div>
+
+  <div class="stage">
+    <div class="map">
+      <div class="toast chip" id="toast" role="status" aria-live="polite"></div>
+      <div class="intro chip" id="intro">
+        <button class="x" id="introX" aria-label="Close guide">×</button>
+        <h1>From appliances to the grid,<br>run an energy city</h1>
+        <p>Tap buildings and cars to see what the EMS watches for each resource and how it adjusts it. Use the buttons below to pick a level and switch on EMS, security and twin modes.</p>
+        <span class="hint"><svg width="16" height="16"><use href="#i-bolt"/></svg>Tap a yellow marker to start</span>
+      </div>
+      <div class="scroller" id="scroller"><svg class="city ems" id="city" viewBox="0 0 1210 800" role="group" aria-label="Isometric map of the virtual energy city. Each building is a button."></svg></div>
+      <p class="panTip">Swipe the map sideways to look around</p>
+      <div class="room chip" id="room" hidden aria-label="Appliances at home">
+        <div class="room-head">
+          <div><h2>Inside the home · Lv.1 devices</h2><p>Tap each appliance. The EMS tracks each device's own state and limits. The EV is a Lv.1 device too.</p></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="gbtn" id="roomEv">See the EV</button><button class="gbtn" id="roomClose">Back to the city map</button></div>
+        </div>
+        <div class="roomscroll"><svg class="roomsvg" id="roomSvg" viewBox="0 0 760 470" role="group" aria-label="Isometric living room and kitchen. Each appliance is a button."></svg></div>
+        <div class="stack" id="stack"></div>
+      </div>
+    </div>
+
+    <aside class="panel chip" id="panel" aria-live="polite" aria-label="Selected resource"></aside>
+  </div>
+
+  <div class="toolbar">
+    <div class="levels chip" role="group" aria-label="Choose level">
+      <button class="gbtn" data-level="0" aria-pressed="true">All</button>
+      <button class="gbtn" data-level="1" aria-pressed="false" title="Device control">Lv.1 <small>Device</small></button>
+      <button class="gbtn" data-level="2" aria-pressed="false" title="HEMS">Lv.2 <small>Home</small></button>
+      <button class="gbtn" data-level="3" aria-pressed="false" title="BEMS · FEMS · EVCS-EMS">Lv.3 <small>Building</small></button>
+      <button class="gbtn" data-level="4" aria-pressed="false" title="CEMS · MG EMS">Lv.4 <small>District</small></button>
+      <button class="gbtn" data-level="5" aria-pressed="false" title="VPP · DR · DSO">Lv.5 <small>Grid · market</small></button>
+    </div>
+    <div class="modes chip" role="group" aria-label="Modes">
+      <button class="gbtn" id="mEms" aria-pressed="true"><svg width="18" height="18"><use href="#i-core"/></svg>EMS optimisation</button>
+      <button class="gbtn alt" id="mGuard" aria-pressed="false"><svg width="18" height="18"><use href="#i-shield"/></svg>Security watch</button>
+      <button class="gbtn cy" id="mTwin" aria-pressed="false"><svg width="18" height="18"><use href="#i-twin"/></svg>Siting analysis</button>
+      <button class="gbtn" id="mTime" aria-pressed="true" aria-label="Toggle time flow"><svg width="18" height="18"><use href="#i-sun"/></svg>Time flow</button>
+    </div>
+  </div>
+</section>
+
+<!-- CODEX -->
+<section class="codex" id="codex" aria-labelledby="cx-title">
+  <div class="wrap">
+    <h2 id="cx-title">The tech cards behind the city</h2>
+    <p class="lead">Virtual Energy City is the energy district of the Virtual City we are building, where the Energy Lab runs its business. Around it sit the other labs and the Energy Plaza.</p>
+    <p class="lead">Choose the site, design and run the EMS that fits it, and protect its data and equipment. The technologies follow the order in which a site comes to life.</p>
+    <div class="cards">
+      <article class="card"><div class="art"><svg style="color:#0F1836"><use href="#i-twin"/></svg></div><div class="body"><span class="type">1 · Plan</span><h3>Siting & Feasibility</h3><p>We analyse where and how much PV, ESS and EV charging to install, and assess feasibility through benefits and payback. Linked with space and equipment modelling (such as SnapBIM), the design carries into the operating model. Try Siting mode in the city above to see the design view.</p><div class="cacts"><button class="cact pri" data-go='{"mode":"site"}'>Turn on Siting</button><a class="cact" href="../../v4-device-to-grid/en/#site">Read more on our site</a></div></div></article>
+      <article class="card"><div class="art"><svg style="color:#0F1836"><use href="#i-core"/></svg></div><div class="body"><span class="type">2 · Build · operate</span><h3>xEMS Design & Operation</h3><p>With the MRC-EMS engine we design and run the right xEMS for homes, buildings, charging stations and districts, handling modelling, situational awareness, forecasting, physical checks and optimal control in one flow. Every level of the city above runs on this engine.</p><div class="cacts"><button class="cact pri" data-go='{"b":"tower"}'>See the control tower</button><a class="cact" href="../../v4-device-to-grid/en/#engine">Read more on our site</a></div></div></article>
+      <article class="card"><div class="art"><svg style="color:#0F1836"><use href="#i-shield"/></svg></div><div class="body"><span class="type">3 · Protect</span><h3>ADS &amp; CPS Security</h3><p>Anomaly detection (ADS) that finds equipment faults and metering anomalies, and CPS security that cross-checks energy, physical and cyber data to catch abnormal access and control.</p><div class="cacts"><button class="cact pri" data-go='{"sc":"cyber"}'>Try the security demo</button><a class="cact" href="../../v4-device-to-grid/en/#secure">Read more on our site</a></div></div></article>
+    </div>
+
+    <h2 style="margin-top:80px">Level map</h2>
+    <p class="lead">Five levels, split by physical scale. Each shows its xEMS and resource types, while the common engine and security run across all of them.</p>
+    <div class="lvmap">
+      <div class="lvscale" aria-hidden="true"><span>Smaller</span><i></i><span>Larger</span></div>
+      <ol class="lvrow">
+      <li class="lvc">
+        <div class="lvh" style="background:#FFD86B;color:#0F1836"><span>Lv.1</span><h3>Device</h3></div>
+        <p class="lvx">Appliances · EVs · chargers<br>ESS · PV inverters</p>
+        <div class="lvs"><span class="lbl">xEMS</span><b>Device control</b></div>
+        <div class="lvk"><span class="lbl">Resources</span><i class="k-load">Load</i><i class="k-store">Storage</i><i class="k-mobile">Mobile</i></div>
+      </li>
+      <li class="lvc">
+        <div class="lvh" style="background:#FFC93C;color:#0F1836"><span>Lv.2</span><h3>Home · household</h3></div>
+        <p class="lvx">One home's appliances · PV<br>ESS · EV charging</p>
+        <div class="lvs"><span class="lbl">xEMS</span><b>HEMS</b></div>
+        <div class="lvk"><span class="lbl">Resources</span><i class="k-load">Load</i><i class="k-gen">Generation</i><i class="k-store">Storage</i></div>
+      </li>
+      <li class="lvc">
+        <div class="lvh" style="background:#7FB5FF;color:#0F1836"><span>Lv.3</span><h3>Building · site</h3></div>
+        <p class="lvx">Offices · factories<br>EV charging stations</p>
+        <div class="lvs"><span class="lbl">xEMS</span><b>BEMS</b><b>FEMS</b><b>EVCS-EMS</b></div>
+        <div class="lvk"><span class="lbl">Resources</span><i class="k-load">Load</i><i class="k-gen">Generation</i><i class="k-store">Storage</i><i class="k-mobile">Mobile</i></div>
+      </li>
+      <li class="lvc">
+        <div class="lvh" style="background:#4E7BE0;color:#fff"><span>Lv.4</span><h3>District · microgrid</h3></div>
+        <p class="lvx">Apartment complexes · industrial parks<br>Ports</p>
+        <div class="lvs"><span class="lbl">xEMS</span><b>CEMS</b><b>MG EMS</b></div>
+        <div class="lvk"><span class="lbl">Resources</span><i class="k-load">Load</i><i class="k-gen">Generation</i><i class="k-store">Storage</i></div>
+      </li>
+      <li class="lvc">
+        <div class="lvh" style="background:#1D2B53;color:#fff"><span>Lv.5</span><h3>Grid · market</h3></div>
+        <p class="lvx">Distribution grid · demand response<br>Power market</p>
+        <div class="lvs"><span class="lbl">xEMS</span><b>VPP</b><b>DR</b><b>DSO link</b></div>
+        <div class="lvk"><span class="lbl">Resources</span><i class="k-gen">Generation</i><i class="k-store">Storage</i></div>
+      </li>
+      </ol>
+      <div class="lvband core"><b>MRC-EMS Core</b><span>One engine models, forecasts and controls resources at every level</span></div>
+      <div class="lvband guard"><b>ADS &amp; CPS Security</b><span>Detects equipment and metering anomalies and abnormal access at every level</span></div>
+    </div>
+
+    <h2 style="margin-top:80px">Quest line</h2>
+    <p class="lead">EMS proven in the field grows into larger systems, one step at a time.</p>
+    <ol class="quest">
+      <li><span class="st">Step 1</span><h3>Resource models</h3><p>Define the state, limits and relations of each device: appliances, EVs, ESS and more.</p></li>
+      <li><span class="st">Step 2</span><h3>ADS &amp; CPS Security trials</h3><p>Diagnose by fusing metering, control and physical-security data.</p></li>
+      <li><span class="st">Step 3</span><h3>Field expansion</h3><p>Validate in homes, buildings, charging stations and microgrids.</p></li>
+      <li><span class="st">Step 4</span><h3>Upstream integration</h3><p>Connect to DR, VPPs and grid resource aggregation when needed.</p></li>
+    </ol>
+
+    <div class="tip">
+      <svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="#FFC93C" stroke="#0F1836" stroke-width="3"/><path d="M28 14v18" stroke="#0F1836" stroke-width="5" stroke-linecap="round"/><circle cx="28" cy="41" r="3.5" fill="#0F1836"/></svg>
+      <div>
+        <h3>Why is the EV charging station the hub?</h3>
+        <p>EVs carry energy between homes, buildings, factories and car parks, and the charging station is where those flows meet. That is why our first field trials start here and grow to homes, buildings and cities.</p>
+        <ol class="reasons"><li><b>A fast-growing resource</b><span>EV registrations in Korea passed one million in April 2026, and about 30% of new cars sold worldwide this year are expected to be electric (IEA).</span></li><li><b>The easiest flexibility to use</b><span>Private cars spend about 95% of the day parked (US Department of Energy). The average Korean daily drive of about 40 km uses only around 10% of the battery, leaving plenty of room to shift when and how fast to charge. With V2G, an EV becomes mobile storage.</span></li><li><b>Car parks and buildings as anchors</b><span>This is where charging meets the energy system. Grid connection, solar canopies and ESS can share one site, which leads naturally to siting analysis and microgrid design, and Korea's Distributed Energy Act and special zones (such as the Jeju V2G trial) are opening the way.</span></li><li><b>Services, not just charging</b><span>There are already many charge point operators, and since the special charging tariff discount ended in 2022, five of the six largest are still loss-making. So we position ourselves in energy-linked services, such as EMS that cuts peaks and add-ons bundled with parking and logistics, rather than in charging itself.</span></li><li><b>Standardised data</b><span>With OCPP 1.6 and 2.0.1, session, power and authorisation data arrive in the same format whatever the manufacturer, so resource models can be validated against live device-level data.</span></li><li><b>An ideal security testbed</b><span>Networked devices in public places carry payment, authorisation and remote control. The threat is real: Idaho National Laboratory has demonstrated OCPP 1.6 attacks on a 350 kW fast charger. That makes charging stations a good place to test ADS &amp; CPS Security.</span></li></ol><div class="p2m"><b>E-mobility (P2M) VPP</b><p>The charging and discharging headroom of EVs gathered around charging stations is pooled and offered to the power market and VPPs as if it were one power plant.</p><ol aria-label="Connection flow"><li>Home</li><li>Building</li><li>Factory · logistics</li><li>Charging station</li><li class="to">VPP · power market</li></ol></div>
+      </div>
+    </div>
+    <p class="disclaim">This city and its numbers are a simulation. MRC-EMS, fused security and upstream grid integration are R&amp;D directions, and SnapBIM's prototype stage is presented separately from field-trial and commercial stages. Nothing here represents delivered projects or verified control performance.</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Virtual Energy Inc. · <a href="../../v4-device-to-grid/en/">Company website</a> · technology concept draft v5 (Virtual Energy City)</span>
+    <span>Partnerships and field trials <a href="mailto:hi-ems@virtualenergy.kr">hi-ems@virtualenergy.kr</a></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+'use strict';
+var NS='http://www.w3.org/2000/svg';
+var svg=document.getElementById('city');
+var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- isometric helpers ---------- */
+var TW=64,TH=32,X0=554,Y0=170,N=14,NX=19,NY=16;
+function P(x,y,z){return [X0+(x-y)*TW/2, Y0+(x+y)*TH/2-(z||0)]}
+function pts(a){return a.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1)}).join(' ')}
+function el(tag,attrs,parent){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function shade(hex,f){var n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;r=Math.round(Math.min(255,r*f));g=Math.round(Math.min(255,g*f));b=Math.round(Math.min(255,b*f));return '#'+((1<<24)|(r<<16)|(g<<8)|b).toString(16).slice(1)}
+var STROKE='#0F1836';
+function poly(g,a,fill,cls){return el('polygon',{points:pts(a),fill:fill,stroke:STROKE,'stroke-width':1.4,'stroke-linejoin':'round','class':cls||''},g)}
+function box(g,x,y,w,d,h,c,z0){
+  z0=z0||0;
+  poly(g,[P(x,y+d,z0),P(x+w,y+d,z0),P(x+w,y+d,z0+h),P(x,y+d,z0+h)],shade(c,.88),'face-l');
+  poly(g,[P(x+w,y,z0),P(x+w,y+d,z0),P(x+w,y+d,z0+h),P(x+w,y,z0+h)],shade(c,.72),'face-r');
+  poly(g,[P(x,y,z0+h),P(x+w,y,z0+h),P(x+w,y+d,z0+h),P(x,y+d,z0+h)],c,'face-top');
+}
+/* windows on the two visible faces */
+function windowsL(g,x,y,w,d,h,rows,cols,z0){ // face y=y+d
+  z0=z0||0;var mh=h/rows,mw=w/cols;
+  for(var r=0;r<rows;r++)for(var c=0;c<cols;c++){
+    var x1=x+c*mw+mw*.25,x2=x+(c+1)*mw-mw*.25,z1=z0+r*mh+mh*.3,z2=z0+(r+1)*mh-mh*.2;
+    el('polygon',{points:pts([P(x1,y+d,z1),P(x2,y+d,z1),P(x2,y+d,z2),P(x1,y+d,z2)]),'class':'win'+(Math.random()<.3?' off':''),stroke:'none'},g);
+  }
+}
+function windowsR(g,x,y,w,d,h,rows,cols,z0){ // face x=x+w
+  z0=z0||0;var mh=h/rows,md=d/cols;
+  for(var r=0;r<rows;r++)for(var c=0;c<cols;c++){
+    var y1=y+c*md+md*.25,y2=y+(c+1)*md-md*.25,z1=z0+r*mh+mh*.3,z2=z0+(r+1)*mh-mh*.2;
+    el('polygon',{points:pts([P(x+w,y1,z1),P(x+w,y2,z1),P(x+w,y2,z2),P(x+w,y1,z2)]),'class':'win'+(Math.random()<.3?' off':''),stroke:'none',opacity:.85},g);
+  }
+}
+function pyramidRoof(g,x,y,w,d,h,r,c){
+  var apex=P(x+w/2,y+d/2,h+r);
+  poly(g,[P(x,y+d,h),P(x+w,y+d,h),apex],shade(c,.95));
+  poly(g,[P(x+w,y,h),P(x+w,y+d,h),apex],shade(c,.75));
+}
+function tree(g,x,y,s){
+  s=s||1;var b=P(x,y,0),t=el('g',{'class':'tree'},g);
+  el('rect',{x:b[0]-2,y:b[1]-14*s,width:4,height:14*s,fill:'#8A5A3B',stroke:STROKE,'stroke-width':1},t);
+  el('ellipse',{cx:b[0],cy:b[1]-22*s,rx:11*s,ry:13*s,fill:'#4FB06A',stroke:STROKE,'stroke-width':1.4},t);
+  el('ellipse',{cx:b[0]-3*s,cy:b[1]-26*s,rx:4*s,ry:4*s,fill:'#7DD38E'},t);
+}
+
+function treeAt(x,y,sc){add(x+y,function(layer){tree(layer,x,y,sc)})}
+/* ---------- ground ---------- */
+var ground=el('g',{},svg);
+poly(ground,[P(0,0,0),P(NX,0,0),P(NX,NY,0),P(0,NY,0)],'#A9D98E');
+poly(ground,[P(0,NY,0),P(NX,NY,0),P(NX,NY,-18),P(0,NY,-18)],'#7E6A55');
+poly(ground,[P(NX,0,0),P(NX,NY,0),P(NX,NY,-18),P(NX,0,-18)],'#6A5948');
+/* grid corridor strip along the front edge */
+poly(ground,[P(0,14.2),P(NX,14.2),P(NX,NY),P(0,NY)],'#C9D8B8');
+el('text',{x:P(4.5,15.3)[0],y:P(4.5,15.3)[1]+4,'font-size':14,fill:'#5B6B4E','text-anchor':'middle',transform:'rotate(26.6 '+P(4.5,15.3)[0]+' '+P(4.5,15.3)[1]+')'},ground).textContent='Transmission corridor · 154kV';
+for(var i=0;i<NX;i++)for(var j=0;j<N;j++){if((i+j)%2===0)el('polygon',{points:pts([P(i,j),P(i+1,j),P(i+1,j+1),P(i,j+1)]),fill:'#9FD484',opacity:.6},ground)}
+// roads: row y=6..7, column x=7..8
+poly(ground,[P(0,6),P(NX,6),P(NX,7),P(0,7)],'#69757E');
+poly(ground,[P(14,0),P(15,0),P(15,N),P(14,N)],'#69757E');
+poly(ground,[P(7,0),P(8,0),P(8,N),P(7,N)],'#69757E');
+for(var k=0;k<NX;k++){if(k===7||k===14)continue;el('polygon',{points:pts([P(k+.3,6.47),P(k+.7,6.47),P(k+.7,6.53),P(k+.3,6.53)]),fill:'#F4F1E8'},ground)}
+for(k=0;k<N;k++){if(k===6)continue;el('polygon',{points:pts([P(7.47,k+.3),P(7.53,k+.3),P(7.53,k+.7),P(7.47,k+.7)]),fill:'#F4F1E8'},ground);el('polygon',{points:pts([P(14.47,k+.3),P(14.53,k+.3),P(14.53,k+.7),P(14.47,k+.7)]),fill:'#F4F1E8'},ground)}
+// plaza under tower
+poly(ground,[P(8.2,7.2),P(10.8,7.2),P(10.8,9.8),P(8.2,9.8)],'#E9E2D0');
+// cable trench to substation
+el('polyline',{points:pts([P(9.5,9.8),P(9.5,11)]),stroke:'#555',fill:'none','stroke-width':2,'stroke-dasharray':'3 4'},ground);
+
+/* ---------- objects (painter's order by depth) ---------- */
+var objects=[];
+function add(depth,fn){objects.push({d:depth,fn:fn})}
+var B={}; // building groups by id
+function building(id,lvl,label,x,y,w,d,draw,mk){
+  add(x+w+y+d,function(layer){
+    var g=el('g',{'class':'bld','data-id':id,'data-lvl':lvl,tabindex:0,role:'button','aria-label':label},layer);
+    el('polygon',{points:pts([P(x-.15,y-.15),P(x+w+.15,y-.15),P(x+w+.15,y+d+.15),P(x-.15,y+d+.15)]),'class':'ring'},g);
+    draw(g);
+    B[id]=g;
+    if(mk){markerAt(id,String(lvl).split(' ')[0],mk[0],mk[1],mk[2])}
+  });
+}
+var markers=[];
+function markerAt(id,lvl,x,y,z){markers.push({id:id,lvl:lvl,p:P(x,y,z)})}
+
+// Lv2 houses (Lv1 appliance inside house A)
+var houses=[[1,1,'#FFF4E2','#3E8E9E'],[4,1,'#FFE9EF','#E56B8A'],[1,3.6,'#EAF4FF','#4A6FD1'],[4,3.6,'#FFF4E2','#5C9E4E']];
+houses.forEach(function(h,idx){
+  var id=idx===0?'houseA':'house'+idx;
+  building(id,'2 4','Home '+(idx+1),h[0],h[1],2,1.8,function(g){
+    box(g,h[0],h[1],2,1.8,30,h[2]);
+    windowsL(g,h[0],h[1],2,1.8,30,1,2);
+    windowsR(g,h[0],h[1],2,1.8,30,1,2);
+    pyramidRoof(g,h[0],h[1],2,1.8,30,22,h[3]);
+    // solar panel on right slope
+    var a=P(h[0]+2,h[1]+.25,33),b=P(h[0]+2,h[1]+1.55,33),c=P(h[0]+1.25,h[1]+1.2,47),dd=P(h[0]+1.25,h[1]+.6,47);
+    el('polygon',{points:pts([a,b,c,dd]),fill:'#22356F',stroke:'#9FB7FF','stroke-width':1},g);
+  },idx===0?null:[h[0]+1,h[1]+.9,70]);
+});
+markerAt('appliance',1,2,1.9,86);
+
+// Lv4 community microgrid: boundary around the housing block + shared ESS
+add(-1,function(layer){
+  var g=el('g',{'class':'bld','data-id':'community','data-lvl':'4',tabindex:-1},layer);
+  el('polygon',{points:pts([P(.55,.55),P(6.95,.55),P(6.95,5.75),P(.55,5.75)]),fill:'rgba(79,227,255,.10)',stroke:'#1F56C4','stroke-width':2.4,'stroke-dasharray':'10 7'},g);
+});
+building('community',4,'Housing shared ESS · CEMS',6.05,.75,.75,1.5,function(g){
+  box(g,6.05,.75,.75,1.5,22,'#3FA36B');
+  el('polygon',{points:pts([P(6.8,1.0,8),P(6.8,1.4,8),P(6.8,1.4,16),P(6.8,1.0,16)]),fill:'#FFC93C'},g);
+  el('polygon',{points:pts([P(6.8,1.6,8),P(6.8,2.0,8),P(6.8,2.0,16),P(6.8,1.6,16)]),fill:'#FFC93C'},g);
+},[6.4,1.5,62]);
+
+
+/* ---------- Lv.4: apartment complex + industrial microgrid (east strip) ---------- */
+function zone(id,x1,y1,x2,y2,col){
+  add(-1,function(layer){
+    var g=el('g',{'class':'bld','data-id':id,'data-lvl':'4',tabindex:-1},layer);
+    el('polygon',{points:pts([P(x1,y1),P(x2,y1),P(x2,y2),P(x1,y2)]),fill:col,stroke:'#1F56C4','stroke-width':2.4,'stroke-dasharray':'10 7'},g);
+  });
+}
+zone('apt',15.2,.3,18.8,5.7,'rgba(255,201,60,.12)');
+zone('ind',15.2,7.3,18.8,13.7,'rgba(159,212,132,.25)');
+function aptTower(g,x,y,h,c){
+  box(g,x,y,1.3,1.3,h,c);
+  windowsL(g,x,y,1.3,1.3,h,Math.round(h/16),3);
+  windowsR(g,x,y,1.3,1.3,h,Math.round(h/16),3);
+  box(g,x+.25,y+.25,.8,.8,10,'#E9EEF2',h);
+  el('polygon',{points:pts([P(x+.3,y+.3,h+10.5),P(x+1.0,y+.3,h+10.5),P(x+1.0,y+1.0,h+10.5),P(x+.3,y+1.0,h+10.5)]),fill:'#22356F',stroke:'#9FB7FF','stroke-width':1},g);
+}
+building('apt',4,'Apartments',15.3,.4,3.4,5.2,function(g){
+  // EV parking with chargers
+  poly(g,[P(17.1,2.6),P(18.7,2.6),P(18.7,5.5),P(17.1,5.5)],'#D5DCE2');
+  [3.0,3.9,4.8].forEach(function(yy){el('polygon',{points:pts([P(17.3,yy),P(18.5,yy),P(18.5,yy+.7),P(17.3,yy+.7)]),fill:'#C3EBD3',stroke:'#2FD27A','stroke-width':1.4},g);box(g,18.55,yy+.2,.18,.25,16,'#FFFFFF')});
+  box(g,17.5,3.1,.9,.5,11,'#FF6B6B');box(g,17.5,4.9,.9,.5,11,'#FFFFFF');
+  // shared ESS
+  box(g,15.4,4.6,1.4,.7,20,'#3FA36B');
+  el('polygon',{points:pts([P(16.8,4.75,7),P(16.8,5.15,7),P(16.8,5.15,14),P(16.8,4.75,14)]),fill:'#FFC93C'},g);
+  aptTower(g,17.3,.5,150,'#F4E6D4');
+  aptTower(g,15.4,.5,176,'#E8EEF7');
+  aptTower(g,15.4,2.7,132,'#FDEBDD');
+},[17.95,1.15,186]);
+building('ind',4,'Industrial park microgrid',15.3,7.5,3.4,6.1,function(g){
+  // PV field
+  for(var r=0;r<3;r++){var yy=12.0+r*.55;
+    box(g,15.55,yy+.3,3.0,.06,4,'#8D98A4');
+    el('polygon',{points:pts([P(15.5,yy+.42,4),P(18.6,yy+.42,4),P(18.6,yy,18),P(15.5,yy,18)]),fill:'#2A4390',stroke:'#9FB7FF','stroke-width':1.2},g);
+    for(var cc=1;cc<6;cc++){var xx=15.5+cc*.52;el('line',{x1:P(xx,yy+.42,4)[0],y1:P(xx,yy+.42,4)[1],x2:P(xx,yy,18)[0],y2:P(xx,yy,18)[1],stroke:'#9FB7FF','stroke-width':.8},g)}}
+  // factories
+  box(g,15.4,10.2,2.2,1.5,36,'#CBD3DB');windowsL(g,15.4,10.2,2.2,1.5,36,1,4);
+  box(g,15.4,7.6,3.2,2.1,46,'#D9DEE3');windowsL(g,15.4,7.6,3.2,2.1,46,1,5);windowsR(g,15.4,7.6,3.2,2.1,46,1,3);
+  for(var sx=0;sx<3;sx++){var x=15.4+sx*1.067;poly(g,[P(x,9.7,46),P(x+1.067,9.7,46),P(x+1.067,9.7,60)],'#AEB8C2');poly(g,[P(x+1.067,7.6,46),P(x+1.067,9.7,46),P(x+1.067,9.7,60),P(x+1.067,7.6,60)],'#8D98A4')}
+  box(g,18.0,8.0,.35,.35,82,'#C25B4A');
+  // MG EMS controller + ESS
+  box(g,17.9,10.3,.8,.7,28,'#2B3A67');
+  var c=P(18.3,10.65,34);el('circle',{cx:c[0],cy:c[1],r:6,fill:'#4FE3FF',stroke:STROKE,'stroke-width':1.4,'class':'corepulse'},g);
+  box(g,17.9,11.2,.8,.45,18,'#3FA36B');box(g,17.9,11.7,.8,.35,18,'#3FA36B');
+},[17,8.6,104]);
+treeAt(15.6,6.0,.8);treeAt(18.6,.2,.8);
+
+// Lv3 charging station (ADS & CPS Security testbed)
+building('station',3,'EV charging stations',8.4,.6,4.4,3,function(g){
+  // charging pad + parking bays
+  poly(g,[P(8.4,.6),P(12.8,.6),P(12.8,3.6),P(8.4,3.6)],'#D5DCE2');
+  [8.75,10.15,11.55].forEach(function(bx){
+    el('polygon',{points:pts([P(bx,1.55),P(bx+1.1,1.55),P(bx+1.1,3.3),P(bx,3.3)]),fill:'#C3EBD3',stroke:'#2FD27A','stroke-width':1.6},g);
+  });
+  // painted bolt in the empty middle bay
+  el('polygon',{points:pts([P(10.85,1.9),P(10.55,2.5),P(10.75,2.5),P(10.5,3.05),P(11.0,2.35),P(10.78,2.35),P(11.05,1.9)]),fill:'#2FD27A'},g);
+  // canopy posts (back)
+  [8.55,12.55].forEach(function(px){box(g,px,.75,.12,.12,58,'#C9D1D8')});
+  // charger pillars with green screens
+  [9.1,10.5,11.9].forEach(function(cx){
+    box(g,cx,1.0,.36,.36,30,'#FFFFFF');
+    el('polygon',{points:pts([P(cx+.36,1.06,16),P(cx+.36,1.3,16),P(cx+.36,1.3,26),P(cx+.36,1.06,26)]),fill:'#2FD27A'},g);
+    box(g,cx,1.0,.36,.36,4,'#2FD27A',30);
+  });
+  // parked EVs plugged in (bays 1 and 3)
+  [[8.95,'#FF6B6B'],[11.75,'#FFFFFF']].forEach(function(c){
+    box(g,c[0],1.75,.7,1.25,13,c[1]);
+    box(g,c[0]+.1,2.0,.5,.7,8,'#CDEBFA',13);
+    var a=P(c[0]+.33,1.36,14),b=P(c[0]+.35,1.75,9);
+    el('path',{d:'M'+a[0]+' '+a[1]+' Q'+(a[0]+10)+' '+(a[1]+14)+' '+b[0]+' '+b[1],fill:'none',stroke:'#1D2B53','stroke-width':2.4},g);
+  });
+  // canopy roof with PV and green fascia
+  box(g,8.45,.65,4.25,.95,6,'#FFFFFF',58);
+  el('polygon',{points:pts([P(8.45,1.6,58),P(12.7,1.6,58),P(12.7,1.6,64),P(8.45,1.6,64)]),fill:'#2FD27A',stroke:STROKE,'stroke-width':1.2},g);
+  el('polygon',{points:pts([P(8.6,.75,64.5),P(12.55,.75,64.5),P(12.55,1.5,64.5),P(8.6,1.5,64.5)]),fill:'#22356F',stroke:'#9FB7FF','stroke-width':1},g);
+  [8.55,12.55].forEach(function(px){box(g,px,1.45,.12,.12,58,'#C9D1D8')});
+  // totem sign
+  box(g,12.85,3.0,.3,.3,64,'#1D2B53');
+  var t=P(13.0,3.15,54);
+  el('rect',{x:t[0]-17,y:t[1]-10,width:34,height:22,rx:5,fill:'#2FD27A',stroke:STROKE,'stroke-width':1.6},g);
+  el('text',{x:t[0],y:t[1]+7,'text-anchor':'middle','font-size':15,fill:'#0F1836'},g).textContent='EV';
+  // alarm ring
+  el('ellipse',{cx:P(10.6,2.1)[0],cy:P(10.6,2.1)[1],rx:130,ry:66,fill:'none',stroke:'#FF5252','stroke-width':4,'class':'alarmring'},g);
+},[10.6,1.1,104]);
+
+// Lv5 wind turbines
+function turbine(x,y){
+  add(x+y+.2,function(layer){
+    var g=el('g',{'class':'bld','data-id':'grid','data-lvl':5,tabindex:-1},layer);
+    var b=P(x,y,0),t=P(x,y,120);
+    el('path',{d:'M'+(b[0]-3)+' '+b[1]+'L'+(t[0]-1.5)+' '+t[1]+'L'+(t[0]+1.5)+' '+t[1]+'L'+(b[0]+3)+' '+b[1]+'z',fill:'#F2F5F7',stroke:STROKE,'stroke-width':1.2},g);
+    var hub=el('g',{transform:'translate('+t[0]+','+t[1]+')'},g);
+    var s=el('g',{'class':'spin'},hub);
+    for(var a=0;a<3;a++){el('path',{d:'M0 0 L-3 -6 L0 -44 L3 -6z',fill:'#fff',stroke:STROKE,'stroke-width':1.2,transform:'rotate('+(a*120)+')'},s)}
+    el('circle',{r:4,fill:'#fff',stroke:STROKE,'stroke-width':1.4},hub);
+  });
+}
+turbine(.3,12.2);turbine(2.2,13.6);
+
+// Lv4 factory (Industrial plant)
+building('factory',3,'Industrial plant',1,8.6,4,3,function(g){
+  box(g,1,8.6,4,3,40,'#D9DEE3');
+  // saw-tooth roof
+  for(var s=0;s<4;s++){
+    var x=1+s;poly(g,[P(x,11.6,40),P(x+1,11.6,40),P(x+1,11.6,56)],'#AEB8C2');
+    poly(g,[P(x+1,8.6,40),P(x+1,11.6,40),P(x+1,11.6,56),P(x+1,8.6,56)],'#8D98A4');
+  }
+  windowsL(g,1,8.6,4,3,40,1,5);
+  box(g,4.2,9,.5,.5,80,'#C25B4A');
+  // ESS-like transformer box
+  box(g,1.3,12,1.4,.8,18,'#3FA36B');
+},[3,10,92]);
+treeAt(5.6,12.6,.9);treeAt(13.4,10.6,.9);treeAt(6.2,9.6,1);
+
+// core: MRC-EMS tower
+building('tower','core','MRC-EMS control tower',8.6,7.6,1.8,1.8,function(g){
+  box(g,8.6,7.6,1.8,1.8,24,'#E6EBF2');
+  box(g,8.9,7.9,1.2,1.2,96,'#2B3A67',24);
+  windowsL(g,8.9,7.9,1.2,1.2,96,6,2,24);
+  windowsR(g,8.9,7.9,1.2,1.2,96,6,2,24);
+  var c=P(9.5,8.5,140);
+  el('circle',{cx:c[0],cy:c[1],r:14,fill:'#4FE3FF',opacity:.35,'class':'corepulse'},g);
+  el('circle',{cx:c[0],cy:c[1],r:9,fill:'#4FE3FF',stroke:STROKE,'stroke-width':1.6},g);
+  var an=P(9.5,8.5,120);el('line',{x1:an[0],y1:an[1],x2:c[0],y2:c[1],stroke:STROKE,'stroke-width':2},g);
+},[9.5,8.5,168]);
+
+// Lv4 office building
+building('office',3,'Office building',11.3,7.8,2,2,function(g){
+  box(g,11.3,7.8,2,2,150,'#9CC9E8');
+  windowsL(g,11.3,7.8,2,2,150,9,3);
+  windowsR(g,11.3,7.8,2,2,150,9,3);
+  box(g,11.7,8.2,1.2,1.2,10,'#E9EEF2',150);
+},[12.3,8.8,182]);
+
+// Lv5 substation + ESS
+building('grid',5,'Substation · ESS · grid',8.4,11,3.2,2.2,function(g){
+  poly(g,[P(8.4,11),P(11.6,11),P(11.6,13.2),P(8.4,13.2)],'#C9CED3');
+  box(g,8.7,11.3,.9,.9,26,'#A0A8AF');box(g,9.9,11.3,.9,.9,26,'#A0A8AF');
+  [8.9,10.1].forEach(function(xx){for(var f=0;f<3;f++){box(g,xx+f*.22,11.25,.08,.08,34,'#E9EEF2',26)}});
+  box(g,8.7,12.4,2.6,.6,20,'#3FA36B');
+  el('text',{x:P(10,12.7,6)[0]-16,y:P(10,12.7,6)[1]+2,fill:'#fff','font-size':12},g).textContent='ESS';
+},[10,12,74]);
+function pylon(x,y){
+  add(x+y+.6,function(layer){
+    var g=el('g',{'class':'bld','data-id':'grid','data-lvl':5,tabindex:-1},layer);
+    var b1=P(x-.3,y-.3,0),b2=P(x+.3,y+.3,0),t=P(x,y,130);
+    el('path',{d:'M'+b1[0]+' '+b1[1]+'L'+t[0]+' '+t[1]+'L'+b2[0]+' '+b2[1]+'M'+(b1[0]+6)+' '+(b1[1]-40)+'L'+(b2[0]-6)+' '+(b2[1]-70)+'M'+(t[0]-26)+' '+(t[1]+26)+'h52M'+(t[0]-18)+' '+(t[1]+52)+'h36',stroke:'#4B5570','stroke-width':2.4,fill:'none'},g);
+  });
+}
+var PYL=[[11.6,15.1],[14.6,15.1]];
+add(17.6+15.1+2,function(layer){
+  var g=el('g',{'class':'bld','data-id':'grid','data-lvl':5,tabindex:-1},layer);
+  poly(g,[P(16.4,14.4),P(18.8,14.4),P(18.8,15.8),P(16.4,15.8)],'#B9C1C8');
+  box(g,16.6,14.6,.7,.7,30,'#A0A8AF');box(g,17.6,14.6,.7,.7,30,'#A0A8AF');
+  [16.75,17.75].forEach(function(xx){for(var f=0;f<3;f++)box(g,xx+f*.18,14.55,.07,.07,40,'#E9EEF2',30)});
+  box(g,18.5,14.7,.12,1.0,74,'#8E98A3');box(g,16.5,15.5,.12,.12,74,'#8E98A3');
+  var t=P(17.6,15.3,8);el('text',{x:t[0],y:t[1],'text-anchor':'middle','font-size':12,fill:'#1D2B53'},g).textContent='154kV substation';
+});
+PYL.forEach(function(q){pylon(q[0],q[1])});
+treeAt(6.3,3.4,1);treeAt(.4,.4,.9);treeAt(12.8,.4,.8);
+
+/* draw objects back-to-front */
+var layerB=el('g',{},svg);
+objects.sort(function(a,b){return a.d-b.d}).forEach(function(o){o.fn(layerB)});
+
+/* ADS & CPS Security dome over station + tower */
+var dome=el('g',{'class':'dome'},svg);
+var dc=P(10.6,2.1,0);
+el('ellipse',{cx:dc[0],cy:dc[1]-30,rx:150,ry:92,fill:'rgba(110,240,160,.16)',stroke:'#6EF0A0','stroke-width':3,'stroke-dasharray':'10 6'},dome);
+
+/* energy (power) and control (data) beams */
+var beams=el('g',{},svg);
+var core=P(9.5,8.5,140);
+function centerTop(id){var r=B[id].getBBox();return [r.x+r.width/2,r.y+8]}
+var sources=['houseA','house1','house2','house3','station','factory','office','apt','ind'];
+var paths=[];
+sources.forEach(function(id){
+  var s=centerTop(id),mx=(s[0]+core[0])/2,my=Math.min(s[1],core[1])-60;
+  var d='M'+s[0]+' '+s[1]+' Q'+mx+' '+my+' '+core[0]+' '+core[1];
+  el('path',{d:d,'class':'beam data'},beams);
+  paths.push(el('path',{d:d,'class':'beam power',style:'stroke-width:0'},beams));
+});
+var gtop=P(10,12,40);
+var gp=el('path',{d:'M'+core[0]+' '+core[1]+' Q'+(core[0]+40)+' '+(core[1]+60)+' '+gtop[0]+' '+gtop[1],'class':'beam power'},beams);
+paths.push(gp);
+var sparks=paths.map(function(){return el('circle',{r:4,'class':'spark'},beams)});
+
+/* transmission wires: substation -> pylons -> external grid */
+var wires=el('g',{},svg);
+function tips(x,y){var t=P(x,y,130);return [[t[0]-26,t[1]+26],[t[0]+26,t[1]+26],[t[0]-18,t[1]+52]]}
+var gantry=P(9.8,11.7,56);
+var hv=P(18.55,15.15,74);
+var ext=P(22.2,15.6,120);
+var chain=[[[gantry[0]-8,gantry[1]],[gantry[0]+8,gantry[1]],[gantry[0],gantry[1]+8]]].concat(PYL.map(function(q){return tips(q[0],q[1])})).concat([[[hv[0]-14,hv[1]],[hv[0]+14,hv[1]],[hv[0],hv[1]+12]],[[ext[0]-26,ext[1]+26],[ext[0]+26,ext[1]+26],[ext[0]-18,ext[1]+52]]]);
+var flowPaths=[];
+for(var w=0;w<3;w++){
+  var d='';
+  for(var c=0;c<chain.length-1;c++){
+    var a=chain[c][w],b=chain[c+1][w],sag=Math.min(40,Math.hypot(b[0]-a[0],b[1]-a[1])*.12);
+    d+=(c?' ':'M'+a[0].toFixed(1)+' '+a[1].toFixed(1))+' Q'+((a[0]+b[0])/2).toFixed(1)+' '+((a[1]+b[1])/2+sag).toFixed(1)+' '+b[0].toFixed(1)+' '+b[1].toFixed(1);
+  }
+  el('path',{d:d,'class':'wire'},wires);
+  flowPaths.push(el('path',{d:d,'class':'wireflow'},wires));
+}
+var lab=(function(){var e=P(22.2,15.6,120);return [e[0]+120,e[1]+60]})();
+(function(){var b=P(22.2,15.6,0),t=P(22.2,15.6,120);el('path',{d:'M'+(b[0]-12)+' '+(b[1]+40)+'L'+t[0]+' '+t[1]+'L'+(b[0]+12)+' '+(b[1]+40)+'M'+(t[0]-26)+' '+(t[1]+26)+'h52M'+(t[0]-18)+' '+(t[1]+52)+'h36',stroke:'#4B5570','stroke-width':2.4,fill:'none',opacity:.7},wires)})();
+var gl=el('g',{'class':'bld','data-id':'grid','data-lvl':5,tabindex:-1,role:'button','aria-label':'External power grid'},wires);
+el('rect',{x:lab[0]-78,y:lab[1]-24,width:156,height:44,rx:10,fill:'#1D2B53',stroke:'#0F1836','stroke-width':2},gl);
+el('text',{x:lab[0],y:lab[1]-5,'text-anchor':'middle','font-size':15,fill:'#fff'},gl).textContent='Power grid · 154kV';
+el('text',{x:lab[0],y:lab[1]+13,'text-anchor':'middle','font-size':12,fill:'#AFC0E8','font-family':'Pretendard Variable,sans-serif'},gl).textContent='Grid operator · power market';
+/* DR signal path: grid -> MRC-EMS tower */
+el('path',{d:'M'+lab[0]+' '+(lab[1]-24)+' Q'+((lab[0]+core[0])/2)+' '+(Math.min(lab[1],core[1])-160)+' '+core[0]+' '+core[1],'class':'drpath'},wires);
+/* ESS glow markers (substation ESS, apartment ESS, community ESS) */
+[[10,12.7,20],[16.1,4.95,20],[6.4,1.5,22]].forEach(function(q){var c=P(q[0],q[1],q[2]);el('circle',{cx:c[0],cy:c[1],r:16,fill:'none',stroke:'#6EF0A0','stroke-width':3,'class':'ess-glow'},wires)});
+
+
+/* cars (Lv3) */
+var carLayer=el('g',{},svg);
+var routes=[
+  function(t){return [ -0.5+t*(NX+1), 6.3 ]},
+  function(t){return [ NX+.5-t*(NX+1), 6.75 ]},
+  function(t){return [ 14.3, -0.5+t*(N+1) ]},
+  function(t){return [ 7.3, -0.5+t*(N+1) ]},
+  function(t){return [ 7.75, N+.5-t*(N+1) ]}
+];
+var carColors=['#FF6B6B','#4FE3FF','#3FA36B','#FFC93C','#FFFFFF'];
+var cars=routes.map(function(r,i){
+  var g=el('g',{'class':'bld car','data-id':'ev','data-lvl':1,tabindex:i===0?0:-1,role:'button','aria-label':'EV'},carLayer);
+  var horiz=i<2;
+  var w=horiz?.7:.38,d=horiz?.38:.7;
+  var inner=el('g',{},g);
+  box(inner,-w/2,-d/2,w,d,10,carColors[i]);
+  box(inner,-w/4,-d/4,w/2,d/2,7,'#CDEBFA',10);
+  var base=P(0,0,0);
+  inner.setAttribute('transform','translate('+(-base[0])+','+(-base[1])+')');
+  return {g:g,r:r,off:i*.27,speed:.035+i*.006};
+});
+markerAt('ev',1,2.6,6.5,40);
+
+/* markers */
+var mk=el('g',{},svg);
+var lvLabel={1:'Lv.1',2:'Lv.2',3:'Lv.3',4:'Lv.4',5:'Lv.5',core:'CORE'};
+var shortName={apt:'Apartments',ind:'Industrial park',community:'Housing',appliance:'Appliance',houseA:'Home',house1:'Home',house2:'Home',house3:'Home',ev:'EV',station:'EV station',factory:'Factory',office:'Office',tower:'MRC-EMS',grid:'Grid · market'};
+var xemsTag={apt:'CEMS',ind:'MG EMS',community:'CEMS',appliance:'Device control',houseA:'HEMS',house1:'HEMS',house2:'HEMS',house3:'HEMS',ev:'EV-EMS',station:'EVCS-EMS',factory:'FEMS',office:'BEMS',grid:'VPP·DR·DSO'};
+markers.forEach(function(m){
+  var g=el('g',{'class':'marker','data-id':m.id,'data-lvl':m.lvl,tabindex:0,role:'button','aria-label':m.id},mk);
+  var pin=el('g',{'class':'pin'},g);
+  var x=m.p[0],y=m.p[1];
+  var col=m.lvl==='core'?'#4FE3FF':'#FFC93C';
+  var lab=lvLabel[m.lvl]+' '+(shortName[m.id]||'');
+  var shape=el('path',{fill:col,stroke:STROKE,'stroke-width':2},pin);
+  var tx=el('text',{x:x,y:y-12,'text-anchor':'middle','font-size':15,fill:'#0F1836'},pin);
+  tx.textContent=lab;
+  if(xemsTag[m.id]){var ts=el('tspan',{fill:'#1F56C4','dx':5},tx);ts.textContent=xemsTag[m.id]}
+  var tw;try{tw=tx.getComputedTextLength()}catch(e){tw=0}
+  if(!tw)tw=(lab+(xemsTag[m.id]||'')).length*10;
+  var hw=Math.round(tw/2+10);
+  shape.setAttribute('d','M'+(x-hw)+' '+(y-30)+'h'+(2*hw)+'a6 6 0 0 1 6 6v14a6 6 0 0 1-6 6h-'+(hw-6)+'l-6 8-6-8h-'+(hw-6)+'a6 6 0 0 1-6-6v-14a6 6 0 0 1 6-6z');
+});
+
+
+/* ---------- content ---------- */
+var DATA={
+  appliance:{lvl:'Lv.1',title:'Appliances · devices',desc:'Energy management starts with a single device. Appliances in this home, like the air conditioner and fridge, are the first resources.',vars:['Usage pattern','Operating state','Early fault signs','Control range'],demo:{base:1.5,flex:.18,unit:'Example reflecting appliance operating modes and device limits'}},
+  houseA:{lvl:'Lv.2',xems:'HEMS',kinds:['Load','Generation','Storage'],title:'Home · household',desc:'We look at how appliances, rooftop PV, ESS and indoor comfort work together.',vars:['Appliance','PV','ESS','Indoor comfort','Coordinated operation'],demo:{base:4,flex:.25,unit:'Example covering home appliances, heating and cooling, and distributed resources'}},
+  ev:{lvl:'Lv.1',xems:'Device control (EV-EMS)',kinds:['Mobile','Storage'],title:'EV · mobile device',desc:'An EV is a single device like an appliance, but a mobile one that charges both at home (Lv.2) and at charging stations (Lv.3). What we adjust is when, how much and how fast it charges.',vars:['Charging session','State of charge','Required charge','Power control'],demo:{base:11,flex:.32,unit:'Example that also needs required charge, state of charge and departure time'}},
+  station:{lvl:'Lv.3',xems:'EVCS-EMS',kinds:['Load','Generation','Mobile'],title:'EV charging station · site',desc:'Our first field trial site, where chargers, vehicles, power, control commands and user authorisation all meet. We test energy optimisation and anomaly detection together here.',vars:['Charging session','Supply · contracted capacity','Physical access','Control commands','Authorisation'],secure:true},
+  office:{lvl:'Lv.3',xems:'BEMS · HVAC EMS',kinds:['Load'],title:'Office building',desc:'We weigh equipment, space, supply capacity and running cost together, and build physical and cyber security into operation.',vars:['Equipment','Space','Supply capacity','Running cost','Physical · cyber security'],demo:{base:250,flex:.2,unit:'Simplified example of a building load'}},
+  factory:{lvl:'Lv.3',xems:'FEMS',kinds:['Load','Storage'],title:'Factory · industrial plant',desc:'We first understand the hard limits, such as process loads and production schedules, then look only for what can be adjusted.',vars:['Process load','Production schedule','Equipment state','Peak management'],demo:{base:300,flex:.12,unit:'Example of an industrial load with tight process limits'}},
+  tower:{lvl:'CORE',title:'MRC-EMS control tower',core:true,desc:'Different sites, one core engine. It decides by reading resource × context × relation together.',pipeline:[['Multi-dimensional resource model','D1–D10 traits such as rating, efficiency and operating limits'],['Relation · context model','Space, users, tariffs, grid state'],['Data trust scoring','Provenance, gaps, uncertainty'],['Physical-limit checks','Rating · state of charge · current · operating limits'],['Decision · optimisation','Schedules and set-points'],['Execution · feedback','Learn again from results after control']]},
+  grid:{lvl:'Lv.5',xems:'VPP · DR · DSO',kinds:['Generation','Storage'],title:'Grid · market',desc:'Flexibility proven in districts and sites is offered to the distribution grid (DSO) and the power market. The substation, large ESS, wind turbines and pylons connect the city to the grid, and a VPP pools resources for DR and power trading.',vars:['Distribution grid (DSO)','VPP','DR','Power trading','Settlement'],road:true},
+  apt:{lvl:'Lv.4',xems:'CEMS · district EMS',kinds:['Load','Storage','Mobile'],title:'Apartments',desc:'Hundreds of households, shared facilities, EV chargers in the car park and a shared ESS run as one complex. Looking at each household\'s HEMS and the shared equipment together, we cut the peak of the whole complex.',vars:['Household demand','Shared facilities','Lifts · water pumps','Complex EV charging','Shared ESS','Complex DR'],demo:{base:600,flex:.18,unit:'Simplified example of households, shared facilities and EV charging'}},
+  ind:{lvl:'Lv.4',xems:'MG EMS',kinds:['Load','Generation','Storage'],title:'Industrial park microgrid',desc:'Several factories, a solar farm and a shared ESS are joined into one microgrid. Factories share power between them and can island from the grid when needed.',vars:['Process load by factory','Solar farm','Shared ESS','Grid connection point','Islanded operation'],demo:{base:2000,flex:.15,unit:'Simplified example of three factories with PV and ESS'}},
+  community:{lvl:'Lv.4',xems:'CEMS · MG EMS',kinds:['Load','Generation','Storage'],title:'Housing',desc:'Several households, a shared ESS and rooftop PV run as one community. Each home runs its own HEMS, and a CEMS above them balances the community\'s peak and self-consumption.',vars:['Household HEMS','Shared ESS','Rooftop PV','Community peak','Self-consumption'],demo:{base:20,flex:.3,unit:'Simplified example of four homes and a shared ESS'}}
+};
+['house1','house2','house3'].forEach(function(id){DATA[id]=DATA.houseA});
+markers.forEach(function(m){var g=mk.querySelector('[data-id="'+m.id+'"]');if(g&&DATA[m.id])g.setAttribute('aria-label',DATA[m.id].title)});
+
+var V4='../../v4-device-to-grid/en/',MORE={
+  appliance:[['EMS by level','#bottom-up'],['xEMS Design & Operation','#engine']],
+  houseA:[['EMS by level','#bottom-up'],['xEMS Design & Operation','#engine']],
+  ev:[['Why EVs are the hub','#why'],['xEMS Design & Operation','#engine']],
+  station:[['Why the station is the hub','#why'],['ADS & CPS Security','#secure'],['Track record','#history']],
+  office:[['xEMS Design & Operation','#engine'],['Track record','#history']],
+  factory:[['xEMS Design & Operation','#engine'],['Track record','#history']],
+  tower:[['MRC-EMS engine','#engine'],['Technology','#products']],
+  grid:[['Roadmap','#roadmap'],['Partner with us','#contact']],
+  apt:[['Siting & Feasibility','#site'],['Roadmap','#roadmap']],
+  ind:[['Siting & Feasibility','#site'],['Roadmap','#roadmap']],
+  community:[['Siting & Feasibility','#site'],['Roadmap','#roadmap']]
+};
+['house1','house2','house3'].forEach(function(id){MORE[id]=MORE.houseA});
+var panel=document.getElementById('panel');
+var KIND={'Load':'load','Generation':'gen','Storage':'store','Mobile':'mobile'};
+var SCEN={
+  normal:{v:['48 kW','50 kW','Normal'],s:['ok','ok','ok'],verdict:'ok',t:'Normal operation',d:'Measured power, commanded output and user authorisation agree within tolerance.',hud:['Normal','']},
+  physical:{v:['24 kW','25 kW','Enclosure open'],s:['ok','ok','alarm'],verdict:'warn',t:'Check site access',d:'The charger enclosure was opened. Check the maintenance schedule, access rights and site sensors together.',hud:['Check','warn']},
+  cyber:{v:['78 kW','30 kW','Normal'],s:['alarm','warn','ok'],verdict:'alarm',t:'Measurement and command mismatch',d:'Measured and commanded values differ widely. Check separately for equipment faults, manual control, communication failure and unauthorised control.',hud:['Alarm','alarm']}
+};
+var scenario='normal';
+function fmt(v){return (v>=100?Math.round(v):v.toFixed(1))+' kW'}
+function render(id){
+  var D=DATA[id];if(!D)return;
+  var h='<span class="tag'+(D.core?' core':'')+'">'+D.lvl+(D.xems?' · '+D.xems:'')+'</span><h2>'+D.title+'</h2>'+(D.kinds?'<div class="kinds">'+D.kinds.map(function(k){return '<span class="k-'+KIND[k]+'">'+k+'</span>'}).join('')+'</div>':'')+'<p>'+D.desc+'</p>';
+  if(D.vars)h+='<div class="vars">'+D.vars.map(function(v){return '<span>'+v+'</span>'}).join('')+'</div>';
+  if(D.demo){
+    h+='<div class="box"><h3>Change the operating level</h3><div class="bars">'+
+      '<div class="bar"><label>Current load <b id="pNow"></b></label><div class="meter"><i id="pNowBar"></i></div></div>'+
+      '<div class="bar"><label>Flexible <b id="pFlex"></b></label><div class="meter flex"><i id="pFlexBar"></i></div></div></div>'+
+      '<label class="fine" for="pRange" style="display:flex;justify-content:space-between;color:#C9D3EE;margin-top:14px">Demand · operating level <b id="pPct" style="font-family:var(--game);font-weight:400;font-size:17px;color:#fff"></b></label>'+
+      '<input type="range" id="pRange" min="10" max="100" step="5" value="60">'+
+      '<p class="fine">Base load '+fmt(D.demo.base)+' · '+D.demo.unit+'. Simulated values.</p></div>';
+  }
+  if(D.secure){
+    h+='<div class="box"><h3>Fused anomaly detection demo</h3><div class="seg" role="group" aria-label="Charger situation">'+
+      '<button class="gbtn" data-sc="normal">Normal charging</button><button class="gbtn" data-sc="physical">Suspected tampering</button><button class="gbtn" data-sc="cyber">Control mismatch</button></div>'+
+      '<div class="lamps"><div class="lampbox" id="lb0"><i></i><small>Measured power</small><b></b></div><div class="lampbox" id="lb1"><i></i><small>Commanded power</small><b></b></div><div class="lampbox" id="lb2"><i></i><small>Access events</small><b></b></div></div>'+
+      '<div class="verdict" id="vd"><b></b><p></p></div><p class="fine">An anomaly alone does not confirm an intrusion or hack. Security events must be verified and an operator must decide.</p></div>';
+  }
+  if(D.pipeline){
+    h+='<div class="box"><h3>Decision steps</h3><ol class="steps">'+D.pipeline.map(function(p){return '<li><span>'+p[0]+'<small>'+p[1]+'</small></span></li>'}).join('')+'</ol></div>'+
+      '<div class="note"><b>Design principle.</b> LLMs help build and explain models, while a deterministic engine checks ratings, state of charge, current and operating limits. We never automate control on untrusted data.</div>';
+  }
+  if(id==='grid'){
+    h+='<div class="box"><h3>Trading with the grid</h3><p class="fine" style="margin:0 0 10px">Pick a signal from the grid. The power line flow and the HUD show how the city responds.</p><div class="evtbtns" role="group" aria-label="Grid events"><button class="gbtn" data-gm="normal">Normal · import from the grid</button><button class="gbtn" data-gm="dr">DR request · cut the peak</button><button class="gbtn" data-gm="surplus">Renewable surplus · export and absorb</button></div><div class="flowread"><span id="gfL">Grid import</span><b id="gfV">–</b></div><p class="fine" id="gfNote"></p></div>';
+  }
+  if(D.road){
+    h+='<div class="box"><h3>Upstream integration comes last</h3><ol class="steps"><li><span>Resource models<small>Device state, limits and relations</small></span></li><li><span>ADS & CPS Security trials<small>Fusing metering, control and physical-security data</small></span></li><li><span>Field expansion<small>Homes · buildings · stations · microgrids</small></span></li><li><span>Upstream integration<small>DR, VPP and grid integration when needed</small></span></li></ol></div>';
+  }
+  if(id==='houseA')h+='<button class="gbtn" id="lookIn" style="margin-top:14px;width:100%">Look inside at the devices (Lv.1)</button>';
+  if(MORE[id])h+='<div class="more"><span class="lbl">More on our website</span>'+MORE[id].map(function(m){return '<a target="_top" href="'+V4+m[1]+'">'+m[0]+'</a>'}).join('')+'</div>';
+  panel.innerHTML=h;
+  panel.querySelectorAll('[data-gm]').forEach(function(b){b.addEventListener('click',function(){setGridMode(b.dataset.gm)})});if(id==='grid')paintGrid();
+  var li=document.getElementById('lookIn');if(li)li.addEventListener('click',function(){document.querySelector('[data-level="1"]').click()});
+  if(D.demo){
+    var r=document.getElementById('pRange');
+    var upd=function(){var k=+r.value,now=D.demo.base*k/100,fl=now*D.demo.flex;
+      document.getElementById('pPct').textContent=k+'%';
+      document.getElementById('pNow').textContent=fmt(now);document.getElementById('pFlex').textContent=fmt(fl);
+      document.getElementById('pNowBar').style.width=k+'%';document.getElementById('pFlexBar').style.width=(k*D.demo.flex)+'%';};
+    r.addEventListener('input',upd);upd();
+  }
+  if(D.secure){
+    panel.querySelectorAll('[data-sc]').forEach(function(b){b.addEventListener('click',function(){setScenario(b.dataset.sc)})});
+    paintScenario();
+  }
+}
+function paintScenario(){
+  var s=SCEN[scenario];
+  panel.querySelectorAll('[data-sc]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.sc===scenario)});
+  for(var i=0;i<3;i++){var lb=document.getElementById('lb'+i);if(!lb)return;lb.dataset.s=s.s[i];lb.querySelector('b').textContent=s.v[i]}
+  var vd=document.getElementById('vd');vd.dataset.s=s.verdict;vd.querySelector('b').textContent=s.t;vd.querySelector('p').textContent=s.d;
+}
+function setScenario(sc){
+  scenario=sc;paintScenario();
+  var s=SCEN[sc];
+  document.getElementById('sSec').textContent=s.hud[0];
+  var lamp=document.getElementById('sLamp');lamp.className='lamp '+s.hud[1];
+  svg.classList.toggle('alarm',sc!=='normal');
+  if(sc!=='normal'&&!svg.classList.contains('guard')){toggle('mGuard',true)}
+}
+
+/* selection */
+var selected=null,EMBED=document.documentElement.classList.contains('embed');
+function select(id){
+  if(id==='appliance'){openRoom();return}
+  closeRoom();
+  var key=(id==='house1'||id==='house2'||id==='house3')?id:id;
+  svg.querySelectorAll('.bld.sel').forEach(function(g){g.classList.remove('sel')});
+  svg.querySelectorAll('.bld[data-id="'+(id==='appliance'?'houseA':id)+'"]').forEach(function(g){g.classList.add('sel')});
+  selected=key;render(key);
+  document.getElementById('intro').classList.add('hide');
+  if(innerWidth<=1000&&!EMBED)panel.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
+}
+svg.addEventListener('click',function(e){var t=e.target.closest('[data-id]');if(t)select(t.dataset.id)});
+svg.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){var t=e.target.closest('[data-id]');if(t){e.preventDefault();select(t.dataset.id)}}});
+document.getElementById('introX').addEventListener('click',function(){document.getElementById('intro').classList.add('hide')});
+
+
+/* ---------- Lv.1: inside the house ---------- */
+var APP={
+  ac:{name:'Air con',kw:1.8,flex:.35,ctl:'yes',col:'#4FE3FF',how:'Cuts use at peak times by shifting the set-point 1–2℃ or pre-cooling.',vars:['Indoor temperature','Set-point','Mode','Occupancy']},
+  hp:{name:'Heat pump',kw:2.5,flex:.6,ctl:'yes',col:'#FF9EB5',how:'Heats water in advance (thermal storage) and moves run time to cheap-tariff or surplus-solar hours.',vars:['Tank temperature','Hot water use pattern','Tariff period']},
+  washer:{name:'Washer',kw:2.0,flex:.9,ctl:'yes',col:'#C4B5FD',how:'Moves only the start time while keeping the finish time the user set.',vars:['Scheduled','Programme','Desired finish time']},
+  fridge:{name:'Fridge',kw:.15,flex:.2,ctl:'lim',col:'#9FD484',how:'Inside temperature comes first. We only nudge the defrost cycle a little later.',vars:['Inside temperature','Defrost cycle','Door openings']},
+  light:{name:'Lighting',kw:.2,flex:.3,ctl:'yes',col:'#FFE08A',how:'Dims to match occupancy and daylight.',vars:['Occupancy','Illuminance','Dimming level']},
+  cook:{name:'Hob',kw:3.0,flex:0,ctl:'no',col:'#FF8A65',how:'Never controlled while cooking. We only observe its pattern to plan other appliances.',vars:['Usage hours','Power level']},
+  tv:{name:'TV',kw:.15,flex:0,ctl:'no',col:'#8E9BC4',how:'User comfort comes first. Only standby power is managed.',vars:['Viewing time','Standby power']},
+  meter:{name:'Smart panel · meter',short:'Panel · meter',kw:null,core:true,how:'The observation point that measures power per circuit to estimate each appliance\'s state and early fault signs, and scores how trustworthy the readings are.',vars:['Power per circuit','Voltage · current','Early fault signs','Missing data']}
+};
+var CTL={yes:['Flexible','yes'],lim:['Limited','lim'],no:['Not controlled','no']};
+var appOrder=['ac','hp','washer','cook','fridge','light','tv'];
+var appIntensity={};appOrder.forEach(function(k){appIntensity[k]=60});
+var appG={},kwB={},appOn={},manualUntil={},appTimer={};
+var roomSvg=document.getElementById('roomSvg'),room=document.getElementById('room'),roomDrawn=false,selApp=null;
+function drawRoom(){
+  var sv={TW:TW,TH:TH,X0:X0,Y0:Y0};TW=96;TH=48;X0=372;Y0=150;
+  var g0=el('g',{},roomSvg);
+  // floor + walls
+  poly(g0,[P(0,0),P(6,0),P(6,5),P(0,5)],'#E9D8BC');
+  for(var i=0;i<6;i++)for(var j=0;j<5;j++)if((i+j)%2)el('polygon',{points:pts([P(i,j),P(i+1,j),P(i+1,j+1),P(i,j+1)]),fill:'#DFC9A6'},g0);
+  poly(g0,[P(0,0,0),P(6,0,0),P(6,0,110),P(0,0,110)],'#F6EFE3');
+  poly(g0,[P(0,0,0),P(0,5,0),P(0,5,110),P(0,0,110)],'#EADFCC');
+  // window on back wall
+  el('polygon',{points:pts([P(1.9,0,48),P(3.2,0,48),P(3.2,0,92),P(1.9,0,92)]),fill:'#BFE3F5',stroke:STROKE,'stroke-width':1.4},g0);
+  // rug + sofa (decor)
+  el('polygon',{points:pts([P(1.6,2.4),P(3.8,2.4),P(3.8,4.2),P(1.6,4.2)]),fill:'#C9B8E8',opacity:.7},g0);
+  box(g0,1.8,3.7,1.9,.7,14,'#7A86C9');box(g0,1.8,4.2,1.9,.25,26,'#6873B8');
+  var items=[];
+  function app(id,depth,draw,mx,my,mz){items.push({id:id,d:depth,draw:draw,m:[mx,my,mz]})}
+  app('hp',1.6,function(g){box(g,.1,.1,.8,.8,66,'#F7F7F7');el('polygon',{points:pts([P(.9,.3,40),P(.9,.7,40),P(.9,.7,52),P(.9,.3,52)]),fill:'#FF9EB5'},g)},.75,.3,100);
+  app('ac',2.6,function(g){box(g,0,1.6,.3,1.3,20,'#FFFFFF',72);el('polygon',{points:pts([P(.3,1.75,75),P(.3,2.75,75),P(.3,2.75,78),P(.3,1.75,78)]),fill:'#4FE3FF'},g)},.15,2.3,118);
+  app('tv',3.6,function(g){box(g,3.6,0,1.3,.12,34,'#1D2B53',34);box(g,3.75,.12,1,.5,8,'#8A6A4A',0);box(g,4.1,.06,.3,.1,26,'#444C66',8)},3.9,.1,80);
+  app('cook',5.6,function(g){box(g,4.4,1.4,1.5,.9,32,'#F2E6D2');el('polygon',{points:pts([P(4.55,1.55,32),P(5.75,1.55,32),P(5.75,2.15,32),P(4.55,2.15,32)]),fill:'#1D2B53'},g);el('ellipse',{cx:P(4.9,1.85,32)[0],cy:P(4.9,1.85,32)[1],rx:10,ry:5,fill:'none',stroke:'#FF8A65','stroke-width':2},g);el('ellipse',{cx:P(5.4,1.85,32)[0],cy:P(5.4,1.85,32)[1],rx:10,ry:5,fill:'none',stroke:'#FF8A65','stroke-width':2},g)},5.15,1.85,58);
+  app('fridge',5.8,function(g){box(g,5,0,.95,.95,82,'#DCE6EE');el('line',{x1:P(5.95,.05,46)[0],y1:P(5.95,.05,46)[1],x2:P(5.95,.9,46)[0],y2:P(5.95,.9,46)[1],stroke:STROKE,'stroke-width':1.2},g);el('polygon',{points:pts([P(5.95,.15,56),P(5.95,.2,56),P(5.95,.2,70),P(5.95,.15,70)]),fill:'#8E9BC4'},g)},5.6,.6,120);
+  app('washer',4.6,function(g){box(g,.05,3.9,.95,.95,36,'#FFFFFF');var c=P(1,4.37,18);el('ellipse',{cx:c[0],cy:c[1],rx:11,ry:13,fill:'#BFE3F5',stroke:STROKE,'stroke-width':1.6},g);el('ellipse',{cx:c[0],cy:c[1],rx:6,ry:7,fill:'#C4B5FD'},g)},.5,4.35,60);
+  app('meter',3.2,function(g){box(g,0,3.0,.12,.6,34,'#C9D1D8',40);el('polygon',{points:pts([P(.12,3.1,52),P(.12,3.5,52),P(.12,3.5,66),P(.12,3.1,66)]),fill:'#2FD27A'},g)},.06,3.4,58);
+  app('light',9,function(g){var top=P(3,2.5,110),bot=P(3,2.5,84);el('line',{x1:top[0],y1:top[1],x2:bot[0],y2:bot[1],stroke:STROKE,'stroke-width':1.6},g);el('path',{d:'M'+(bot[0]-16)+' '+(bot[1]+10)+'Q'+bot[0]+' '+(bot[1]-12)+' '+(bot[0]+16)+' '+(bot[1]+10)+'z',fill:'#FFE08A',stroke:STROKE,'stroke-width':1.6,'class':'lampshade'},g)},3,2.5,140);
+  items.sort(function(a,b){return a.d-b.d}).forEach(function(it){
+    var g=el('g',{'class':'app','data-app':it.id,tabindex:0,role:'button','aria-label':APP[it.id].name},roomSvg);it.g=g;appG[it.id]=g;
+    var b=it.m;el('ellipse',{cx:P(b[0],b[1])[0],cy:P(b[0],b[1])[1],rx:46,ry:23,'class':'ring'},g);
+    it.draw(g);
+  });
+  // name pins
+  items.forEach(function(it){
+    var a=APP[it.id],lab=a.short||a.name,p=P(it.m[0],it.m[1],it.m[2]),w=lab.length*14+22,g=el('g',{'class':'app marker','data-app':it.id},roomSvg);
+    var pin=el('g',{'class':'pin'},g),col=a.core?'#4FE3FF':(a.ctl==='no'?'#C9D3EE':'#FFC93C');
+    el('path',{d:'M'+(p[0]-w/2)+' '+(p[1]-30)+'h'+w+'a6 6 0 0 1 6 6v12a6 6 0 0 1-6 6h-'+(w/2-6)+'l-6 7-6-7h-'+(w/2-6)+'a6 6 0 0 1-6-6v-12a6 6 0 0 1 6-6z',fill:col,stroke:STROKE,'stroke-width':2},pin);
+    el('text',{x:p[0],y:p[1]-13,'text-anchor':'middle','font-size':15,fill:'#0F1836','font-family':'Do Hyeon, Pretendard Variable, sans-serif'},pin).textContent=lab;
+  });
+  // dynamic effects per appliance
+  function fx(id,cls){return el('g',{'class':'fx '+cls},appG[id])}
+  var f=fx('ac','fx-air');[0,1,2].forEach(function(i){var a=P(.35,1.85+i*.35,70),b=P(.9,1.95+i*.35,40);el('path',{d:'M'+a[0]+' '+a[1]+' Q'+(a[0]+18)+' '+(a[1]+14)+' '+b[0]+' '+b[1]},f)});
+  f=fx('hp','fx-steam');[0,1,2].forEach(function(i){var c=P(.5,.5,72);el('circle',{cx:c[0]-6+i*6,cy:c[1],r:5},f)});
+  f=fx('cook','');[[4.9,1.85],[5.4,1.85]].forEach(function(q){var c=P(q[0],q[1],32);el('ellipse',{cx:c[0],cy:c[1],rx:9,ry:4.5,'class':'fx-burner'},f)});
+  var fh=el('g',{'class':'fx-heat'},f);[4.9,5.4].forEach(function(x){var c=P(x,1.85,40);el('path',{d:'M'+(c[0]-4)+' '+(c[1])+' q4 -6 0 -12 q-4 -6 0 -12'},fh)});
+  f=fx('tv','');el('polygon',{points:pts([P(3.7,.12,38),P(4.8,.12,38),P(4.8,.12,64),P(3.7,.12,64)]),'class':'fx-screen'},f);
+  f=fx('washer','');var wc=P(1,4.37,18);var hub=el('g',{transform:'translate('+wc[0]+','+wc[1]+')'},f);var sp=el('g',{'class':'fx-spin'},hub);[0,120,240].forEach(function(a){el('circle',{cx:0,cy:-6,r:2.4,fill:'#1D2B53',transform:'rotate('+a+')'},sp)});
+  f=fx('fridge','');var fl=P(5.95,.6,74);el('circle',{cx:fl[0],cy:fl[1],r:3.5,fill:'#4FE3FF','class':'fx-led'},f);
+  f=fx('light','');var lb=P(3,2.5,84);el('ellipse',{cx:lb[0],cy:lb[1]+40,rx:90,ry:34,'class':'fx-glow',opacity:.55},f);el('ellipse',{cx:lb[0],cy:lb[1]+12,rx:30,ry:10,fill:'#FFE08A',opacity:.5},f);
+  f=fx('meter','');var ml=P(.12,3.3,60);el('circle',{cx:ml[0],cy:ml[1],r:3,fill:'#6EF0A0','class':'fx-led'},f);
+  // kW badges above the name pins
+  items.forEach(function(it){
+    var p=P(it.m[0],it.m[1],it.m[2]),g=el('g',{'class':'kwb'},roomSvg);
+    var lab=(APP[it.id].short||APP[it.id].name),side=(it.id==='washer'||it.id==='meter');
+    var cx=side?p[0]-(lab.length*14+22)/2-48:p[0],cy=side?p[1]-30:p[1]-52;
+    el('rect',{x:cx-30,y:cy,width:60,height:18,rx:6},g);
+    kwB[it.id]=el('text',{x:cx,y:cy+14,'text-anchor':'middle'},g);
+  });
+  roomSvg.addEventListener('click',function(e){var t=e.target.closest('[data-app]');if(t)selectApp(t.dataset.app)});
+  roomSvg.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){var t=e.target.closest('[data-app]');if(t){e.preventDefault();selectApp(t.dataset.app)}}});
+  TW=sv.TW;TH=sv.TH;X0=sv.X0;Y0=sv.Y0;roomDrawn=true;
+}
+function drawStack(){
+  var tot=0,fx=0;appOrder.forEach(function(k){var v=liveKw(k);tot+=v;fx+=v*APP[k].flex});tot=Math.max(tot,.01);
+  var h='<div class="row"><span>Power use by appliance right now <small style="color:#8E9BC4">(hatched = flexible share)</small></span><span><b>'+tot.toFixed(2)+' kW</b> total · flexible <b style="color:var(--data)">'+fx.toFixed(2)+' kW</b></span></div><div class="bar">';
+  appOrder.forEach(function(k){var a=APP[k],v=liveKw(k);h+='<button style="width:'+(v/tot*100).toFixed(2)+'%;background:'+a.col+'" data-app="'+k+'" aria-label="'+a.name+' '+v.toFixed(2)+' kW"'+(selApp===k?' class="sel"':'')+'><i style="width:'+(a.flex*100)+'%"></i></button>'});
+  h+='</div><div class="keys">'+appOrder.map(function(k){return '<span><em style="background:'+APP[k].col+'"></em>'+APP[k].name+'</span>'}).join('')+'</div>';
+  var st=document.getElementById('stack');st.innerHTML=h;
+  st.querySelectorAll('[data-app]').forEach(function(b){b.addEventListener('click',function(){selectApp(b.dataset.app)})});
+}
+function renderApp(k){
+  var a=APP[k];appUpd=null;
+  var h='<span class="tag'+(a.core?' core':'')+'">'+(a.core?'Lv.1 · observation':'Lv.1 · device')+'</span><h2>'+a.name+(a.core?'':'<span class="badge '+CTL[a.ctl][1]+'">'+CTL[a.ctl][0]+'</span>')+'</h2><p>'+a.how+'</p>';
+  h+='<div class="vars">'+a.vars.map(function(v){return '<span>'+v+'</span>'}).join('')+'</div>';
+  if(!a.core){
+    h+='<div class="box"><h3>Change how hard it runs</h3><div class="bars">'+
+      '<div class="bar"><label>Current use <b id="aNow"></b></label><div class="meter"><i id="aNowBar"></i></div></div>'+
+      '<div class="bar"><label>Flexible <b id="aFlex"></b></label><div class="meter flex"><i id="aFlexBar"></i></div></div></div>'+
+      '<label class="fine" for="aRange" style="display:flex;justify-content:space-between;color:#C9D3EE;margin-top:14px">Usage level <b id="aPct" style="font-family:var(--game);font-weight:400;font-size:17px;color:#fff"></b></label>'+
+      '<input type="range" id="aRange" min="0" max="100" step="5" value="'+appIntensity[k]+'">'+
+      '<div class="state-row"><span>Now <b id="aState"></b></span><button class="gbtn" id="aToggle" style="font-size:15px;min-height:34px"></button></div>'+
+      '<p class="fine">Appliances switch on and off by themselves. If you switch one yourself, it holds that state for a while. Simulated values for a rating of about '+a.kw+' kW.</p></div>';
+  }else{
+    h+='<div class="note"><b>Data comes first.</b> Without per-appliance metering, we estimate appliance states from panel circuit data. If readings drop out or spike, we lower their trust score and pause automatic control.</div>';
+  }
+  h+='<div class="note" style="margin-top:12px">Put the traits of every device together and you get <b>Lv.2 Home</b>. Head back to the city map to explore the other levels.</div>';
+  panel.innerHTML=h;
+  if(!a.core){
+    var r=document.getElementById('aRange');
+    document.getElementById('aToggle').addEventListener('click',function(){appOn[k]=!appOn[k];manualUntil[k]=Date.now()+20000;paintApps();upd()});
+    var upd=function(){var k2=+r.value;appIntensity[k]=k2;var now=liveKw(k),f=now*a.flex;
+      var st=document.getElementById('aState');st.textContent=appOn[k]?'On':'Off';st.className=appOn[k]?'on':'off';document.getElementById('aToggle').textContent=appOn[k]?'Turn off':'Turn on';
+      document.getElementById('aPct').textContent=k2+'%';
+      document.getElementById('aNow').textContent=now.toFixed(2)+' kW';document.getElementById('aFlex').textContent=f.toFixed(2)+' kW';
+      var pct=now/a.kw*100;document.getElementById('aNowBar').style.width=pct+'%';document.getElementById('aFlexBar').style.width=(pct*a.flex)+'%';drawStack();};
+    appUpd=upd;
+    r.addEventListener('input',upd);upd();
+  }else drawStack();
+}
+var appUpd=null;
+var STANDBY={tv:.005,washer:.002,cook:0,ac:.01,hp:.01,fridge:.03,light:0};
+var PON={ac:.65,hp:.45,washer:.35,cook:.3,tv:.5,fridge:.5,light:.5};
+appOrder.forEach(function(k){appOn[k]=Math.random()<PON[k];appTimer[k]=2+Math.random()*5});
+appOn.ac=true;appOn.tv=true;
+function liveKw(k){return appOn[k]?APP[k].kw*appIntensity[k]/100:(STANDBY[k]||0)}
+function paintApps(){
+  if(!roomDrawn)return;
+  appOrder.forEach(function(k){
+    if(appG[k])appG[k].classList.toggle('on',!!appOn[k]);
+    var t=kwB[k];if(t){var v=liveKw(k);t.textContent=appOn[k]?(v>=1?v.toFixed(1):v.toFixed(2))+' kW':(v>0?'Standby':'Off');t.parentNode.classList.toggle('off',!appOn[k])}
+  });
+  roomSvg.classList.toggle('room-off',!appOn.light);
+  if(appG.meter)appG.meter.classList.add('on');
+  if(kwB.meter){var tot=appOrder.reduce(function(s,k){return s+liveKw(k)},0);kwB.meter.textContent='Total '+tot.toFixed(1)+' kW';kwB.meter.parentNode.classList.remove('off');kwB.meter.previousSibling.setAttribute('width',76);kwB.meter.previousSibling.setAttribute('x',+kwB.meter.getAttribute('x')-38)}
+}
+setInterval(function(){
+  var now=Date.now(),changed=false;
+  appOrder.forEach(function(k){
+    if(manualUntil[k]&&manualUntil[k]>now)return;
+    appTimer[k]-=1;
+    if(appTimer[k]<=0){
+      var night=hour>=18||hour<7,p=PON[k];
+      if(k==='light')p=night?.9:.25;
+      if(k==='fridge'){appOn[k]=!appOn[k]}else{appOn[k]=Math.random()<p}
+      appTimer[k]=(k==='fridge'?5:3+Math.random()*7);changed=true;
+    }
+  });
+  if(changed&&!room.hidden){paintApps();if(appUpd)appUpd();else drawStack()}
+},1000);
+function selectApp(k){
+  selApp=k;
+  roomSvg.querySelectorAll('.app.sel').forEach(function(g){g.classList.remove('sel')});
+  roomSvg.querySelectorAll('.app[data-app="'+k+'"]').forEach(function(g){g.classList.add('sel')});
+  renderApp(k);
+}
+function openRoom(){
+  if(!roomDrawn)drawRoom();
+  room.hidden=false;document.getElementById('intro').classList.add('hide');
+  paintApps();
+  selectApp(selApp||'ac');
+  if(innerWidth<=1000)room.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
+}
+function closeRoom(){room.hidden=true}
+document.getElementById('roomEv').addEventListener('click',function(){select('ev')});
+document.getElementById('roomClose').addEventListener('click',function(){
+  closeRoom();lvBtns.forEach(function(x){x.setAttribute('aria-pressed',x.dataset.level==='0')});
+  svg.classList.remove('dim');select('houseA');
+});
+
+/* levels */
+var lvBtns=document.querySelectorAll('[data-level]');
+var lvFirst={1:'appliance',2:'houseA',3:'station',4:'apt',5:'grid'};
+lvBtns.forEach(function(b){b.addEventListener('click',function(){
+  lvBtns.forEach(function(x){x.setAttribute('aria-pressed',x===b)});
+  var L=+b.dataset.level;
+  svg.classList.toggle('dim',L>0);
+  svg.querySelectorAll('.bld,.marker').forEach(function(g){
+    var l=' '+(g.dataset.lvl||'')+' ';var on=L===0||l.indexOf(' '+L+' ')>=0||(L===1&&g.dataset.id==='houseA');
+    g.classList.toggle('on',on);
+  });
+  if(L===1){openRoom()}else{closeRoom();if(L>0)select(lvFirst[L])}
+})});
+
+/* modes */
+function toggle(id,force){
+  var b=document.getElementById(id),on=force===undefined?b.getAttribute('aria-pressed')!=='true':force;
+  b.setAttribute('aria-pressed',on);
+  if(id==='mEms')svg.classList.toggle('ems',on);
+  if(id==='mGuard')svg.classList.toggle('guard',on);
+  if(id==='mTwin')svg.classList.toggle('twin',on);
+  if(id==='mTime')running=on;
+}
+['mEms','mGuard','mTwin','mTime'].forEach(function(id){document.getElementById(id).addEventListener('click',function(){toggle(id)})});
+
+/* ---------- simulation loop ---------- */
+var qh=parseFloat(new URLSearchParams(location.search).get('t'));var hour=(qh>=0&&qh<24)?qh:14,running=!reduce,last=performance.now(),acc=0,sparkT=0;
+if(reduce)document.getElementById('mTime').setAttribute('aria-pressed','false');
+var clock=document.getElementById('clock'),clockIco=document.getElementById('clockIco').querySelector('use');
+var game=document.getElementById('game');
+var gridMode='normal',lastNet=0,toastT=null;
+var GM={
+  normal:{t:'Normal',n:'The city imports what it is short of from the grid. The yellow flow on the power line runs from the substation into the city.'},
+  dr:{t:'DR request',n:'The grid operator has asked for a peak cut. MRC-EMS reduces imports by the flexible capacity through ESS discharge, delayed EV charging and HVAC adjustment.'},
+  surplus:{t:'Renewable surplus',n:'Plenty of sun and wind means the city generates more than it uses. The surplus is exported to the grid, and some is absorbed by charging ESS and bringing EV charging forward.'}
+};
+function toast(html){var t=document.getElementById('toast');t.innerHTML=html;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('show')},4200)}
+function setGridMode(m){
+  gridMode=m;svg.classList.toggle('dr',m==='dr');svg.classList.toggle('surplus',m==='surplus');
+  var ems=svg.classList.contains('ems');
+  if(m==='dr')toast(ems?'<b>DR request</b>Signal received from the grid operator → MRC-EMS has split the reduction across districts, buildings and stations.':'<b>DR request</b>EMS optimisation is off, so the city can\'t respond. Turn it on below.');
+  if(m==='surplus')toast('<b>Renewable surplus</b>Exporting the surplus to the grid, and absorbing some with ESS and EV charging.');
+  if(m==='normal')toast('<b>Normal</b>Importing from the grid as needed.');
+  sim();paintGrid();
+}
+function paintGrid(){
+  panel.querySelectorAll('[data-gm]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.gm===gridMode)});
+  var v=document.getElementById('gfV');if(!v)return;
+  document.getElementById('gfL').textContent=lastNet>=0?'Grid import':'Grid export';
+  v.textContent=Math.abs(Math.round(lastNet))+' kW';v.style.color=lastNet>=0?'var(--power)':'var(--guard)';
+  document.getElementById('gfNote').textContent=GM[gridMode].n+' All values are simulated.';
+}
+function sim(){
+  var sun=Math.max(0,Math.sin(Math.PI*(hour-6)/12));
+  var gen=4*5*sun+30*sun;
+  var evening=Math.exp(-Math.pow((hour-20)/3,2)),work=(hour>=8&&hour<19)?1:.35;
+  var load=4*(1.6+3*evening)+250*work*.8+300*.7+100*(.3+.6*Math.exp(-Math.pow((hour-18)/3,2)))+40*.5;
+  var flex=svg.classList.contains('ems')?(4*1+250*work*.16+300*.08+100*.35+40*.3):0;
+  var bigGen=0,absorb=0,cut=0;
+  if(gridMode==='surplus'){bigGen=780;absorb=svg.classList.contains('ems')?140:0;gen+=bigGen}
+  if(gridMode==='dr'){cut=flex}
+  var net=load-gen+absorb-cut;lastNet=net;
+  svg.classList.toggle('export',net<0);
+  document.getElementById('sGridL').textContent=net>=0?'Grid import':'Grid export';
+  var sg=document.getElementById('sGrid');sg.textContent=Math.abs(Math.round(net))+' kW';sg.style.color=net>=0?'':'#6EF0A0';
+  if(document.getElementById('gfV'))paintGrid();
+  document.getElementById('sGen').textContent=Math.round(gen)+' kW';
+  document.getElementById('sLoad').textContent=Math.round(load)+' kW';
+  document.getElementById('sFlex').textContent=Math.round(flex)+' kW';
+  var night=hour<6||hour>=19;
+  var dusk=hour>=17&&hour<19?(hour-17)/2:hour>=5&&hour<7?1-(hour-5)/2:night?1:0;
+  svg.style.filter=dusk>0?'brightness('+(1-.32*dusk).toFixed(2)+') saturate('+(1-.15*dusk).toFixed(2)+')':'';
+  svg.classList.toggle('night',dusk>.5);game.classList.toggle('night',dusk>.6);
+  clockIco.setAttribute('href',dusk>.5?'#i-moon':'#i-sun');
+  var hh=Math.floor(hour),mm=Math.floor((hour-hh)*60/10)*10;
+  clock.textContent=(hh<10?'0':'')+hh+':'+(mm<10?'0':'')+mm;
+}
+function frame(now){
+  var dt=Math.min(.1,(now-last)/1000);last=now;
+  if(running){hour=(hour+dt*0.5)%24}
+  acc+=dt;if(acc>.25){acc=0;sim()}
+  if(!reduce){
+    sparkT+=dt;
+    paths.forEach(function(p,i){var L=p.getTotalLength(),f=((sparkT*.35+i*.13)%1);var pt=p.getPointAtLength(L*f);sparks[i].setAttribute('cx',pt.x);sparks[i].setAttribute('cy',pt.y)});
+    cars.forEach(function(c){c.off=(c.off+dt*c.speed)%1;var q=c.r(c.off),s=P(q[0],q[1],0);c.g.setAttribute('transform','translate('+s[0].toFixed(1)+','+s[1].toFixed(1)+')')});
+  }
+  requestAnimationFrame(frame);
+}
+if(reduce){cars.forEach(function(c){var q=c.r(c.off),s=P(q[0],q[1],0);c.g.setAttribute('transform','translate('+s[0]+','+s[1]+')')})}
+sim();requestAnimationFrame(frame);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){
+  mk.querySelectorAll('.marker').forEach(function(g){var tx=g.querySelector('text'),sh=g.querySelector('path');if(!tx||!sh)return;
+    var tw=tx.getComputedTextLength(),x=+tx.getAttribute('x'),y=+tx.getAttribute('y')+12,hw=Math.round(tw/2+10);
+    sh.setAttribute('d','M'+(x-hw)+' '+(y-30)+'h'+(2*hw)+'a6 6 0 0 1 6 6v14a6 6 0 0 1-6 6h-'+(hw-6)+'l-6 8-6-8h-'+(hw-6)+'a6 6 0 0 1-6-6v-14a6 6 0 0 1 6-6z')});
+});
+var sc=document.getElementById('scroller');if(sc.scrollWidth>sc.clientWidth)sc.scrollLeft=(sc.scrollWidth-sc.clientWidth)/2;
+render('tower');
+function go(o){
+  if(!o)return;
+  if(o.lv==null&&(o.b||o.sc||o.grid||o.mode))document.querySelector('[data-level="0"]').click();
+  if(o.lv!=null){var lb=document.querySelector('[data-level="'+o.lv+'"]');if(lb)lb.click()}
+  if(o.mode){toggle('mTwin',o.mode==='site');toggle('mGuard',o.mode==='guard');if(o.mode==='site')toast('<b>Siting analysis</b>Overlays where PV, ESS and chargers could go, and how much, on the map.')}
+  else{toggle('mTwin',false)}
+  if(!o.sc&&scenario!=='normal'){setScenario('normal');toggle('mGuard',false)}
+  if(!o.grid&&gridMode!=='normal')setGridMode('normal');
+  if(o.b)select(o.b);
+  if(o.grid){if(!o.b)select('grid');setGridMode(o.grid)}
+  if(o.sc){select('station');setScenario(o.sc)}
+  document.getElementById('intro').classList.add('hide');
+}
+var qs=new URLSearchParams(location.search),o0={},has=false;
+['lv','b','mode','grid','sc'].forEach(function(k){var v=qs.get(k);if(v){o0[k]=k==='lv'?+v:v;has=true}});
+if(has)go(o0);
+addEventListener('message',function(e){if(e.origin!==location.origin)return;var d=e.data;if(d&&d.ve==='go')go(d)});
+if(EMBED&&parent!==window)parent.postMessage({ve:'ready'},'/');
+document.querySelectorAll('[data-go]').forEach(function(b){b.addEventListener('click',function(){
+  game.scrollIntoView({behavior:reduce?'auto':'smooth'});go(JSON.parse(b.dataset.go))})});
+setTimeout(function(){if(innerWidth>1000)document.getElementById('intro').classList.add('hide')},14000);
+})();
+</script>
+</body>
+</html>
