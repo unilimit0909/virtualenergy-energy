@@ -360,6 +360,15 @@ footer{background:var(--ink);color:#B9C0C3;padding:56px 0 40px;font-size:14px}
 .lang [aria-current]{color:var(--ink);background:rgba(30,34,38,.08)}
 .brand,.gnb > ul > li > a{white-space:nowrap}
 @media (max-width:1180px){.btn.plaza{display:none}}
+
+.xmap .xs{cursor:pointer;outline:none}
+.xmap .xs rect{transition:fill .15s,stroke .15s}
+.xmap .xs:hover rect,.xmap .xs:focus-visible rect,.xmap .xs.on rect{fill:#FBF3EE;stroke:var(--power);stroke-width:1.6}
+.xmap .xm rect{transition:fill .15s,stroke .15s}
+.xmap .xm.on rect{fill:var(--power);stroke:var(--power)}
+.xmap .xm.on text{fill:#fff}
+.xmap .xm[data-k="CLOUD"].on rect{fill:var(--power)}
+@media (max-width:720px){.xmap .sld-head{flex-direction:column;gap:8px}}
 </style>
 </head>
 <body>
@@ -377,6 +386,14 @@ footer{background:var(--ink);color:#B9C0C3;padding:56px 0 40px;font-size:14px}
     <symbol id="i-core" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="8" y="8" width="16" height="16" rx="2"/><path d="M12 4v4M16 4v4M20 4v4M12 24v4M16 24v4M20 24v4M4 12h4M4 16h4M4 20h4M24 12h4M24 16h4M24 20h4"/><path d="M12.5 16h2l1.5-3 2 6 1.5-3h2"/></g></symbol>
     <symbol id="i-shield" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M16 3 6 7v8c0 6.5 4.3 11.3 10 14 5.7-2.7 10-7.5 10-14V7z"/><path d="M11.5 16l3 3 6-6.5" stroke-linecap="round"/></g></symbol>
     <symbol id="i-twin" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 11 16 5l12 6-12 6z"/><path d="M4 11v10l12 6 12-6V11M16 17v10"/><path d="M9 14.5v4M23 14.5v4" stroke-dasharray="1.5 2"/></g></symbol>
+    <symbol id="i-apt" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M5 28V10h9v18M14 28V5h13v23M3 28h26"/><path d="M8 14h3M8 18h3M8 22h3M17 9h3M22 9h2M17 13h3M22 13h2M17 17h3M22 17h2M17 21h3M22 21h2"/></g></symbol>
+    <symbol id="i-tower" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M10 28V7l6-3 6 3v21M3 28h26M16 4V1"/><path d="M13 10h6M13 14h6M13 18h6M13 22h6"/></g></symbol>
+    <symbol id="i-mart" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M5 14h22v14H5zM3 14l3-7h20l3 7M2 28h28"/><path d="M13 28v-8h6v8M7 18h4M21 18h4"/></g></symbol>
+    <symbol id="i-factory" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3 28V16l7-4v4l7-4v4l7-4v16zM24 12V4h3v10M2 28h28"/><path d="M7 22h3M13 22h3M19 22h3"/></g></symbol>
+    <symbol id="i-warehouse" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3 28V12l13-7 13 7v16M2 28h28"/><path d="M9 28V17h14v11M9 20.5h14M9 24h14"/></g></symbol>
+    <symbol id="i-parking" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="5" y="4" width="22" height="24" rx="4"/><path d="M13 23V9h4.5a4 4 0 0 1 0 8H13"/></g></symbol>
+    <symbol id="i-port" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M6 28V5h14M6 9l5-4M18 5v6"/><path d="M15 11h6v3h-6zM12 19h16v9H12zM17.3 19v9M22.6 19v9M2 28h28"/></g></symbol>
+    <symbol id="i-ship" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3 18h26l-4 7H7zM8 18v-6h13v6M12 12V8h5v4"/><path d="M15.5 13.5 14 16h2.6l-1.4 2.5" stroke-linecap="round"/><path d="M3 29c2 0 2-1 4-1s2 1 4 1 2-1 4-1 2 1 4 1 2-1 4-1 2 1 4 1"/></g></symbol>
     <symbol id="i-mark" viewBox="0 0 26 26"><g fill="none" stroke-width="2.2"><path d="M3 21h20" stroke="currentColor"/><path d="M6 21V9M13 21V5M20 21V12" stroke="#8A4B2A"/><circle cx="6" cy="9" r="2.2" fill="none" stroke="currentColor"/><circle cx="13" cy="5" r="2.2" fill="currentColor" stroke="currentColor"/><circle cx="20" cy="12" r="2.2" fill="none" stroke="currentColor"/></g></symbol>
   </defs>
 </svg>
@@ -422,78 +439,115 @@ footer{background:var(--ink);color:#B9C0C3;padding:56px 0 40px;font-size:14px}
       </div>
     </div>
 
-    <figure class="sld" aria-label="기기에서 전력망까지 이어지는 단선결선도">
+    <figure class="sld xmap" aria-label="다양한 수요처에 맞춤 xEMS를 적용하고 VPP와 전력시장으로 잇는 적용 지도">
       <figcaption class="sld-head">
-        <span><b>단선결선도</b> 기기에서 전력망까지</span>
-        <span class="legend"><span><i style="border-color:var(--power)"></i>에너지 흐름</span><span><i style="border-color:var(--control);border-top-style:dashed"></i>제어·데이터</span><span><i style="border-color:var(--protect)"></i>보호·보안</span></span>
+        <span><b>xEMS 적용 지도</b> 다양한 수요처에서 전력시장까지</span>
+        <span class="legend"><span><i style="border-color:var(--power)"></i>에너지·유연성</span><span><i style="border-color:var(--control);border-top-style:dashed"></i>제어·데이터</span><span><i style="border-color:var(--protect)"></i>보호·보안</span></span>
       </figcaption>
 
-      <!-- desktop: horizontal -->
-      <svg class="h" viewBox="0 0 1120 360" role="img" aria-label="가전, 가정, 전기차, 충전소, 건물이 공통 모선에 연결되고, 위의 MRC-EMS가 제어하며, ADS &amp; CPS 보안 보호 지점을 거쳐 변압기와 전력망, VPP로 이어집니다.">
-        <!-- control layer -->
-        <g stroke="#1F56C4" stroke-width="1.6" fill="none" class="ctl">
-          <path d="M470 92V150M120 150H820"/>
-          <path d="M120 150V188M260 150V188M400 150V188M540 150V188M680 150V188"/>
-          <path d="M820 150V200"/>
-        </g>
-        <rect x="360" y="36" width="220" height="56" rx="8" fill="#1E2226"/>
-        <use href="#i-core" x="376" y="48" width="32" height="32" style="color:#fff"/>
-        <text x="418" y="62" fill="#fff" font-size="16" font-weight="700">MRC-EMS</text>
-        <text x="418" y="80" fill="#B9C0C3" font-size="12">자원 · 상황 · 관계 · 제어</text>
+      <svg class="h" viewBox="0 0 1120 420" role="img" aria-label="아파트, 고층건물, 대형마트, 제조시설, 물류창고, 주차장, EV 충전소, 스마트항만, 전기선박 같은 다양한 수요처에 맞춤 xEMS를 적용합니다. xEMS 모듈은 MRC-EMS 공통 엔진 위에서 돌고 ADS &amp; CPS 보안으로 보호되며, VPP 사업자를 거치거나 직접 전력시장에 참여합니다.">
+        <defs><marker id="xa-c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1l8 4-8 4" fill="none" stroke="#1F56C4" stroke-width="1.6"/></marker><marker id="xa-p" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1l8 4-8 4" fill="none" stroke="#8A4B2A" stroke-width="1.8"/></marker></defs>
+        <text x="30" y="30" font-size="14" font-weight="700" fill="#1E2226">다양한 수요처</text>
+        <text x="30" y="48" font-size="12" fill="#7B848A">에너지 소비 고객</text>
+        <g class="xs" data-m="CEMS HEMS EVCS" tabindex="0" role="button" aria-label="아파트"><rect x="30" y="64" width="118" height="86" rx="8" fill="#fff" stroke="#C9CFCB"/><use href="#i-apt" x="74.0" y="74" width="30" height="30" style="color:#1E2226"/><text x="89.0" y="139" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1E2226">아파트</text></g>
+        <g class="xs" data-m="BEMS HVAC" tabindex="0" role="button" aria-label="고층건물"><rect x="160" y="64" width="118" height="86" rx="8" fill="#fff" stroke="#C9CFCB"/><use href="#i-tower" x="204.0" y="74" width="30" height="30" style="color:#1E2226"/><text x="219.0" y="139" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1E2226">고층건물</text></g>
+        <g class="xs" data-m="BEMS HVAC" tabindex="0" role="button" aria-label="대형마트"><rect x="290" y="64" width="118" height="86" rx="8" fill="#fff" stroke="#C9CFCB"/><use href="#i-mart" x="334.0" y="74" width="30" height="30" style="color:#1E2226"/><text x="349.0" y="139" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1E2226">대형마트</text></g>
+        <g class="xs" data-m="FEMS MG" tabindex="0" role="button" aria-label="제조시설"><rect x="30" y="162" width="118" height="86" rx="8" fill="#fff" stroke="#C9CFCB"/><use href="#i-factory" x="74.0" y="172" width="30" height="30" style="color:#1E2226"/><text x="89.0" y="237" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1E2226">제조시설</text></g>
+        <g class="xs" data-m="FEMS EVCS" tabindex="0" role="button" aria-label="물류창고"><rect x="160" y="162" width="118" height="86" rx="8" fill="#fff" stroke="#C9CFCB"/><use href="#i-warehouse" x="204.0" y="172" width="30" height="30" style="color:#1E2226"/><text x="219.0" y="237" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1E2226">물류창고</text></g>
+        <g class="xs" data-m="EVCS" tabindex="0" role="button" aria-label="주차장"><rect x="290" y="162" width="118" height="86" rx="8" fill="#fff" stroke="#C9CFCB"/><use href="#i-parking" x="334.0" y="172" width="30" height="30" style="color:#1E2226"/><text x="349.0" y="237" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1E2226">주차장</text></g>
+        <g class="xs" data-m="EVCS EV" tabindex="0" role="button" aria-label="EV 충전소"><rect x="30" y="260" width="118" height="86" rx="8" fill="#fff" stroke="#C9CFCB"/><use href="#i-charger" x="74.0" y="270" width="30" height="30" style="color:#1E2226"/><text x="89.0" y="335" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1E2226">EV 충전소</text></g>
+        <g class="xs" data-m="MG FEMS" tabindex="0" role="button" aria-label="스마트항만"><rect x="160" y="260" width="118" height="86" rx="8" fill="#fff" stroke="#C9CFCB"/><use href="#i-port" x="204.0" y="270" width="30" height="30" style="color:#1E2226"/><text x="219.0" y="335" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1E2226">스마트항만</text></g>
+        <g class="xs" data-m="EV MG" tabindex="0" role="button" aria-label="전기선박"><rect x="290" y="260" width="118" height="86" rx="8" fill="#fff" stroke="#C9CFCB"/><use href="#i-ship" x="334.0" y="270" width="30" height="30" style="color:#1E2226"/><text x="349.0" y="335" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1E2226">전기선박</text></g>
+        <text x="30" y="378" font-size="12" fill="#7B848A">진단·설계 엔지니어링 + 운영 서비스</text>
+        <text x="30" y="398" font-size="11.5" fill="#7B848A">수요처를 누르면 맞춤 모듈이 표시됩니다</text>
+        <g stroke="#1F56C4" stroke-width="1.6" fill="none" stroke-dasharray="5 4">
+        <path d="M408 107H440"/>
+        <path d="M408 205H440"/>
+        <path d="M408 303H440"/>
+        <path d="M440 107V303"/><path d="M440 205H478" marker-end="url(#xa-c)"/></g>
+        <text x="458" y="255" transform="rotate(-90 458 255)" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1F56C4">맞춤 적용</text>
+        <rect x="484" y="40" width="316" height="330" rx="12" fill="#EEF1EE" stroke="#B9C21B" stroke-width="2.5"/>
+        <text x="504" y="70" font-size="15" font-weight="700" fill="#1E2226">xEMS 솔루션</text>
+        <use href="#i-shield" x="672" y="55" width="20" height="20" style="color:#1E2226"/>
+        <text x="782" y="70" text-anchor="end" font-size="12" font-weight="600" fill="#1E2226">ADS &amp; CPS 보안</text>
+        <g class="xm" data-k="HEMS"><rect x="504" y="88" width="86" height="36" rx="6" fill="#fff" stroke="#1E2226" stroke-width="1.2"/><text x="547.0" y="110.7" text-anchor="middle" font-size="13" font-weight="650" fill="#1E2226">HEMS</text></g>
+        <g class="xm" data-k="EV"><rect x="600" y="88" width="86" height="36" rx="6" fill="#fff" stroke="#1E2226" stroke-width="1.2"/><text x="643.0" y="110.7" text-anchor="middle" font-size="13" font-weight="650" fill="#1E2226">EV-EMS</text></g>
+        <g class="xm" data-k="HVAC"><rect x="696" y="88" width="86" height="36" rx="6" fill="#fff" stroke="#1E2226" stroke-width="1.2"/><text x="739.0" y="110.7" text-anchor="middle" font-size="13" font-weight="650" fill="#1E2226">HVAC EMS</text></g>
+        <g class="xm" data-k="BEMS"><rect x="504" y="134" width="86" height="36" rx="6" fill="#fff" stroke="#1E2226" stroke-width="1.2"/><text x="547.0" y="156.7" text-anchor="middle" font-size="13" font-weight="650" fill="#1E2226">BEMS</text></g>
+        <g class="xm" data-k="EVCS"><rect x="600" y="134" width="86" height="36" rx="6" fill="#fff" stroke="#1E2226" stroke-width="1.2"/><text x="643.0" y="156.7" text-anchor="middle" font-size="13" font-weight="650" fill="#1E2226">EVCS-EMS</text></g>
+        <g class="xm" data-k="FEMS"><rect x="696" y="134" width="86" height="36" rx="6" fill="#fff" stroke="#1E2226" stroke-width="1.2"/><text x="739.0" y="156.7" text-anchor="middle" font-size="13" font-weight="650" fill="#1E2226">FEMS</text></g>
+        <g class="xm" data-k="CEMS"><rect x="504" y="180" width="86" height="36" rx="6" fill="#fff" stroke="#1E2226" stroke-width="1.2"/><text x="547.0" y="202.7" text-anchor="middle" font-size="13" font-weight="650" fill="#1E2226">CEMS</text></g>
+        <g class="xm" data-k="MG"><rect x="600" y="180" width="86" height="36" rx="6" fill="#fff" stroke="#1E2226" stroke-width="1.2"/><text x="643.0" y="202.7" text-anchor="middle" font-size="13" font-weight="650" fill="#1E2226">MG EMS</text></g>
+        <g class="xm" data-k="CLOUD"><rect x="696" y="180" width="86" height="36" rx="6" fill="#1E2226" stroke="#1E2226" stroke-width="1.2"/><text x="739.0" y="202.7" text-anchor="middle" font-size="13" font-weight="650" fill="#fff">Cloud EMS</text></g>
+        <rect x="504" y="236" width="278" height="56" rx="8" fill="#1E2226"/>
+        <use href="#i-core" x="516" y="248" width="32" height="32" style="color:#fff"/>
+        <text x="558" y="261" font-size="14.5" font-weight="700" fill="#fff">MRC-EMS 공통 엔진</text>
+        <text x="558" y="280" font-size="11.5" fill="#B9C0C3">자원 · 상황 · 관계 · 제어</text>
+        <path d="M547 216V236M643 216V236M739 216V236" stroke="#1F56C4" stroke-width="1.4" stroke-dasharray="3 3"/>
+        <text x="504" y="320" font-size="12" fill="#7B848A">진단 · 예측 · 설계 → 운영</text>
+        <path d="M800 106H860" stroke="#1F56C4" stroke-width="1.6" stroke-dasharray="5 4" fill="none" marker-end="url(#xa-c)"/>
+        <rect x="864" y="70" width="226" height="74" rx="8" fill="#fff" stroke="#1E2226" stroke-width="1.4"/>
+        <text x="882" y="98" font-size="14.5" font-weight="700" fill="#1E2226">VPP 사업자</text>
+        <text x="882" y="117" font-size="12" fill="#4A5157">솔루션 · 컨설팅 제공</text>
+        <text x="882" y="133" font-size="11.5" fill="#7B848A">진단 · 예측 · 설계</text>
+        <path d="M977 144V206" stroke="#8A4B2A" stroke-width="2.4" fill="none" marker-end="url(#xa-p)"/>
+        <rect x="864" y="212" width="226" height="96" rx="10" fill="#fff" stroke="#1E2226" stroke-width="1.4" stroke-dasharray="6 4"/>
+        <use href="#i-grid" x="880" y="228" width="40" height="40" style="color:#1E2226"/>
+        <text x="928" y="248" font-size="14" font-weight="700" fill="#1E2226">전력시장 · VPP 시장</text>
+        <text x="928" y="267" font-size="11.5" fill="#7B848A">도매 · DR · 보조서비스</text>
+        <path d="M800 262H860" stroke="#8A4B2A" stroke-width="2.4" fill="none" marker-end="url(#xa-p)"/>
+        <path d="M800 262H860" stroke="#F3D9C9" stroke-width="1.4" class="flow"/>
+        <text x="830" y="254" text-anchor="middle" font-size="11" font-weight="600" fill="#8A4B2A">직접 참여</text>
+        <text x="977" y="330" text-anchor="middle" font-size="11.5" fill="#7B848A">자원을 가진 고객은 직접 참여</text>
+        </svg>
 
-        <!-- main bus -->
-        <path d="M80 232H900" stroke="#8A4B2A" stroke-width="5" stroke-linecap="round"/>
-        <path d="M80 232H900" stroke="#F3D9C9" stroke-width="2" class="flow slow"/>
-        <text x="80" y="256" fill="#7B848A" font-size="12">공통 모선</text>
-
-        <!-- feeders -->
-        <g class="feeder"><path d="M120 232V300" stroke="#8A4B2A" stroke-width="2.4"/><path d="M120 300V232" stroke="#fff" stroke-width="2" class="flow"/><rect x="113" y="188" width="14" height="14" fill="#F7F8F6" stroke="#1E2226" stroke-width="1.6"/><use href="#i-appliance" x="104" y="302" width="32" height="32" style="color:#1E2226"/><text x="120" y="352" text-anchor="middle" font-size="14" font-weight="600" fill="#1E2226">가전 · 설비</text></g>
-        <g class="feeder"><path d="M260 232V300" stroke="#8A4B2A" stroke-width="2.4"/><path d="M260 300V232" stroke="#fff" stroke-width="2" class="flow"/><rect x="253" y="188" width="14" height="14" fill="#F7F8F6" stroke="#1E2226" stroke-width="1.6"/><use href="#i-home" x="244" y="302" width="32" height="32" style="color:#1E2226"/><text x="260" y="352" text-anchor="middle" font-size="14" font-weight="600" fill="#1E2226">가정</text></g>
-        <g class="feeder"><path d="M400 232V300" stroke="#8A4B2A" stroke-width="2.4"/><path d="M400 300V232" stroke="#fff" stroke-width="2" class="flow"/><rect x="393" y="188" width="14" height="14" fill="#F7F8F6" stroke="#1E2226" stroke-width="1.6"/><use href="#i-ev" x="384" y="302" width="32" height="32" style="color:#1E2226"/><text x="400" y="352" text-anchor="middle" font-size="14" font-weight="600" fill="#1E2226">전기차</text></g>
-        <g class="feeder"><path d="M540 232V300" stroke="#8A4B2A" stroke-width="2.4"/><path d="M540 300V232" stroke="#fff" stroke-width="2" class="flow"/><rect x="533" y="188" width="14" height="14" fill="#F7F8F6" stroke="#1E2226" stroke-width="1.6"/><use href="#i-charger" x="524" y="302" width="32" height="32" style="color:#1E2226"/><text x="540" y="352" text-anchor="middle" font-size="14" font-weight="600" fill="#1E2226">충전소</text></g>
-        <g class="feeder"><path d="M680 232V300" stroke="#8A4B2A" stroke-width="2.4"/><path d="M680 300V232" stroke="#fff" stroke-width="2" class="flow"/><rect x="673" y="188" width="14" height="14" fill="#F7F8F6" stroke="#1E2226" stroke-width="1.6"/><use href="#i-building" x="664" y="302" width="32" height="32" style="color:#1E2226"/><text x="680" y="352" text-anchor="middle" font-size="14" font-weight="600" fill="#1E2226">건물</text></g>
-
-        <!-- secure EMS protection point -->
-        <circle cx="820" cy="232" r="20" fill="#F7F8F6" stroke="#B9C21B" stroke-width="3"/>
-        <use href="#i-shield" x="808" y="220" width="24" height="24" style="color:#1E2226"/>
-        <text x="820" y="280" text-anchor="middle" font-size="14" font-weight="600" fill="#1E2226">ADS &amp; CPS 보안</text>
-        <text x="820" y="298" text-anchor="middle" font-size="12" fill="#7B848A">계측·명령·접근 대조</text>
-
-        <!-- transformer + grid -->
-        <path d="M900 232H940" stroke="#8A4B2A" stroke-width="5"/>
-        <circle cx="958" cy="232" r="18" fill="none" stroke="#1E2226" stroke-width="2"/>
-        <circle cx="982" cy="232" r="18" fill="none" stroke="#1E2226" stroke-width="2"/>
-        <path d="M1000 232H1040" stroke="#8A4B2A" stroke-width="3" stroke-dasharray="8 6"/>
-        <use href="#i-grid" x="1042" y="200" width="56" height="56" style="color:#1E2226"/>
-        <text x="1070" y="280" text-anchor="middle" font-size="14" font-weight="600" fill="#1E2226">전력망 · VPP</text>
-        <text x="1070" y="298" text-anchor="middle" font-size="12" fill="#7B848A">필요할 때 상위 연계</text>
-      </svg>
-
-      <!-- mobile: vertical -->
-      <svg class="v" viewBox="0 0 340 560" role="img" aria-label="가전, 가정, 전기차, 충전소, 건물이 공통 모선에 연결되고 MRC-EMS가 제어하며, ADS &amp; CPS 보안을 거쳐 전력망과 VPP로 이어집니다.">
-        <rect x="150" y="16" width="176" height="52" rx="8" fill="#1E2226"/>
-        <use href="#i-core" x="162" y="26" width="30" height="30" style="color:#fff"/>
-        <text x="200" y="40" fill="#fff" font-size="15" font-weight="700">MRC-EMS</text>
-        <text x="200" y="57" fill="#B9C0C3" font-size="11">자원·상황·관계·제어</text>
-        <path d="M238 68V420M212 104H238M212 184H238M212 264H238M212 344H238M212 424H238" stroke="#1F56C4" stroke-width="1.5" fill="none" class="ctl"/>
-        <path d="M120 80V440" stroke="#8A4B2A" stroke-width="5" stroke-linecap="round"/>
-        <path d="M120 80V440" stroke="#F3D9C9" stroke-width="2" class="flow slow"/>
-        <g font-size="13" font-weight="600" fill="#1E2226">
-          <g class="feeder"><path d="M56 104H120" stroke="#8A4B2A" stroke-width="2.4"/><use href="#i-appliance" x="14" y="88" width="32" height="32" style="color:#1E2226"/><text x="132" y="98">가전 · 설비</text></g>
-          <g class="feeder"><path d="M56 184H120" stroke="#8A4B2A" stroke-width="2.4"/><use href="#i-home" x="14" y="168" width="32" height="32" style="color:#1E2226"/><text x="132" y="178">가정</text></g>
-          <g class="feeder"><path d="M56 264H120" stroke="#8A4B2A" stroke-width="2.4"/><use href="#i-ev" x="14" y="248" width="32" height="32" style="color:#1E2226"/><text x="132" y="258">전기차</text></g>
-          <g class="feeder"><path d="M56 344H120" stroke="#8A4B2A" stroke-width="2.4"/><use href="#i-charger" x="14" y="328" width="32" height="32" style="color:#1E2226"/><text x="132" y="338">충전소</text></g>
-          <g class="feeder"><path d="M56 424H120" stroke="#8A4B2A" stroke-width="2.4"/><use href="#i-building" x="14" y="408" width="32" height="32" style="color:#1E2226"/><text x="132" y="418">건물</text></g>
-        </g>
-        <path d="M120 440V470" stroke="#8A4B2A" stroke-width="5"/>
-        <circle cx="120" cy="488" r="18" fill="#F7F8F6" stroke="#B9C21B" stroke-width="3"/>
-        <use href="#i-shield" x="109" y="477" width="22" height="22" style="color:#1E2226"/>
-        <text x="150" y="486" font-size="13" font-weight="600" fill="#1E2226">ADS &amp; CPS 보안</text>
-        <text x="150" y="503" font-size="11" fill="#7B848A">계측·명령·접근 대조</text>
-        <path d="M120 506V524" stroke="#8A4B2A" stroke-width="3" stroke-dasharray="6 5"/>
-        <use href="#i-grid" x="104" y="522" width="32" height="32" style="color:#1E2226"/>
-        <text x="150" y="544" font-size="13" font-weight="600" fill="#1E2226">전력망 · VPP</text>
-      </svg>
+      <svg class="v" viewBox="0 0 340 760" role="img" aria-label="아파트, 고층건물, 대형마트, 제조시설, 물류창고, 주차장, EV 충전소, 스마트항만, 전기선박 같은 다양한 수요처에 맞춤 xEMS를 적용합니다. xEMS 모듈은 MRC-EMS 공통 엔진 위에서 돌고 ADS &amp; CPS 보안으로 보호되며, VPP 사업자를 거치거나 직접 전력시장에 참여합니다.">
+        <defs><marker id="xa-c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1l8 4-8 4" fill="none" stroke="#1F56C4" stroke-width="1.6"/></marker><marker id="xa-p" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1l8 4-8 4" fill="none" stroke="#8A4B2A" stroke-width="1.8"/></marker></defs>
+        <text x="10" y="20" font-size="14" font-weight="700" fill="#1E2226">다양한 수요처</text>
+        <text x="10" y="37" font-size="11.5" fill="#7B848A">진단·설계 엔지니어링 + 운영 서비스</text>
+        <g class="xs" data-m="CEMS HEMS EVCS" tabindex="0" role="button" aria-label="아파트"><rect x="10" y="48" width="104" height="76" rx="8" fill="#fff" stroke="#C9CFCB"/><use href="#i-apt" x="49.0" y="58" width="26" height="26" style="color:#1E2226"/><text x="62.0" y="113" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1E2226">아파트</text></g>
+        <g class="xs" data-m="BEMS HVAC" tabindex="0" role="button" aria-label="고층건물"><rect x="118" y="48" width="104" height="76" rx="8" fill="#fff" stroke="#C9CFCB"/><use href="#i-tower" x="157.0" y="58" width="26" height="26" style="color:#1E2226"/><text x="170.0" y="113" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1E2226">고층건물</text></g>
+        <g class="xs" data-m="BEMS HVAC" tabindex="0" role="button" aria-label="대형마트"><rect x="226" y="48" width="104" height="76" rx="8" fill="#fff" stroke="#C9CFCB"/><use href="#i-mart" x="265.0" y="58" width="26" height="26" style="color:#1E2226"/><text x="278.0" y="113" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1E2226">대형마트</text></g>
+        <g class="xs" data-m="FEMS MG" tabindex="0" role="button" aria-label="제조시설"><rect x="10" y="132" width="104" height="76" rx="8" fill="#fff" stroke="#C9CFCB"/><use href="#i-factory" x="49.0" y="142" width="26" height="26" style="color:#1E2226"/><text x="62.0" y="197" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1E2226">제조시설</text></g>
+        <g class="xs" data-m="FEMS EVCS" tabindex="0" role="button" aria-label="물류창고"><rect x="118" y="132" width="104" height="76" rx="8" fill="#fff" stroke="#C9CFCB"/><use href="#i-warehouse" x="157.0" y="142" width="26" height="26" style="color:#1E2226"/><text x="170.0" y="197" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1E2226">물류창고</text></g>
+        <g class="xs" data-m="EVCS" tabindex="0" role="button" aria-label="주차장"><rect x="226" y="132" width="104" height="76" rx="8" fill="#fff" stroke="#C9CFCB"/><use href="#i-parking" x="265.0" y="142" width="26" height="26" style="color:#1E2226"/><text x="278.0" y="197" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1E2226">주차장</text></g>
+        <g class="xs" data-m="EVCS EV" tabindex="0" role="button" aria-label="EV 충전소"><rect x="10" y="216" width="104" height="76" rx="8" fill="#fff" stroke="#C9CFCB"/><use href="#i-charger" x="49.0" y="226" width="26" height="26" style="color:#1E2226"/><text x="62.0" y="281" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1E2226">EV 충전소</text></g>
+        <g class="xs" data-m="MG FEMS" tabindex="0" role="button" aria-label="스마트항만"><rect x="118" y="216" width="104" height="76" rx="8" fill="#fff" stroke="#C9CFCB"/><use href="#i-port" x="157.0" y="226" width="26" height="26" style="color:#1E2226"/><text x="170.0" y="281" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1E2226">스마트항만</text></g>
+        <g class="xs" data-m="EV MG" tabindex="0" role="button" aria-label="전기선박"><rect x="226" y="216" width="104" height="76" rx="8" fill="#fff" stroke="#C9CFCB"/><use href="#i-ship" x="265.0" y="226" width="26" height="26" style="color:#1E2226"/><text x="278.0" y="281" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1E2226">전기선박</text></g>
+        <path d="M170 296V330" stroke="#1F56C4" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#xa-c)"/>
+        <text x="180" y="318" font-size="11" font-weight="600" fill="#1F56C4">맞춤 적용</text>
+        <rect x="10" y="336" width="320" height="262" rx="12" fill="#EEF1EE" stroke="#B9C21B" stroke-width="2.5"/>
+        <text x="26" y="362" font-size="14" font-weight="700" fill="#1E2226">xEMS 솔루션</text>
+        <text x="314" y="362" text-anchor="end" font-size="11" font-weight="600" fill="#1E2226">ADS &amp; CPS 보안</text>
+        <g class="xm" data-k="HEMS"><rect x="26" y="376" width="90" height="32" rx="6" fill="#fff" stroke="#1E2226" stroke-width="1.2"/><text x="71.0" y="396.3" text-anchor="middle" font-size="12" font-weight="650" fill="#1E2226">HEMS</text></g>
+        <g class="xm" data-k="EV"><rect x="126" y="376" width="90" height="32" rx="6" fill="#fff" stroke="#1E2226" stroke-width="1.2"/><text x="171.0" y="396.3" text-anchor="middle" font-size="12" font-weight="650" fill="#1E2226">EV-EMS</text></g>
+        <g class="xm" data-k="HVAC"><rect x="226" y="376" width="90" height="32" rx="6" fill="#fff" stroke="#1E2226" stroke-width="1.2"/><text x="271.0" y="396.3" text-anchor="middle" font-size="12" font-weight="650" fill="#1E2226">HVAC EMS</text></g>
+        <g class="xm" data-k="BEMS"><rect x="26" y="416" width="90" height="32" rx="6" fill="#fff" stroke="#1E2226" stroke-width="1.2"/><text x="71.0" y="436.3" text-anchor="middle" font-size="12" font-weight="650" fill="#1E2226">BEMS</text></g>
+        <g class="xm" data-k="EVCS"><rect x="126" y="416" width="90" height="32" rx="6" fill="#fff" stroke="#1E2226" stroke-width="1.2"/><text x="171.0" y="436.3" text-anchor="middle" font-size="12" font-weight="650" fill="#1E2226">EVCS-EMS</text></g>
+        <g class="xm" data-k="FEMS"><rect x="226" y="416" width="90" height="32" rx="6" fill="#fff" stroke="#1E2226" stroke-width="1.2"/><text x="271.0" y="436.3" text-anchor="middle" font-size="12" font-weight="650" fill="#1E2226">FEMS</text></g>
+        <g class="xm" data-k="CEMS"><rect x="26" y="456" width="90" height="32" rx="6" fill="#fff" stroke="#1E2226" stroke-width="1.2"/><text x="71.0" y="476.3" text-anchor="middle" font-size="12" font-weight="650" fill="#1E2226">CEMS</text></g>
+        <g class="xm" data-k="MG"><rect x="126" y="456" width="90" height="32" rx="6" fill="#fff" stroke="#1E2226" stroke-width="1.2"/><text x="171.0" y="476.3" text-anchor="middle" font-size="12" font-weight="650" fill="#1E2226">MG EMS</text></g>
+        <g class="xm" data-k="CLOUD"><rect x="226" y="456" width="90" height="32" rx="6" fill="#1E2226" stroke="#1E2226" stroke-width="1.2"/><text x="271.0" y="476.3" text-anchor="middle" font-size="12" font-weight="650" fill="#fff">Cloud EMS</text></g>
+        <rect x="26" y="502" width="290" height="50" rx="8" fill="#1E2226"/>
+        <use href="#i-core" x="36" y="511" width="30" height="30" style="color:#fff"/>
+        <text x="74" y="523" font-size="13.5" font-weight="700" fill="#fff">MRC-EMS 공통 엔진</text>
+        <text x="74" y="541" font-size="10.5" fill="#B9C0C3">자원 · 상황 · 관계 · 제어</text>
+        <text x="26" y="578" font-size="11.5" fill="#7B848A">진단 · 예측 · 설계 → 운영</text>
+        <path d="M90 598V636" stroke="#1F56C4" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#xa-c)"/>
+        <path d="M250 598V636" stroke="#8A4B2A" stroke-width="2.4" marker-end="url(#xa-p)"/>
+        <text x="258" y="622" font-size="11" font-weight="600" fill="#8A4B2A">직접 참여</text>
+        <rect x="10" y="642" width="156" height="72" rx="8" fill="#fff" stroke="#1E2226" stroke-width="1.4"/>
+        <text x="22" y="668" font-size="13.5" font-weight="700" fill="#1E2226">VPP 사업자</text>
+        <text x="22" y="686" font-size="10.5" fill="#4A5157">솔루션 · 컨설팅 제공</text>
+        <text x="22" y="702" font-size="10" fill="#7B848A">진단 · 예측 · 설계</text>
+        <path d="M166 678H178" stroke="#8A4B2A" stroke-width="2.4" marker-end="url(#xa-p)"/>
+        <rect x="182" y="642" width="148" height="72" rx="8" fill="#fff" stroke="#1E2226" stroke-width="1.4" stroke-dasharray="6 4"/>
+        <use href="#i-grid" x="192" y="652" width="26" height="26" style="color:#1E2226"/>
+        <text x="224" y="668" font-size="13" font-weight="700" fill="#1E2226">전력시장</text>
+        <text x="224" y="684" font-size="11" font-weight="600" fill="#1E2226">VPP 시장</text>
+        <text x="194" y="704" font-size="10" fill="#7B848A">도매 · DR · 보조서비스</text>
+        <text x="10" y="740" font-size="11" fill="#7B848A">수요처를 누르면 맞춤 모듈이 표시됩니다</text>
+        </svg>
     </figure>
   </div>
 </section>
@@ -1059,6 +1113,24 @@ footer{background:var(--ink);color:#B9C0C3;padding:56px 0 40px;font-size:14px}
     if(ready)send(o);else{pend=o;cf.loading='eager'}
   });
 })();
+</script>
+<script>
+  (function(){
+    document.querySelectorAll('.xmap').forEach(function(fig){
+      function set(el){
+        fig.querySelectorAll('.xs').forEach(function(s){s.classList.toggle('on',s===el)});
+        var m=el?el.getAttribute('data-m').split(' '):[];
+        fig.querySelectorAll('.xm').forEach(function(x){x.classList.toggle('on',m.indexOf(x.getAttribute('data-k'))>-1)});
+      }
+      fig.querySelectorAll('.xs').forEach(function(s){
+        s.addEventListener('mouseenter',function(){set(s)});
+        s.addEventListener('focus',function(){set(s)});
+        s.addEventListener('click',function(){set(s)});
+        s.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();set(s)}});
+      });
+      fig.addEventListener('mouseleave',function(){set(null)});
+    });
+  })();
 </script>
 </body>
 </html>
