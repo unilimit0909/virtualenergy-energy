@@ -248,7 +248,7 @@ M = {
 'AI-데이터 커먼즈 표준 기반 블록체인 개인정보 관리 모델링 · 프로토타입': 'Blockchain personal-data management model and prototype based on AI-data commons standards',
 '한국전자통신연구원 · 2020.08–11': 'ETRI · 2020.08–11',
 '전력서비스 개인정보 가이드라인 · 서비스만족도 조사 · 수요반응 서비스 사업화 분석': 'Privacy guidelines for power services, satisfaction survey and DR service commercialisation analysis',
-'한국에너지공단 · 2020.09–11': 'Korea Energy Agency · 2020.09–11',
+'한국전자통신연구원 · 2020.09–11': 'ETRI · 2020.09–11',
 '주택용 전력수요 절감을 위한 스마트 계측장치 활용 조사 및 분석': 'Use of smart metering devices to reduce residential power demand',
 '한국에너지공단 · 2021.05–11': 'Korea Energy Agency · 2021.05–11',
 'AI-데이터 커먼즈 표준 적용 블록체인 기반 트러스트 모델링 및 응용 프로그램': 'Blockchain trust modelling and applications using AI-data commons standards',
