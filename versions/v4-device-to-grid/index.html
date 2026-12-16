@@ -1105,6 +1105,7 @@ footer{background:var(--ink);color:#B9C0C3;padding:56px 0 40px;font-size:14px}
   var cf=q('cityFrame'),ready=false,pend=null;
   function send(o){o.ve='go';cf.contentWindow.postMessage(o,'/')}
   addEventListener('message',function(e){if(e.origin===location.origin&&e.data&&e.data.ve==='ready'){ready=true;if(pend){send(pend);pend=null}}});
+  addEventListener('message',function(e){if(e.origin===location.origin&&e.data&&e.data.ve==='h'&&e.data.h>200)cf.parentNode.style.height=e.data.h+'px'});
   document.addEventListener('click',function(e){
     var a=e.target.closest('[data-go]');if(!a||!cf)return;e.preventDefault();
     var o=JSON.parse(a.dataset.go);

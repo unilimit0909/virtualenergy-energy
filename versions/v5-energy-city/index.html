@@ -331,6 +331,7 @@ footer a{color:#fff;font-weight:600}
 
 html.embed .cbar,html.embed #codex,html.embed footer,html.embed .intro{display:none}
 html.embed .game{min-height:100vh}
+html.embed .game{min-height:0}html.embed .map svg.city{max-height:none}html.embed .panel{max-height:none;overflow:visible}html.embed .room svg.roomsvg{max-height:520px}
 .more{margin-top:16px;padding-top:14px;border-top:2px dashed rgba(255,255,255,.2);display:flex;flex-wrap:wrap;gap:8px}
 .more .lbl{width:100%;font-size:12px;color:#C9D3EE}
 .more a{font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;color:#fff;border:1.5px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08)}
@@ -1308,6 +1309,7 @@ var qs=new URLSearchParams(location.search),o0={},has=false;
 if(has)go(o0);
 addEventListener('message',function(e){if(e.origin!==location.origin)return;var d=e.data;if(d&&d.ve==='go')go(d)});
 if(EMBED&&parent!==window)parent.postMessage({ve:'ready'},'/');
+if(EMBED&&parent!==window&&window.ResizeObserver){var lastH=0;new ResizeObserver(function(){var h=Math.ceil(document.documentElement.scrollHeight);if(Math.abs(h-lastH)>2){lastH=h;parent.postMessage({ve:'h',h:h},'/')}}).observe(document.body)}
 document.querySelectorAll('[data-go]').forEach(function(b){b.addEventListener('click',function(){
   game.scrollIntoView({behavior:reduce?'auto':'smooth'});go(JSON.parse(b.dataset.go))})});
 setTimeout(function(){if(innerWidth>1000)document.getElementById('intro').classList.add('hide')},14000);
