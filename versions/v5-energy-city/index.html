@@ -352,6 +352,16 @@ html.embed .game{min-height:100vh}
 .clang a{padding:4px 8px;border-radius:999px;color:#AFC0EE}
 .clang [aria-current]{color:#fff;background:rgba(255,255,255,.16)}
 @media (max-width:700px){.clang{margin-left:auto}}
+@media (max-width:560px){
+  .toolbar{gap:8px;padding:8px 12px 12px}
+  .levels,.modes{width:100%;display:grid;gap:6px;padding:6px}
+  .levels{grid-template-columns:repeat(3,1fr)}
+  .levels .gbtn{flex-direction:column;gap:1px;min-width:0;min-height:46px;padding:4px 2px;font-size:15px;line-height:1.1}
+  .levels .gbtn small{font-size:10.5px;white-space:nowrap}
+  .modes{grid-template-columns:repeat(4,1fr)}
+  .modes .gbtn{flex-direction:column;gap:3px;min-width:0;min-height:54px;padding:6px 3px;font-size:12.5px;line-height:1.15;text-align:center;white-space:normal;word-break:keep-all}
+  .modes .gbtn svg{flex:none}
+}
 </style>
 <script>if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add('embed')</script>
 </head>
