@@ -192,11 +192,11 @@ ol.steps small{display:block;color:#9FB0DA;font-size:12px}
   .panel{position:relative;max-height:none;top:0}
   .map{display:block}
   .scroller{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 calc(-1*clamp(12px,2.5vw,28px));padding:0 8px}
-  .map svg.city{max-height:none;min-width:760px}
+  .map svg.city{max-height:none;min-width:0;width:100%}
   .intro{position:relative;max-width:none;margin-bottom:8px;right:auto;bottom:auto}
   .toolbar{position:sticky;bottom:0;padding-top:10px;background:linear-gradient(180deg,rgba(234,246,251,0),var(--sky-2) 30%)}
   .game.night .toolbar{background:linear-gradient(180deg,rgba(59,74,122,0),#3B4A7A 30%)}
-  .panTip{display:block}
+  .panTip{display:none}
 }
 .scroller{width:100%;display:flex;justify-content:center}
 .room{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;padding:14px 16px 16px;overflow:auto}
@@ -247,7 +247,7 @@ ol.steps small{display:block;color:#9FB0DA;font-size:12px}
 .badge{display:inline-block;font-family:var(--game);font-size:15px;padding:1px 10px;border-radius:8px;margin-left:6px;vertical-align:middle}
 .badge.yes{background:var(--ok);color:var(--navy-2)}.badge.lim{background:var(--warn);color:var(--navy-2)}.badge.no{background:#8E9BC4;color:var(--navy-2)}
 .roomscroll{flex:1;min-height:0;display:flex}
-@media (max-width:1000px){.room{position:relative;inset:auto;margin-bottom:10px}.roomscroll{display:block;overflow-x:auto;margin:0 -16px;padding:0 8px}.room svg.roomsvg{max-height:none;min-width:620px}}
+@media (max-width:1000px){.room{position:relative;inset:auto;margin-bottom:10px}.roomscroll{display:block;overflow-x:auto;margin:0 -16px;padding:0 8px}.room svg.roomsvg{max-height:none;min-width:0;width:100%}}
 .panTip{display:none;font-size:12px;color:var(--ink-2);text-align:center;margin-top:4px}
 .game.night .panTip{color:#C9D3EE}
 @media (max-width:560px){
