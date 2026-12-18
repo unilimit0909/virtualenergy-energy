@@ -8,6 +8,7 @@ current ones into clean URLs and rewrites the links between them:
   /city/           -> versions/v5-energy-city/index.html         (Virtual Energy City, KO)
   /city/en/        -> versions/v5-energy-city/en/index.html      (Virtual Energy City, EN)
   /coming-soon/    -> versions/coming-soon/index.html
+  /assets/         -> assets/  (static images, e.g. Notion page covers)
 
 Cloudflare Pages: build command `python3 tools/build_site.py`, output directory `dist`.
 """
@@ -56,6 +57,9 @@ def main():
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(text, encoding='utf-8')
         print('built', '/' + dst.replace('index.html', ''))
+    if (ROOT / 'assets').exists():
+        shutil.copytree(ROOT / 'assets', DIST / 'assets')
+        print('copied /assets/')
 
 
 if __name__ == '__main__':
